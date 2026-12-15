@@ -665,6 +665,20 @@ body.mode-chaos h1 em{color:#fff}
 .fsban{flex-direction:column;width:100%;margin:-4px 0 6px}
 .fsbanbtn{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;width:100%;min-height:44px;padding:6px 10px;font:inherit;font-weight:600;color:var(--ink);background:#fff;border:2px dashed var(--edge);border-radius:10px;cursor:pointer}
 .fsbanbtn[aria-expanded="true"]{border-style:solid;border-color:var(--ink)}
+.fsban .fsbanbtn{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:10px;text-align:left;min-height:58px;padding:8px 12px;
+  background:#ffe9e6;border:3px solid var(--red2);border-radius:12px;box-shadow:0 3px 0 var(--ink)}
+.fsban .fsbanbtn.hexbtn{background:#efe6ff;border-color:#7b4fd6}
+.fsban .fsbanbtn.set{background:#fff;border-style:solid}
+.fsban .fsbanbtn:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.fsban .fsbanbtn:disabled{opacity:.6;box-shadow:none}
+.fspk-ic{font-size:24px;line-height:1}
+.fspk-tx{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.fspk-tx b{font-size:15px}
+.fspk-tx small{font-size:12px;font-weight:500;color:var(--muted)}
+.fspk-none{display:inline-block;padding:4px 10px;border-radius:99px;background:var(--red2);color:#fff;font-size:13px;white-space:nowrap}
+.hexbtn .fspk-none{background:#7b4fd6}
+.fspk-val{font-size:13px;white-space:nowrap}
+.fspk-ar{font-size:16px}
 .fsguess{margin:4px 0 10px;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:5px}
 .fsguess .tbtn{min-height:40px;padding:4px 1px!important;font-size:11.5px!important;letter-spacing:-.3px;min-width:0!important;white-space:nowrap;overflow:hidden}
 .fsguess .tbtn.on{outline:4px solid var(--yellow);outline-offset:1px;transform:scale(1.06);position:relative;z-index:1}
@@ -2812,6 +2826,13 @@ function renderFab(){
 }
 function skipToResult(){T.over=true; render();}
 /* ---------- Future Sight pop-up ---------- */
+// The ban / hex buttons: a big tappable row (icon · title + what it does · current pick · arrow) so they don't get skipped.
+function fsPickFill(b,ic,title,sub,val,open){ b.textContent="";
+  const i=document.createElement("span"); i.className="fspk-ic"; i.textContent=ic;
+  const t=document.createElement("span"); t.className="fspk-tx"; const h=document.createElement("b"); h.textContent=title; const sm=document.createElement("small"); sm.textContent=sub; t.append(h,sm);
+  const v=document.createElement("span"); v.className="fspk-v"; v.append(val);
+  const a=document.createElement("span"); a.className="fspk-ar"; a.textContent=open?"▴":"▾";
+  b.append(i,t,v,a); }
 // Same screen: a type banned from p's team can't be p's Future Sight guess, so p guesses again.
 // Online the guesses are secret, so a ban can hit a guess by chance and the guess just misses.
 function banClash(p){ if(!NET.on&&BAN[p]!=null&&$("bet"+p).value===String(BAN[p])){ $("bet"+p).value=""; renderSteps();
@@ -2848,9 +2869,9 @@ function renderFS(){
     // Ban: one tap opens the type chips, one tap picks (easier on a phone than a long drop-down)
     const o=other(p), open=renderFS.open||(renderFS.open={}), bl=document.createElement("div"); bl.className="fsban";
     const hb=document.createElement("button"); hb.type="button"; hb.className="fsbanbtn"; hb.disabled=off; hb.setAttribute("aria-expanded",open[p]?"true":"false");
-    hb.append(L("🚫 "+pname(p)+" แบนธาตุจากทีม "+pname(o)+": ","🚫 "+pname(p)+" bans from "+pname(o)+": "));
-    if(BAN[o]!=null) hb.appendChild(pill(BAN[o])); else {const nb=document.createElement("span"); nb.textContent=L("ไม่แบน","no ban"); hb.appendChild(nb);}
-    hb.append(open[p]?" ▴":" ▾");
+    let bv; if(BAN[o]!=null) bv=pill(BAN[o]); else {bv=document.createElement("span"); bv.className="fspk-none"; bv.textContent=L("เลือก","Pick");}
+    fsPickFill(hb,"🚫",L("แบนธาตุจากทีม "+pname(o),"Ban a type from "+pname(o)),L("ไม่บังคับ · ธาตุที่แบนจะไม่ออกตอนสุ่มทีมอีกฝ่าย","Optional · that type won't be drawn for them"),bv,open[p]);
+    hb.classList.toggle("set",BAN[o]!=null);
     hb.addEventListener("click",()=>{open[p]=!open[p]; renderFS(); sfx("click");}); bl.appendChild(hb);
     if(open[p]&&!off){const g=document.createElement("div"); g.className="fsbangrid";
       const set=v=>{BAN[o]=v; open[p]=false; banClash(o); renderFS(); sfx("select"); if(NET.on&&NET.role==="guest") netAct({t:"ban",v:v==null?"":String(v)});};
@@ -2861,7 +2882,8 @@ function renderFS(){
     if(hexOn()){const xo=renderFS.xopen||(renderFS.xopen={}), xb=document.createElement("div"); xb.className="fsban";
       const hb2=document.createElement("button"); hb2.type="button"; hb2.className="fsbanbtn hexbtn"; hb2.disabled=off; hb2.setAttribute("aria-expanded",xo[p]?"true":"false");
       const mineHex=off&&NET.on?null:HEX[o];
-      hb2.textContent=L("🎯 "+pname(p)+" สาปใส่ "+pname(o)+": ","🎯 "+pname(p)+" hexes "+pname(o)+": ")+(off&&NET.on?L("(ลับ)","(secret)"):mineHex?hexName(mineHex):L("ไม่สาป","no hex"))+(xo[p]?" ▴":" ▾");
+      const hv=document.createElement("span"); hv.className=mineHex?"fspk-val":"fspk-none"; hv.textContent=off&&NET.on?L("(ลับ)","(secret)"):mineHex?hexName(mineHex):L("เลือก","Pick");
+      fsPickFill(hb2,"🎯",L("สาปใส่ "+pname(o),"Hex "+pname(o)),L("ไม่บังคับ · เปิดเผยตอนสุ่ม","Optional · revealed at the draw"),hv,xo[p]); hb2.classList.toggle("set",!!mineHex);
       hb2.addEventListener("click",()=>{xo[p]=!xo[p]; renderFS(); sfx("click");}); xb.appendChild(hb2);
       if(xo[p]&&!off){const g=document.createElement("div"); g.className="hexgrid";
         const set=v=>{HEX[o]=v; xo[p]=false; renderFS(); sfx("select"); if(NET.on&&NET.role==="guest") netAct({t:"hex",v:v||""});};
