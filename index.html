@@ -3711,7 +3711,7 @@ function showReveal(n,ord,show,out,done){
   const step=()=>{
     k++;
     $("rvRow").hidden=true; $("rvScene").hidden=false;
-    if(k<evs.length){ playScene(evs[k],k,evs.length); $("rvSkip").hidden=false; ok.textContent=L("ต่อไป ›","Next ›"); }
+    if(k<evs.length){ playScene(evs[k],k,evs.length); $("rvSkip").hidden=false; $("rvSkip").textContent=L("ข้ามไปสรุป","Skip to summary"); ok.textContent=L("ต่อไป ›","Next ›"); }
     else if(k===evs.length){ summaryScene(n,ord,show,out); $("rvSkip").hidden=true; ok.textContent=L("ดูทีม ›","See the teams ›"); }
     else close();
     ok.focus();
