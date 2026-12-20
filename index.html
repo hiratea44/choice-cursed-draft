@@ -3399,21 +3399,24 @@ function roll(){
     const ts=shuffle([...Array(TYPES.length).keys()].filter(t=>!(no||[]).includes(t))).slice(0,k), a=ts.slice(); while(a.length<N) a.push(ts[pick(k)]); return shuffle(a);};
   const tA=draw(MIRROR()?[ban.A,ban.B]:[ban.A]), team={A:tA,B:MIRROR()?tA.slice():draw([ban.B])}, curse=preKO!=null?preKO:pick();
   for(const p of P) if(ban[p]!=null) addLog(p,L("🚫 ทีมนี้ถูกแบนธาตุ"+tn(ban[p]),"🚫 "+tn(ban[p])+" was banned from this team"));
+  // Hidden slots are settled before the animation, so a hidden slot never lands face-up for a moment.
+  const preF=CHAOS()?rollFields():null, preHid={A:[],B:[]};
+  if(SHADOW()) for(const p of P) preHid[p]=[0,1,2,3,4,5];
+  if(preF&&preF.includes("smoke")) for(const p of P) preHid[p]=shuffle([0,1,2,3,4,5]).slice(0,2);
+  if(!(preF&&preF.includes("king"))) for(const p of P) if(S.hex[p]==="smoke"){const c=shuffle([0,1,2,3,4,5].filter(i=>!preHid[p].includes(i))).slice(0,2); preHid[p]=preHid[p].concat(c);}
   render();
   const done=()=>{
     S.team=team; S.curse=curse;
     for(const p of P) if(S.hex[p]==="embargo"){ if(!S.gko) S.gko={A:[],B:[]}; const c=[0,1,2,3,4,5].filter(i=>!koAt(p,i)); if(c.length) S.gko[p].push(c[pick(c.length)]); }
     if(HARD()&&H.mode==="cursed"){S.koX=(H.koStack||[]).filter(t=>t!==curse).slice(0,2); H.koStack=[curse].concat(S.koX).slice(0,2); store();} else if(H.koStack&&H.koStack.length){H.koStack=[]; store();}
     for(const p of P) S.hint[p]=S.hint[p].map(()=>pick(240));
-    if(SHADOW()) for(const p of P) S.hid[p]=[0,1,2,3,4,5];   // Shadow Draft: every slot starts hidden
-    if(CHAOS()){ S.fields=rollFields(); if(hasF("over")) S.maxCmd=3; if(hasF("sudden")) S.maxCmd=1;
+    for(const p of P) S.hid[p]=preHid[p].slice();   // Shadow Draft, Smokescreen and the smoke hex (picked above)
+    if(CHAOS()){ S.fields=preF; if(hasF("over")) S.maxCmd=3; if(hasF("sudden")) S.maxCmd=1;
       if(hasF("mist")) for(const p of P) S.hid[p]=[pick(6)];
-      if(hasF("smoke")) for(const p of P) S.hid[p]=shuffle([0,1,2,3,4,5]).slice(0,2);
       if(hasF("dknock")){let t; do{t=pick()}while(t===S.curse); S.curse2=t;}
       if(hasF("king")) for(const p of P){const c=counts(S.team[p]), top=+Object.entries(c).sort((x,y)=>y[1]-x[1]||(pick(2)?1:-1))[0][0];
         S.team[p].fill(top); S.mono[p]=top; S.noBan[other(p)]=true; S.hid[p]=[];}
       P.forEach(p=>addLog(p,"WILD FIELD: "+S.fields.map(fName).join(" + "))); }
-    for(const p of P) if(S.hex[p]==="smoke"&&S.mono[p]==null){const c=shuffle([0,1,2,3,4,5].filter(i=>!S.hid[p].includes(i))).slice(0,2); S.hid[p]=S.hid[p].concat(c);}
     settle(bets); if(hasF("king")) gymBattle();
     render(); jingle("round"); if(P.some(q=>S.mono[q]==null&&nearGym(q)!=null)) setTimeout(()=>sfx("tension"),350);
     if(CHAOS()) openFields(); else checkChosen();
@@ -3422,8 +3425,9 @@ function roll(){
   let left=N*2;
   P.forEach(p=>els[p].forEach((el,i)=>{
     const spin=setInterval(()=>paint(el,Math.floor(Math.random()*TYPES.length)),70);
-    setTimeout(()=>{clearInterval(spin); paint(el,team[p][i]); bump(el); typeFx(el,team[p][i],p==="B");
-      if(!MUTE&&audio()){const rep=team[p].slice(0,i).includes(team[p][i]); if(rep) tone(130,0,.18,"square",.07,90); else tone(392*Math.pow(2,(i+(p==="B"?.5:0))/7),0,.12,"triangle",.07);}
+    setTimeout(()=>{clearInterval(spin); bump(el);
+      if(preHid[p].includes(i)){ blank(el); el.classList.add("hid"); el.innerHTML="?<small>HIDDEN</small>"; } else { paint(el,team[p][i]); typeFx(el,team[p][i],p==="B"); }
+      if(!MUTE&&audio()){const rep=!preHid[p].includes(i)&&team[p].slice(0,i).includes(team[p][i]); if(rep) tone(130,0,.18,"square",.07,90); else tone(392*Math.pow(2,(i+(p==="B"?.5:0))/7),0,.12,"triangle",.07);}
       if(--left===0) done()},1500+i*220);
   }));
 }
