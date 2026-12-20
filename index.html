@@ -838,6 +838,10 @@ body.playing #roll{width:84px;height:84px;border-width:8px;font-size:22px}
 .marks b{font-size:11px}
 .lane select,.trow select,.surr .btn,.fsname{min-height:44px}
 .lane .row select{min-width:64px;font-size:16px}
+.solorow{margin:6px 0 12px}
+.solobtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.solobtns .btn{min-height:48px;font-size:15px}
+.solobtns .btn.on{background:var(--yellow);box-shadow:0 0 0 3px var(--ink) inset}
 /* Compare bar (phones only) */
 .cmpbar{display:none}
 @media (max-width:719px){
@@ -1128,6 +1132,7 @@ body.guide .st .lab{display:inline}
     <div class="px lbl">SELECT MODE</div>
     <h2 id="modeTitle">เลือกโหมด</h2>
     <p id="modeNote"></p>
+    <div class="solorow" id="soloRow"><div class="solobtns"><button id="soloOff" class="btn" type="button"></button><button id="soloOn" class="btn" type="button"></button></div><p id="soloNote" class="hardnote"></p></div>
     <div id="modeGrid" class="modelist"></div>
     <div class="gymsub" id="gymRow" hidden><b id="gymRowL">🏟 รูปแบบยิม</b><div id="gymBtns" class="gymbtns"></div><p id="gymNote" class="hardnote"></p></div>
     <details class="modemore" id="modeMore"><summary><b id="modeMoreL">⚙ ตัวเลือกเพิ่มเติม</b><span id="modeMoreV"></span></summary>
@@ -1331,7 +1336,9 @@ const TFXSND={
 };
 const L=(th,en)=>LANG==="en"?en:th;
 const other=p=>p==="A"?"B":"A", tn=t=>TYPES[t][LANG==="en"?1:0];
-const pname=p=>$("name"+p).value.trim()||L("ผู้เล่น ","Player ")+p;
+// Solo: one trainer; side B is "The Curse", played by the game (it still holds a team, so swaps and Roar work as usual).
+const SOLO=()=>!!(typeof H!=="undefined"&&H&&H.solo)&&!(typeof NET!=="undefined"&&NET.on);
+const pname=p=>SOLO()&&p==="B"?L("🌀 คำสาป","🌀 The Curse"):($("name"+p).value.trim()||L("ผู้เล่น ","Player ")+p);
 
 /* ---------- Lines: 10 per case, drawn at random ---------- */
 const QT_TH={
@@ -1493,10 +1500,17 @@ function renderModes(){
     b.addEventListener("click",()=>{setMode(k); renderModes(); sfx("select");}); g.appendChild(b);
     if(k==="gym") g.appendChild(gr);
   });
+  $("soloOff").textContent=L("👥 เล่น 2 คน","👥 2 players"); $("soloOn").textContent=L("🧍 เล่นคนเดียว","🧍 Solo");
+  $("soloOff").classList.toggle("on",!H.solo); $("soloOn").classList.toggle("on",!!H.solo);
+  $("soloOff").disabled=$("soloOn").disabled=!can||NET.on;
+  $("soloNote").textContent=NET.on?L("ตอนเล่นออนไลน์ใช้โหมดคนเดียวไม่ได้","Solo isn't available during Link Battle")
+    :H.solo?L("🌀 คำสาปเล่นอีกฝั่งให้: ทาย แบน และร่ายการ์ดสาปใส่ทีมคุณเอง จัดทีมตามธาตุที่เหลือ แล้วไปแข่ง Ranked หรือออนไลน์กับคนอื่น จบแล้วกลับมาบันทึกว่าชนะหรือแพ้","🌀 The Curse plays the other side: it guesses, bans and casts curse cards on your team. Build from the types you keep, battle in Ranked or online, then come back and record a win or loss")
+    :L("เล่นกับเพื่อน เครื่องเดียวผลัดกันกด หรือ Link Battle สองเครื่อง","Play a friend: pass one device, or Link Battle on two");
+  $("soloOff").onclick=()=>setSolo(false); $("soloOn").onclick=()=>setSolo(true);
   $("serL").textContent=L("ซีรีส์","Series");
   const sb=$("serBtns"); sb.textContent="";
   ["bo1","bo3","koth","tour"].forEach(v=>{
-    const b=document.createElement("button"); b.type="button"; b.className="btn"+(H.series===v?" on":""); b.textContent=L(SERNAME[v][0],SERNAME[v][1]); b.disabled=!can;
+    const b=document.createElement("button"); b.type="button"; b.className="btn"+(H.series===v?" on":""); b.textContent=L(SERNAME[v][0],SERNAME[v][1]); b.disabled=!can||(!!H.solo&&(v==="koth"||v==="tour"));
     b.addEventListener("click",()=>{setSeries(v); renderModes(); sfx("select"); if(v==="tour"&&(!H.tour||H.tour.champ)) openTour2(true);}); sb.appendChild(b);});
   gr.hidden=H.mode!=="gym";
   if(H.mode==="gym"){gr.querySelector("#gymRowL").textContent=L("🏟 รูปแบบยิม","🏟 Gym format"); const gb=gr.querySelector("#gymBtns"); gb.textContent="";
@@ -1641,6 +1655,7 @@ const RULES={
   ["Safari Draft","เปิดทุ่ง 14 ธาตุ ผลัดกันหยิบแบบงู (A B B A A B B A …) จนได้คนละ 6 ช่อง ธาตุที่เหลือ 2 อัน สุ่ม 1 อันเป็น Knock Off"],
   ["ช่องที่ซ่อน","มาจากสนามม่านหมอก ม่านควัน หรือคำสาป Smokescreen: ช่องที่ซ่อนมองไม่เห็นธาตุ มีคำใบ้ 1 ธาตุที่แพ้ทาง การ์ดยังเล็งช่องที่ซ่อนได้ (เสี่ยงดวง) และเปิดเผยทั้งหมดเมื่อจบคำสั่ง"],
   ["Best of 3 + Underdog","เปิดในช่องซีรีส์ ใครชนะก่อน 2 รอบได้แชมป์ ฝ่ายที่แพ้รอบก่อนเป็น UNDERDOG ได้จั่วการ์ดเพิ่ม 1 ใบ และ Terastal +1"],
+  ["🧍 เล่นคนเดียว","เลือก เล่นคนเดียว ในหน้าต่างเลือกโหมด 🌀 คำสาปจะเล่นฝั่ง B ให้ ทาย Future Sight เอง บางครั้งแบนธาตุจากทีมคุณ และร่ายการ์ดสาปแบบสุ่มใส่คุณทุกคำสั่ง จัดทีมตามธาตุที่เหลือ ไปแข่ง Ranked หรือออนไลน์ แล้วกลับมากด ฉันชนะ หรือ ฉันแพ้ ใช้ได้ทุกโหมด ยกเว้นตอน Link Battle"],
   ["Team Preview","จบคำสั่งแล้ว กดเริ่มจับเวลา จัดทีมตามเวลาที่ตั้งไว้ จบแบทเทิลแล้วกดบันทึกว่าใครชนะ"]],
  en:[
   ["Modes","8 modes, picked from the mode button in the header (1–3 Poké Balls show the difficulty): Cursed Draft, the classic draw · Mirror Draft, identical teams · Safari Draft, take turns picking types · Gym Leader, a Gym Leader against a Challenger · Mystery Box, open mystery boxes · Color Draft, one-color teams · Wild Field, special fields every round (Wonder Trade and Smokescreen included) · Double Cursed, forced items on every slot · Series and hard rules are under ⚙ More options."],
@@ -1691,6 +1706,7 @@ const RULES={
   ["Safari Draft","14 types appear on the field. Take turns picking in snake order (A B B A A B B A …) until both have 6. One of the 2 leftovers becomes the Knock Off type."],
   ["Hidden slots","From the Mist Veil or Smokescreen field, or the Smokescreen hex: a hidden slot's type can't be seen and it shows one weakness as a hint. Cards can still target it (a gamble). Everything is revealed when the commands end."],
   ["Best of 3 + Underdog","Switch it on in Series. First to 2 round wins is champion. The loser of the last round is the UNDERDOG: 1 extra card and +1 Terastal."],
+  ["🧍 Solo","Pick Solo in the mode window. 🌀 The Curse plays side B: it makes its own Future Sight guess, sometimes bans a type from your team, and casts random curse cards at you every command. Build from the types you keep, battle in Ranked or online, then record I won or I lost. Works in every mode; not during Link Battle."],
   ["Team Preview","When the commands are done, start the timer and build your team in the set time. After the battle, record who won."]]
 };
 function applyLang(){ renderBbBtn(); renderGuideBtn();
@@ -2187,6 +2203,8 @@ function setMode(v){
   if($("modeBtn")) $("modeBtn").textContent="🎮 "+MODEINFO[H.mode].n+(H.hard?" 💀":"")+" ▾";
   if(typeof S!=="undefined"){applyLang(); render();}
 }
+function setSolo(on){ if(NET.on) return; H.solo=!!on; if(H.solo&&(H.series==="koth"||H.series==="tour")) setSeries("bo1"); if(H.solo) BAN.A=BAN.B=null;
+  store(); render(); renderModes(); sfx(on?"toggleOn":"toggleOff"); }
 function setSeries(v){H.series=["bo3","koth","tour"].includes(v)?v:"bo1"; if(!H.koth) H.koth={champ:null,streak:0,best:{name:"",n:0}}; store(); $("series").value=H.series; if(typeof S!=="undefined") render();}
 
 const fresh=round=>({phase:"idle",round,flash:"",koi:pick(KO_TH.length),items:{A:null,B:null},megaSlot:{A:null,B:null},backup:{A:null,B:null},
@@ -2370,7 +2388,8 @@ function renderSteps(){
   // Whose turn it is, and exactly what to tap, while commands are being picked.
   if(S.phase==="cmd"&&!S.reveal){
     const d=S.draft, who=d&&d.step!=="handoff"?d.p:NET.on?ME():S.picker;
-    if(d&&d.step!=="handoff") tx[n]=L("ตาของ "+pname(d.p)+": ","Your move, "+pname(d.p)+": ")+(draftHint()||L("ทำตามขั้นในหน้าต่างคำสั่ง","follow the steps in the command window"));
+    if(SOLO()&&who==="B") tx[n]=L("🌀 คำสาปกำลังร่ายคำสั่งลับ…","🌀 The Curse is casting its secret command…");
+    else if(d&&d.step!=="handoff") tx[n]=L("ตาของ "+pname(d.p)+": ","Your move, "+pname(d.p)+": ")+(draftHint()||L("ทำตามขั้นในหน้าต่างคำสั่ง","follow the steps in the command window"));
     else if(NET.on&&NET.role!=="spec"&&S.plan&&S.plan[ME()]) tx[n]=L("สั่งการแล้ว · รอ "+pname(other(ME()))+" สั่งการ แล้วเปิดไพ่พร้อมกัน","Command sent · waiting for "+pname(other(ME()))+", then both are revealed together");
     else if(who) tx[n]=L("ตาของ "+pname(who)+": กดปุ่มล่างจอ แล้วเลือก Protect 1 ช่อง + การ์ด 1 ใบแบบลับ (อีกฝ่ายอย่าแอบดู)","Your move, "+pname(who)+": press the button at the bottom, then pick Protect 1 slot + 1 card in secret (no peeking)")
       +(WTSTEP(who)?L(" · คำสั่งแรกเลือกช่องที่จะแลก (Wonder Trade) ก่อน"," · In command 1, first pick the slot to trade (Wonder Trade)"):"");
@@ -2513,8 +2532,11 @@ function render(){
     if(mine){$("ok"+p).disabled=!draftDone(); $("skip"+p).classList.toggle("on",d.ci==="pass");}
     $("hint"+p).textContent=mine?draftHint():"";
     $("bet"+p).disabled=rolling||NOFS()||(S.phase!=="idle"&&S.phase!=="done")||(NET.on&&ME()!==p);
-    $("name"+p).readOnly=NET.on&&ME()!==p; $("lane"+p).classList.toggle("me",NET.on&&ME()===p);
+    $("name"+p).readOnly=(NET.on&&ME()!==p)||(SOLO()&&p==="B"); $("lane"+p).classList.toggle("me",NET.on&&ME()===p);
   }
+  // Solo: side B's name field shows the Curse; the name typed there comes back when solo is turned off.
+  { const nb=$("nameB"); if(SOLO()){ if(!("solo" in nb.dataset)) nb.dataset.solo=nb.value; nb.value=pname("B"); }
+    else if("solo" in nb.dataset){ nb.value=nb.dataset.solo; delete nb.dataset.solo; } }
   const v=$("verdict"); v.hidden=!live;
   if(live){
     const a=summary(S.team.A).uniq, b=summary(S.team.B).uniq, hi=pname(a>b?"A":"B");
@@ -2555,10 +2577,10 @@ function render(){
   $("win").hidden=S.phase!=="done";
   $("surr").hidden=!(["cmd","done","ccmd"].includes(S.phase)&&!S.winner); $("surrL").textContent=L("ทีมแย่เกินไป? ยอมแพ้ได้ (อีกฝ่ายได้แต้ม รอบหน้าคุณเป็น Underdog)","Team too rough? Concede (they score, you're the Underdog next round)");
   for(const p of P) $("surr"+p).textContent=L("🏳 "+pname(p)+" ยอมแพ้","🏳 "+pname(p)+" concedes");
-  for(const p of P){const b=$("win"+p); b.textContent=L(pname(p)+" ชนะ",pname(p)+" won"); b.classList.toggle("on",S.winner===p);}
+  for(const p of P){const b=$("win"+p); b.textContent=SOLO()?(p==="A"?L("✅ ฉันชนะ","✅ I won"):L("❌ ฉันแพ้","❌ I lost")):L(pname(p)+" ชนะ",pname(p)+" won"); b.classList.toggle("on",S.winner===p);}
   $("scA").textContent=H.score.A; $("scB").textContent=H.score.B;
   if(COLOR()) renderColor();
-  renderSteps(); renderCmp(act); renderWizard(); renderFab(); netBadge(); renderAv(); netDirty(); mobileLay(act); badgeCheck();
+  renderSteps(); renderCmp(act); soloTick(); renderWizard(); renderFab(); netBadge(); renderAv(); netDirty(); mobileLay(act); badgeCheck();
 }
 // Compare bar (phones): both teams as two 3×2 grids, side by side and pinned to the top, so the types can be compared at a glance.
 // Your own team is on the left online. Tiles act like the real slots: tap to pick a target, long-press for what the marks mean.
@@ -2610,11 +2632,28 @@ function renderCmp(act){
   if(matchMedia("(max-width:719px) and (min-height:601px)").matches) document.documentElement.style.setProperty("--cmpH",(bar.offsetHeight+10)+"px");
   else document.documentElement.style.removeProperty("--cmpH");
 }
+function soloTick(){ clearTimeout(soloTick.t); if(SOLO()) soloTick.t=setTimeout(soloAct,700); }
+function soloAct(){
+  if(!SOLO()) return;
+  const B="B", r=a=>a[pick(a.length)], ph=S.phase, g=S.gym;
+  const free=()=>S.pool.map((x,k)=>S.poolTaken[k]==null?k:-1).filter(k=>k>=0);
+  try{
+    if(ph==="safari"&&S.sOrder[S.spick]===B){ S.sTool=null; const ks=free(); if(ks.length) safariPick(r(ks)); }
+    else if(ph==="box"&&S.bturn===B){ if(S.bopen==null){const ks=free(); if(ks.length) boxOpen(r(ks));} else {const o=boxOpts(); if(o.length) boxPick(pick(o.length));} }
+    else if(ph==="gymPick"&&g&&g.L===B) gymChoose(r(g.opts));
+    else if(ph==="gymGuess"&&g&&g.C===B) gymGuessPick(r(g.opts));
+    else if(ph==="gymFix"&&g&&g.C===B) gymFixSkip();
+    else if(ph==="ccmd"&&S.picker===B&&!S.cplan[B]) colorChoose(B,r(Object.keys(CCMD)));
+    else if(ph==="cmd"&&!S.plan[B]&&(S.draft?S.draft.p===B:S.picker===B)){ if(!S.draft) handoff(B); randomDraft(S.draft); confirmCmd(B); }
+    else return;
+  }catch(e){ console.error(e); }
+  soloTick();   // check again: the next step may be the Curse's too
+}
 // The side that needs the screen right now: whoever is commanding (offline), or this device's side (online).
 function actSide(){
   if(S.phase!=="cmd") return null;
   if(NET.on) return NET.role==="spec"?null:ME();
-  return S.draft?S.draft.p:S.picker;
+  const s=S.draft?S.draft.p:S.picker; return SOLO()&&s==="B"?null:s;
 }
 // Phones and tablets: fold the side that isn't choosing, and scroll to whatever needs a tap next.
 function mqCmp(){return mqCmp.m||(mqCmp.m=matchMedia("(max-width:1039px),(max-height:600px)"));}
@@ -2703,7 +2742,7 @@ function afterCard(d){
   const need=CARDS[S.hand[d.p][d.ci]].need; return need?"target":"confirm";
 }
 function renderWizard(){
-  const v=$("cmdVeil"), d=S.draft, on=!!(d&&S.phase==="cmd");
+  const v=$("cmdVeil"), d=S.draft, on=!!(d&&S.phase==="cmd"&&!(SOLO()&&d.p==="B"));
   v.hidden=!on; $("wrap").inert=anyVeil();
   if(!on) return;
   const p=d.p, o=other(p), st=d.step||"protect", body=$("cwBody"); body.textContent="";
@@ -2821,7 +2860,8 @@ function renderFab(){
   if(ph==="cmd") return fabSet(L("🎴 สั่งการ: "+pname(S.picker)+" ("+S.cmdN+"/"+S.maxCmd+")","🎴 Command: "+pname(S.picker)+" ("+S.cmdN+"/"+S.maxCmd+")"),()=>openPick(S.picker));
   if(S.winner) return fabSet(L("🎲 รอบต่อไป","🎲 Next round"),NOFS()?roll:openFS);
   if(T.id) return fabSet("⏱ "+$("clock").textContent+L(" · ยกเลิก"," · Cancel"),()=>$("tbtn").click());
-  if(T.over) return fabSet(L(pname("A")+" ชนะ",pname("A")+" won"),()=>setWinner("A"),L(pname("B")+" ชนะ",pname("B")+" won"),()=>setWinner("B"));
+  if(T.over) return SOLO()?fabSet(L("✅ ฉันชนะ","✅ I won"),()=>setWinner("A"),L("❌ ฉันแพ้","❌ I lost"),()=>setWinner("B"))
+    :fabSet(L(pname("A")+" ชนะ",pname("A")+" won"),()=>setWinner("A"),L(pname("B")+" ชนะ",pname("B")+" won"),()=>setWinner("B"));
   return fabSet(L("⏱ เริ่มจับเวลาจัดทีม","⏱ Start the team timer"),()=>$("tbtn").click(),L("บันทึกผล","Result"),()=>skipToResult());
 }
 function skipToResult(){T.over=true; render();}
@@ -2837,7 +2877,14 @@ function fsPickFill(b,ic,title,sub,val,open){ b.textContent="";
 // Online the guesses are secret, so a ban can hit a guess by chance and the guess just misses.
 function banClash(p){ if(!NET.on&&BAN[p]!=null&&$("bet"+p).value===String(BAN[p])){ $("bet"+p).value=""; renderSteps();
   if(!NET.on||ME()===p) toast(L(pname(p)+": ธาตุที่ทายไว้โดนแบน ทายใหม่อีกครั้ง",pname(p)+": your guessed type was banned. Guess again")); } }
-function openFS(){ renderFS.open={}; renderFS.xopen={}; modal("fsVeil",true); renderFS(); if(H.series==="koth"&&H.koth.next){const i=$("fsRows").querySelectorAll(".fsname")[P.indexOf(H.koth.next)]; if(i){i.select(); i.focus();}} }
+// The Curse's own guess (it needs one to draw), plus a ban and a hex on you about half the time each. Picked before you guess,
+// so a ban never cancels a guess you already made.
+function soloPrep(full){ if(!SOLO()) return;
+  if($("betB").value==="") $("betB").value=String(pick(TYPES.length));
+  if(full&&BAN.A==null&&!renderFS.soloDone&&pick(2)) BAN.A=pick(TYPES.length);
+  if(full&&hexOn()&&!HEX.A&&pick(2)){const ks=Object.keys(HEXES); HEX.A=ks[pick(ks.length)];}
+  if(full) renderFS.soloDone=true; }
+function openFS(){ soloPrep(true); renderFS.open={}; renderFS.xopen={}; modal("fsVeil",true); renderFS(); if(H.series==="koth"&&H.koth.next){const i=$("fsRows").querySelectorAll(".fsname")[P.indexOf(H.koth.next)]; if(i){i.select(); i.focus();}} }
 // The hexes, as one line for the message box when the draw lands.
 function hexLine(){
   if(!S.hex||!(S.hex.A||S.hex.B)) return "";
@@ -2855,7 +2902,7 @@ function renderFS(){
   rows.appendChild(od);
   for(const p of P){const r=document.createElement("div"); r.className="fsrow"; const n=document.createElement("input"); n.className="fsname"; n.value=$("name"+p).value; n.maxLength=24;
     n.setAttribute("aria-label",L("ชื่อผู้เล่น ","Player name ")+p); if(H.series==="koth"&&H.koth.next===p) n.classList.add("next");
-    const off=NET.on&&ME()!==p; n.disabled=off;
+    const off=(NET.on&&ME()!==p)||(SOLO()&&p==="B"); n.disabled=off; if(SOLO()&&p==="B") n.value=pname("B");
     n.addEventListener("input",()=>{$("name"+p).value=n.value; renderFab(); netName(p);}); r.appendChild(n);
     rows.appendChild(r);
     // The guess: 18 type chips. Online the other player's pick stays secret. The type banned from your own team can't be guessed.
@@ -2867,7 +2914,7 @@ function renderFS(){
       b.addEventListener("click",()=>{$("bet"+p).value=String(t); renderFS(); renderSteps(); sfx("select"); netBet(p);}); gg.appendChild(b);});
     rows.appendChild(gg);
     // Ban: one tap opens the type chips, one tap picks (easier on a phone than a long drop-down)
-    const o=other(p), open=renderFS.open||(renderFS.open={}), bl=document.createElement("div"); bl.className="fsban";
+    const o=other(p), open=renderFS.open||(renderFS.open={}), bl=document.createElement("div"); bl.className="fsban"; bl.hidden=SOLO()&&p==="A"; // solo: no point banning from the Curse
     const hb=document.createElement("button"); hb.type="button"; hb.className="fsbanbtn"; hb.disabled=off; hb.setAttribute("aria-expanded",open[p]?"true":"false");
     let bv; if(BAN[o]!=null) bv=pill(BAN[o]); else {bv=document.createElement("span"); bv.className="fspk-none"; bv.textContent=L("เลือก","Pick");}
     fsPickFill(hb,"🚫",L("แบนธาตุจากทีม "+pname(o),"Ban a type from "+pname(o)),L("ไม่บังคับ · ธาตุที่แบนจะไม่ออกตอนสุ่มทีมอีกฝ่าย","Optional · that type won't be drawn for them"),bv,open[p]);
@@ -2879,7 +2926,7 @@ function renderFS(){
       const nb=document.createElement("button"); nb.type="button"; nb.className="tbtn nob"+(BAN[o]==null?" on":""); nb.textContent=L("ไม่แบน","No ban"); nb.addEventListener("click",()=>set(null)); g.appendChild(nb);
       bl.appendChild(g);}
     rows.appendChild(bl);
-    if(hexOn()){const xo=renderFS.xopen||(renderFS.xopen={}), xb=document.createElement("div"); xb.className="fsban";
+    if(hexOn()){const xo=renderFS.xopen||(renderFS.xopen={}), xb=document.createElement("div"); xb.className="fsban"; xb.hidden=SOLO()&&p==="A";
       const hb2=document.createElement("button"); hb2.type="button"; hb2.className="fsbanbtn hexbtn"; hb2.disabled=off; hb2.setAttribute("aria-expanded",xo[p]?"true":"false");
       const mineHex=off&&NET.on?null:HEX[o];
       const hv=document.createElement("span"); hv.className=mineHex?"fspk-val":"fspk-none"; hv.textContent=off&&NET.on?L("(ลับ)","(secret)"):mineHex?hexName(mineHex):L("เลือก","Pick");
@@ -2892,7 +2939,7 @@ function renderFS(){
         xb.appendChild(g);}
       rows.appendChild(xb);}}
   $("fsGo").disabled=!($("betA").value&&$("betB").value)||netNoGuest();
-  $("fsGo").textContent=!$("fsGo").disabled?L("🎲 สุ่มทีม","🎲 Draw"):netWaitText()||L("รอทายครบ 2 คน","Both players guess first"); $("fsClose").textContent=L("ปิด","Close");
+  $("fsGo").textContent=!$("fsGo").disabled?L("🎲 สุ่มทีม","🎲 Draw"):netWaitText()||(SOLO()?L("ทายธาตุของคุณก่อน","Make your guess first"):L("รอทายครบ 2 คน","Both players guess first")); $("fsClose").textContent=L("ปิด","Close");
 }
 
 /* ---------- Team Preview timer, drawn as an HP bar ---------- */
@@ -3123,6 +3170,7 @@ const CARDSND={roar:"roar",trick:"trick",present:"present",tera:"teraOn",mirror:
   raindance:"rain",sandstorm:"sand",entrain:"entrain",doom:"doomSet",destiny:"bondSet",swagger:"swagger",roleplay:"role"};
 function buzz(p){try{if(!MUTE&&navigator.vibrate) navigator.vibrate(p)}catch(e){}}
 function swipe(p){
+  if(SOLO()&&p==="A") return; // solo: no device to pass, only the Curse gets a turn card
   sfx("swoosh"); if(still()) return;
   const d=document.createElement("div"); d.className="swipe"; d.style.setProperty("--pc",p==="A"?"var(--red)":"var(--blue)");
   const lab=S.phase==="gymPick"?"GYM LEADER":GYMPH.includes(S.phase)?"CHALLENGER":"COMMAND "+S.cmdN+"/"+S.maxCmd;
@@ -3266,6 +3314,7 @@ function settle(bets){
 function roll(){
   if(NET.on&&NET.role==="host"&&!NET.applying){ const w=netWaitText(); if(w&&(netNoGuest()||!NOFS())){toast(w); if(netNoGuest()) openLobby(); return;} }
   if(S.phase==="rolling"||DRAFTPH.includes(S.phase)) return;
+  soloPrep(false); renderFS.soloDone=false;
   const bets={A:$("betA").value,B:$("betB").value};
   const missing=NOFS()?[]:P.filter(p=>bets[p]==="");
   if(missing.length){
