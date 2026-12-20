@@ -609,7 +609,7 @@ details.rules[open]>summary h2{margin-bottom:12px}
 .fb.front.c-copycat{border-top-color:#8e7cc3}
 .schead.c-copycat{border-left-color:#8e7cc3}
 .dcard.c-copycat{border-left-color:#8e7cc3}
-.m-mirror{--mb:#9aa7c7}.m-wonder{--mb:#1fa1a8}.m-chaos{--mb:#ff7a3d}
+.m-mirror{--mb:#9aa7c7}.m-shadow{--mb:#3b3f5c}.m-wonder{--mb:#1fa1a8}.m-chaos{--mb:#ff7a3d}
 /* Each mode gets its own ball: Build-up = bricks, Push Your Luck = gold coin, Mystery Box = gift ribbon, Color = Pokédex color stripes */
 .m-box .mball{background:linear-gradient(90deg,transparent 0 42%,#ffd84a 42% 58%,transparent 58%),linear-gradient(180deg,#d6337a 0 44%,var(--ink) 44% 56%,#fff 56%)}
 .m-color .mball{background:linear-gradient(180deg,transparent 0 44%,var(--ink) 44% 56%,#fff 56%),linear-gradient(90deg,#e3342f 0 10%,#f6c61c 10% 20%,#35b565 20% 30%,#2c68d6 30% 40%,#8e44ad 40% 50%,#f78fb3 50% 60%,#8b5a2b 60% 70%,#9aa1b8 70% 80%,#2a2a2a 80% 90%,#f4f4f4 90%)}
@@ -842,6 +842,7 @@ body.playing #roll{width:84px;height:84px;border-width:8px;font-size:22px}
 .solobtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .solobtns .btn{min-height:48px;font-size:15px}
 .solobtns .btn.on{background:var(--yellow);box-shadow:0 0 0 3px var(--ink) inset}
+.solostyle{margin-top:8px}.solostyle .btn{min-height:44px;font-size:14px}.solostyle .btn.on{background:#e8dcff}
 /* Compare bar (phones only) */
 .cmpbar{display:none}
 @media (max-width:719px){
@@ -866,6 +867,7 @@ body.playing #roll{width:84px;height:84px;border-width:8px;font-size:22px}
 .cmpc i.m{right:2px;font-size:10px;letter-spacing:-1px}
 .cmpc.empty{color:#a7a28c;font-weight:400}
 .cmpc.hid{background:#3b3f5c;color:#fff}
+.cmpc .ch{display:block;font-size:9.5px;font-weight:500;line-height:1.1;margin-top:1px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmpc.pickable{box-shadow:0 0 0 3px var(--yellow)}
 .cmpc.picked{outline:3px solid var(--red2);outline-offset:1px}
 .cmpc.chg{animation:cmpchg 1.1s ease-out}
@@ -921,7 +923,7 @@ body.guide .st .lab{display:inline}
         <button id="resetTop" class="btn resetbtn" type="button" hidden>🔄 เริ่มใหม่</button>
         <button id="linkBtn" class="btn linkbtn" type="button">🔗 Link Battle</button>
         <button id="undo" class="btn" type="button" disabled hidden>ย้อนกลับ 1 ขั้น</button>
-        <div hidden><select id="mode"><option value="cursed">Cursed Draft</option><option value="double">Double Cursed</option><option value="safari">Safari Draft</option><option value="mirror">Mirror Draft</option><option value="chaos">Wild Field</option><option value="box">Mystery Box</option><option value="color">Color Draft</option><option value="gym">Gym Leader</option></select>
+        <div hidden><select id="mode"><option value="cursed">Cursed Draft</option><option value="double">Double Cursed</option><option value="shadow">Shadow Draft</option><option value="chaos">Wild Field</option><option value="box">Mystery Box</option><option value="color">Color Draft</option><option value="gym">Gym Leader</option></select>
           <select id="series"><option value="bo1">แมตช์เดียว</option><option value="bo3">Best of 3</option><option value="koth">King of the Hill</option><option value="tour">Tournament</option></select></div>
       </div>
     </div>
@@ -1132,7 +1134,8 @@ body.guide .st .lab{display:inline}
     <div class="px lbl">SELECT MODE</div>
     <h2 id="modeTitle">เลือกโหมด</h2>
     <p id="modeNote"></p>
-    <div class="solorow" id="soloRow"><div class="solobtns"><button id="soloOff" class="btn" type="button"></button><button id="soloOn" class="btn" type="button"></button></div><p id="soloNote" class="hardnote"></p></div>
+    <div class="solorow" id="soloRow"><div class="solobtns"><button id="soloOff" class="btn" type="button"></button><button id="soloOn" class="btn" type="button"></button></div>
+      <div class="solobtns solostyle" id="soloStyle"><button id="soloQuick" class="btn" type="button"></button><button id="soloRival" class="btn" type="button"></button></div><p id="soloNote" class="hardnote"></p></div>
     <div id="modeGrid" class="modelist"></div>
     <div class="gymsub" id="gymRow" hidden><b id="gymRowL">🏟 รูปแบบยิม</b><div id="gymBtns" class="gymbtns"></div><p id="gymNote" class="hardnote"></p></div>
     <details class="modemore" id="modeMore"><summary><b id="modeMoreL">⚙ ตัวเลือกเพิ่มเติม</b><span id="modeMoreV"></span></summary>
@@ -1337,8 +1340,10 @@ const TFXSND={
 const L=(th,en)=>LANG==="en"?en:th;
 const other=p=>p==="A"?"B":"A", tn=t=>TYPES[t][LANG==="en"?1:0];
 // Solo: one trainer; side B is "The Curse", played by the game (it still holds a team, so swaps and Roar work as usual).
-const SOLO=()=>!!(typeof H!=="undefined"&&H&&H.solo)&&!(typeof NET!=="undefined"&&NET.on);
-const pname=p=>SOLO()&&p==="B"?L("🌀 คำสาป","🌀 The Curse"):($("name"+p).value.trim()||L("ผู้เล่น ","Player ")+p);
+const SOLOMODES=["cursed","shadow","gym","color"];
+const SOLO=()=>!!(typeof H!=="undefined"&&H&&H.solo&&SOLOMODES.includes(H.mode))&&!(typeof NET!=="undefined"&&NET.on);
+const QUICK=()=>SOLO()&&H.soloStyle==="quick";   // solo "draw and go": no curses, straight to team building
+const pname=p=>SOLO()&&p==="B"?L("🔮 มาดามจิงซ์","🔮 Madame Jinx"):($("name"+p).value.trim()||L("ผู้เล่น ","Player ")+p);
 
 /* ---------- Lines: 10 per case, drawn at random ---------- */
 const QT_TH={
@@ -1470,9 +1475,13 @@ const MODEINFO={
  gym:{n:"Gym Leader",lv:1,s:["ฝ่ายหนึ่งเป็นหัวหน้ายิมทีมธาตุเดียว อีกฝ่ายทายธาตุยิม","One side is a mono-type Gym Leader, the other guesses the type"],
    d:["หัวหน้ายิมเลือกธาตุยิมแบบลับจาก 3 ธาตุ ทั้งทีมต้องมีธาตุนั้น · ผู้ท้าชิงสุ่มทีม แล้วทายว่ายิมเป็นธาตุไหน ทายถูกได้เปลี่ยนธาตุทีมตัวเอง 2 ช่อง · ธาตุยิมถูกล็อก โดนการ์ดโจมตีจะติด Knock Off แทน · หัวหน้ายิมได้การ์ดเพิ่ม 1 ใบ",
      "The Gym Leader secretly picks the gym type from 3, and the whole team must have it · the Challenger draws a team and guesses the gym type; a correct guess lets them change 2 of their slots · the gym type is locked, so attack cards leave Knock Off instead · the leader holds 1 extra card"]},
+ shadow:{n:"Shadow Draft",lv:2,s:["ทุกช่องถูกซ่อน เดาธาตุจากคำใบ้แพ้ทาง","Every slot hidden: work out the types from weakness hints"],
+   d:["ทั้งสองทีมถูกซ่อนครบ 6 ช่องตั้งแต่สุ่ม แต่ละช่องมีคำใบ้ว่าแพ้ทางธาตุอะไร (2 ธาตุ) การ์ดที่เลือกธาตุ เช่น Roar และ Present เลือกได้ทั้ง 18 ธาตุ ต้องเดาเองว่าอีกฝ่ายมีธาตุไหน · มี Foresight 2 ใบไว้แอบดู 1 ช่อง · จบคำสั่งสุดท้ายเปิดเฉลยทั้งหมด",
+     "Both teams are fully hidden from the draw. Each slot shows a hint: two types it's weak to. Type cards such as Roar and Present can name any of the 18 types, so you guess what the other side holds · 2 Foresight cards in the deck peek at 1 slot · Everything is revealed after the last command."]},
  color:{n:"Color Draft",lv:1,s:["สุ่มสี ทั้งทีมต้องเป็นโปเกมอนสีนั้น","Draw a color; the whole team must match"],d:["ไม่สุ่มธาตุ สุ่มสีให้แต่ละฝ่าย ทั้งทีมต้องเป็นโปเกมอนสีนั้น แล้วสาปกันด้วยการ์ดสี","No types: each side draws a Pokédex color; the whole team must be that color."]},
  double:{n:"Double Cursed",lv:2,s:["จบแล้วทุกช่องโดนยัดไอเทม ห้ามเปลี่ยน","Every slot ends up with a forced item"],d:["สาปซ้อน: จบคำสั่งแล้วทุกช่องถูกยัดไอเทม + Mega Stone ห้ามเปลี่ยน","Every slot is forced to hold an item, plus a Mega Stone. No swaps."]}};
 const HARDINFO={
+ shadow:["เงามืดสนิท: คำใบ้เหลือธาตุเดียว","Pitch dark: each hint shows only one weakness"],
  cursed:["Curse Stack: Knock Off ของรอบก่อนติดค้างต่อ สะสมได้สูงสุด 3 ธาตุ","Curse Stack: past Knock Off types carry over, up to 3 at once"],
  double:["ไอเทมต้องสาป: แต่ละทีมโดนยัดไอเทมไร้ประโยชน์ 2 ช่อง เช่น Iron Ball","Cursed items: 2 slots per team get dead-weight items such as Iron Ball"],
  safari:["โปเกมอนหนี: หยิบแล้วมีโอกาส 15% ที่ธาตุนั้นหนีไป เสียตานั้นไปต่อท้ายคิว","Runaways: each pick has a 15% chance to flee, and that turn goes to the back of the line"],
@@ -1483,7 +1492,7 @@ const HARDINFO={
  gym:["ผู้ท้าชิงทายผิด หัวหน้ายิมได้การ์ดเพิ่มอีก 1 ใบ","A wrong guess gives the Gym Leader 1 more card"]};
 // The mode picker: one list from easiest to hardest. Tap a row to pick it (it opens its full description);
 // series and hard rules live in a folded "more options" section so a first-timer only has to pick and press start.
-const MODEORDER=["cursed","mirror","safari","gym","box","color","chaos","double"];
+const MODEORDER=["cursed","shadow","gym","color","box","chaos","double"];
 const DIFF=[["ง่าย","Easy"],["กลาง","Medium"],["ยาก","Hard"]];
 const SERNAME={bo1:["แมตช์เดียว","Single match"],bo3:["Best of 3","Best of 3"],koth:["👑 King of the Hill","👑 King of the Hill"],tour:["🏆 ทัวร์นาเมนต์","🏆 Tournament"]};
 function renderModes(){
@@ -1492,6 +1501,7 @@ function renderModes(){
   $("modeNote").textContent=can?L("แตะ 1 โหมด แล้วกดเริ่ม","Tap a mode, then start"):L("กำลังเล่นอยู่ เปลี่ยนโหมดได้ตอนจบรอบ","A round is in progress. Switch modes when it ends.");
   const gr=renderModes.gr||(renderModes.gr=$("gymRow")), g=$("modeGrid"); g.textContent="";
   MODEORDER.forEach(k=>{
+    if(H.solo&&!NET.on&&!SOLOMODES.includes(k)) return;   // solo lists only the modes it supports
     const m=MODEINFO[k], sel=H.mode===k, b=document.createElement("button"); b.type="button"; b.className="moderow m-"+k+(sel?" sel":""); b.disabled=!can;
     b.setAttribute("aria-pressed",sel?"true":"false");
     b.innerHTML='<i class="mball"></i><span class="mtx"><b>'+m.n+(k==="cursed"?' <small class="mrec">⭐ '+L("แนะนำครั้งแรก","First time? Start here")+'</small>':"")+'</b>'
@@ -1503,8 +1513,15 @@ function renderModes(){
   $("soloOff").textContent=L("👥 เล่น 2 คน","👥 2 players"); $("soloOn").textContent=L("🧍 เล่นคนเดียว","🧍 Solo");
   $("soloOff").classList.toggle("on",!H.solo); $("soloOn").classList.toggle("on",!!H.solo);
   $("soloOff").disabled=$("soloOn").disabled=!can||NET.on;
+  const sty=$("soloStyle"); sty.hidden=!H.solo||NET.on;
+  $("soloQuick").textContent=L("🎲 สุ่มแล้วเล่นเลย","🎲 Draw and go"); $("soloRival").textContent=L("🔮 สู้กับมาดามจิงซ์","🔮 Face Madame Jinx");
+  $("soloQuick").classList.toggle("on",H.soloStyle==="quick"); $("soloRival").classList.toggle("on",H.soloStyle!=="quick");
+  $("soloQuick").disabled=$("soloRival").disabled=!can;
+  $("soloQuick").onclick=()=>{H.soloStyle="quick"; store(); render(); renderModes(); sfx("select");};
+  $("soloRival").onclick=()=>{H.soloStyle="rival"; store(); render(); renderModes(); sfx("select");};
   $("soloNote").textContent=NET.on?L("ตอนเล่นออนไลน์ใช้โหมดคนเดียวไม่ได้","Solo isn't available during Link Battle")
-    :H.solo?L("🌀 คำสาปเล่นอีกฝั่งให้: ทาย แบน และร่ายการ์ดสาปใส่ทีมคุณเอง จัดทีมตามธาตุที่เหลือ แล้วไปแข่ง Ranked หรือออนไลน์กับคนอื่น จบแล้วกลับมาบันทึกว่าชนะหรือแพ้","🌀 The Curse plays the other side: it guesses, bans and casts curse cards on your team. Build from the types you keep, battle in Ranked or online, then come back and record a win or loss")
+    :H.solo?(H.soloStyle==="quick"?L("ทาย Future Sight แล้วสุ่มทีม จากนั้นจัดทีมตามธาตุที่ได้ทันที ไม่มีการสาป เล่นคนเดียวได้ใน Cursed, Shadow, Gym Leader และ Color Draft","Make your Future Sight guess and draw, then build from what you get. No curses. Solo works in Cursed, Shadow, Gym Leader and Color Draft")
+      :L("🔮 มาดามจิงซ์ หมอดูขี้แกล้ง เล่นอีกฝั่งให้: ทาย แบน และร่ายการ์ดสาปใส่ทีมคุณ จัดทีมตามธาตุที่เหลือ ไปแข่ง Ranked หรือออนไลน์ แล้วกลับมาบันทึกผล","🔮 Madame Jinx, a mischievous fortune-teller, plays the other side: she guesses, bans and casts curse cards at your team. Build from what's left, battle in Ranked or online, then record the result"))
     :L("เล่นกับเพื่อน เครื่องเดียวผลัดกันกด หรือ Link Battle สองเครื่อง","Play a friend: pass one device, or Link Battle on two");
   $("soloOff").onclick=()=>setSolo(false); $("soloOn").onclick=()=>setSolo(true);
   $("serL").textContent=L("ซีรีส์","Series");
@@ -1514,9 +1531,9 @@ function renderModes(){
     b.addEventListener("click",()=>{setSeries(v); renderModes(); sfx("select"); if(v==="tour"&&(!H.tour||H.tour.champ)) openTour2(true);}); sb.appendChild(b);});
   gr.hidden=H.mode!=="gym";
   if(H.mode==="gym"){gr.querySelector("#gymRowL").textContent=L("🏟 รูปแบบยิม","🏟 Gym format"); const gb=gr.querySelector("#gymBtns"); gb.textContent="";
-    [["rotate","🔄 Gym Rotation"],["defend","🛡 Gym Defense"]].forEach(([v,nm])=>{const b=document.createElement("button"); b.type="button"; b.className="btn"+(gymRule()===v?" on":""); b.textContent=nm; b.disabled=!can;
+    [["rotate","🔄 Gym Rotation"],["clash","⚔ Gym Clash"]].forEach(([v,nm])=>{const b=document.createElement("button"); b.type="button"; b.className="btn"+(gymRule()===v?" on":""); b.textContent=nm; b.disabled=!can;
       b.addEventListener("click",()=>{if(gymRule()!==v){H.gymRule=v; H.gymChamp=null; H.gymStreak=0; store(); render();} renderModes(); sfx("select");}); gb.appendChild(b);});
-    gr.querySelector("#gymNote").textContent=gymRule()==="defend"?L("หัวหน้ายิมคุมยิมต่อจนกว่าจะแพ้ ผู้ท้าชิงที่ชนะจะขึ้นเป็นหัวหน้ายิมแทน","The Gym Leader keeps the gym until they lose; a winning Challenger takes over")
+    gr.querySelector("#gymNote").textContent=gymRule()==="clash"?L("หัวหน้ายิมปะทะกัน: ทั้งสองฝ่ายเลือกธาตุยิมแบบลับจาก 3 ธาตุของตัวเอง เปิดพร้อมกัน ทั้งสองทีมเป็นทีมธาตุเดียว แล้วสาปกันต่อ","Gym Clash: both sides secretly pick a gym type from their own 3, revealed together. Two mono-type teams, then the curses begin")
       :L("สลับกันเป็นหัวหน้ายิมทุกรอบ","Take turns being the Gym Leader every round");}
   $("hardL").textContent=L("💀 กติกาโหด","💀 Hard rules");
   const ht=$("hardTog"); ht.textContent=H.hard?L("เปิดอยู่","On"):L("ปิดอยู่","Off"); ht.classList.toggle("on",!!H.hard); ht.disabled=!can;
@@ -1526,7 +1543,7 @@ function renderModes(){
   const xt=$("hexTog"); xt.textContent=H.hex?L("เปิดอยู่","On"):L("ปิดอยู่","Off"); xt.classList.toggle("on",!!H.hex); xt.disabled=!can;
   xt.onclick=()=>{H.hex=!H.hex; store(); render(); renderModes(); sfx(H.hex?"toggleOn":"toggleOff");};
   $("hexNote").textContent=L("ตอนทาย Future Sight แต่ละฝ่ายเลือกคำสาป 1 อย่างใส่อีกฝ่าย เปิดเผยตอนสุ่ม: ","When guessing Future Sight, each side puts 1 hex on the other, revealed at the draw: ")
-    +Object.keys(HEXES).map(k=>hexName(k)+" ("+L(HEXES[k][2][0],HEXES[k][2][1])+")").join(" · ")+(NOFS()?L(" · โหมดนี้ไม่มี Future Sight จึงใช้ไม่ได้"," · Not in this mode (no Future Sight)"):"");
+    +Object.keys(HEXES).map(k=>hexName(k)+" ("+L(HEXES[k][2][0],HEXES[k][2][1])+")").join(" · ")+(COLOR()?L(" · Color Draft ไม่มีการ์ด จึงใช้ไม่ได้"," · Not in Color Draft (no cards)"):"");
   $("modeMoreL").textContent=L("⚙ ตัวเลือกเพิ่มเติม","⚙ More options");
   $("modeMoreV").textContent=L(SERNAME[H.series][0],SERNAME[H.series][1])+" · "+(H.hard?L("💀 กติกาโหด","💀 Hard rules"):L("กติกาปกติ","Normal rules"))+(H.hex?" · 🎯 Hex":"");
   $("modeGo").textContent=L("เริ่ม ","Start ")+MODEINFO[H.mode].n+" ✓";
@@ -1607,8 +1624,8 @@ function drawCursesOld(){
 /* ---------- Static page text in both languages ---------- */
 const RULES={
  th:[
-  ["โหมด","8 โหมด เลือกที่ปุ่มโหมดบนหัวเว็บ (โปเกบอล 1–3 ลูกบอกระดับ): Cursed Draft สุ่มทีมปกติ · Mirror Draft ทีมเหมือนกัน · Safari Draft ผลัดกันหยิบธาตุ · Gym Leader หัวหน้ายิมปะทะผู้ท้าชิง · Mystery Box เปิดกล่องปริศนา · Color Draft ทีมสีเดียว · Wild Field สนามพิเศษทุกรอบ (รวม Wonder Trade และ Smokescreen) · Double Cursed ยัดไอเทมทุกช่อง · ซีรีส์และกติกาโหดอยู่ใน ⚙ ตัวเลือกเพิ่มเติม"],
-  ["Future Sight (มองอนาคต)","ก่อนสุ่ม ทั้งสองฝ่ายทาย 1 ธาตุที่คิดว่าจะออกในทีมตัวเอง ออก 1 ช่องขึ้นไป (โอกาสราว 24%) ได้การ์ด Terastal ออก 2 ช่องขึ้นไป (ราว 7%) จั่วการ์ดเพิ่มอีก 1 ใบด้วย เล่นเครื่องเดียวกันจะทายธาตุที่โดนแบนจากทีมตัวเองไม่ได้ (ออนไลน์ทายเป็นความลับ ถ้าบังเอิญโดนแบนก็ถือว่าทายผิด) เรทจำนวนธาตุของทีม: 1 ธาตุ 1% · 2 ธาตุ 5% · 3 ธาตุ 15% · 4 ธาตุ 30% · 5 ธาตุ 32% · 6 ธาตุ 17% (Safari Draft ไม่ต้องทาย)"],
+  ["โหมด","7 โหมด เลือกที่ปุ่มโหมดบนหัวเว็บ (โปเกบอล 1–3 ลูกบอกระดับ): Cursed Draft สุ่มทีมปกติ · Shadow Draft ทุกช่องถูกซ่อน เดาจากคำใบ้ · Gym Leader หัวหน้ายิมปะทะผู้ท้าชิง หรือ Gym Clash หัวหน้ายิมปะทะกัน · Color Draft ทีมสีเดียว · Mystery Box เปิดกล่องปริศนา · Wild Field สนามพิเศษทุกรอบ · Double Cursed ยัดไอเทมทุกช่อง · ซีรีส์ กติกาโหด และเล่นคนเดียว อยู่ในหน้าต่างเลือกโหมด"],
+  ["Future Sight (มองอนาคต)","ทุกโหมด: ก่อนสุ่ม ทั้งสองฝ่ายทาย 1 ธาตุที่คิดว่าจะออกในทีมตัวเอง ออก 1 ช่องขึ้นไป (โอกาสราว 24%) ได้การ์ด Terastal ออก 2 ช่องขึ้นไป (ราว 7%) จั่วการ์ดเพิ่มอีก 1 ใบด้วย · หัวหน้ายิมทายถูกถ้าธาตุที่ทายอยู่ใน 3 ตัวเลือกยิมแล้วเลือกธาตุนั้น · Color Draft ทายสีทีมตัวเองแทน (10%) ทายถูกได้กันสีฟรี · เล่นเครื่องเดียวกันจะทายธาตุที่โดนแบนจากทีมตัวเองไม่ได้ · เรทจำนวนธาตุของทีม: 1 ธาตุ 1% · 2 ธาตุ 5% · 3 ธาตุ 15% · 4 ธาตุ 30% · 5 ธาตุ 32% · 6 ธาตุ 17%"],
   ["สุ่มทีม","แต่ละฝ่ายได้ธาตุ 6 ช่องจาก 18 ธาตุ ซ้ำกันได้ ธาตุเดียวกันออกได้สูงสุด 6 ช่อง จำนวนธาตุของทีมสุ่มตามเรทที่กำหนด (ดูใน Future Sight) 1 ช่องคือโปเกมอน 1 ตัวที่มีธาตุนั้น"],
   ["Knock Off","สุ่ม 1 ธาตุกลางต่อรอบ ช่องที่เป็นธาตุนั้นห้ามถือไอเทม"],
   ["Surprise Gym (ยิมฉับพลัน)","ได้ธาตุเดียวกัน 4 ช่องขึ้นไปเมื่อไร เปิดยิมฉับพลัน กลายเป็นหัวหน้ายิมและต้องรับเข็มกลัดทันที ทั้งทีมกลายเป็นธาตุนั้น ไม่ติด Knock Off ไม่รับ Present และอีกฝ่ายใช้ Roar ไม่ได้"],
@@ -1637,11 +1654,10 @@ const RULES={
   ["🚫 แบนธาตุ","ในหน้าทาย Future Sight แต่ละคนแบนได้ 1 ธาตุ ธาตุนั้นจะไม่ออกตอนสุ่มทีมของอีกฝ่าย (การ์ดเปลี่ยนธาตุทีหลังยังทำให้ได้ธาตุนั้น)"],
   ["🏳 ยอมแพ้","ระหว่างสั่งการหรือก่อนบันทึกผล กดยอมแพ้ได้ อีกฝ่ายได้ 1 แต้ม รอบหน้าคนยอมแพ้เป็น Underdog (จั่วเพิ่ม 1 ใบ + Terastal)"],
   ["Mystery Box","กล่อง 50 ใบ ทุกกล่องมีธาตุ ผลัดกันเปิดจนทั้งสองทีมครบ 6 ช่อง: 📦 เดี่ยว (เก็บเองหรือยัดให้) · 🤝 แบ่งกัน (2 ธาตุ เก็บ 1 อีกธาตุไปหาอีกฝ่าย) · 👯 แฝด (ธาตุเดียวกัน 2 ช่อง เก็บหรือยัดทั้งคู่) · 🎉 แจกทั้งคู่ (ทั้งสองทีมได้ธาตุนั้นคนละช่อง) · 🎊 สามธาตุ (ส่ง 1 ให้อีกฝ่าย เก็บ 2) ถ้าทีมไหนเต็มแล้ว ธาตุจะไปอีกทีมแทน"],
-  ["Gym Leader","ฝ่ายหนึ่งเป็นหัวหน้ายิม อีกฝ่ายเป็นผู้ท้าชิง: หัวหน้ายิมเลือกธาตุยิมแบบลับจาก 3 ธาตุ → สุ่มทีมผู้ท้าชิง แล้วผู้ท้าชิงทายว่ายิมเป็นธาตุไหน → เปิดยิม ทั้งทีมหัวหน้ายิมต้องมีธาตุนั้น (ธาตุคู่ได้) ทายถูกได้เปลี่ยนธาตุทีมตัวเอง 2 ช่อง · ตอนสั่งการ ธาตุยิมถูกล็อก ช่องที่โดนเปลี่ยนจะเด้งกลับ ถ้าเป็นการ์ดโจมตีของผู้ท้าชิง ช่องนั้นติด Knock Off แทน · หัวหน้ายิมได้การ์ดเพิ่ม 1 ใบ · 🔄 Gym Rotation สลับกันเป็นหัวหน้ายิมทุกรอบ หรือ 🛡 Gym Defense คุมยิมต่อจนกว่าจะแพ้ (เลือกได้ใต้ Gym Leader ตอนเลือกโหมด)"],
+  ["Gym Leader","🔄 Gym Rotation: ฝ่ายหนึ่งเป็นหัวหน้ายิม อีกฝ่ายเป็นผู้ท้าชิง สลับกันทุกรอบ หัวหน้ายิมเลือกธาตุยิมแบบลับจาก 3 ธาตุ → สุ่มทีมผู้ท้าชิง แล้วผู้ท้าชิงทายธาตุยิม ทายถูกได้เปลี่ยนธาตุทีมตัวเอง 2 ช่อง · ตอนสั่งการ ธาตุยิมถูกล็อก การ์ดโจมตีของผู้ท้าชิงจะทิ้ง Knock Off แทน · หัวหน้ายิมถือการ์ดเพิ่ม 1 ใบ · ⚔ Gym Clash: ทั้งสองฝ่ายเลือกธาตุยิมแบบลับจาก 3 ธาตุของตัวเอง เปิดพร้อมกัน ทั้งสองทีมเป็นทีมธาตุเดียว แล้วสาปกันตามปกติ (เลือกรูปแบบในหน้าต่างเลือกโหมด)"],
   ["🔗 Link Battle","เล่นคนละเครื่อง: กด 🔗 Link Battle บนหัวเว็บ → สร้างห้อง แล้วส่งรหัส 4 ตัวหรือลิงก์ให้เพื่อน เจ้าของห้องเป็นผู้เล่น A คนแรกที่เข้าเป็นผู้เล่น B คนต่อไปเข้ามาดูได้ ทั้งสองฝ่ายสั่งการพร้อมกันบนเครื่องตัวเอง ซิงก์ทุก 2–3 วินาที เปลี่ยนโหมด ย้อนกลับ และเริ่มใหม่ได้เฉพาะเจ้าของห้อง ห้องปิดเองหลังไม่มีการเล่น 2 ชั่วโมง"],
-  ["Color Draft","ไม่สุ่มธาตุ แต่ละฝ่ายสุ่มได้ 1 สีจาก 10 สีของโปเกเด็กซ์ (แดง น้ำเงิน เหลือง เขียว ดำ น้ำตาล ม่วง เทา ขาว ชมพู) ทั้งทีมต้องเป็นโปเกมอนสีนั้น จากนั้นสั่งการลับ 1 ครั้ง: ป้องกันสี · สุ่มสีอีกฝ่ายใหม่ · สลับสีกัน · สุ่มสีตัวเองใหม่"],
+  ["Color Draft","ไม่สุ่มธาตุ ก่อนสุ่มทาย Future Sight เป็นสีทีมตัวเอง (ทายถูกได้กันสีฟรี) แต่ละฝ่ายสุ่มได้ 1 สีจาก 10 สีของโปเกเด็กซ์ (แดง น้ำเงิน เหลือง เขียว ดำ น้ำตาล ม่วง เทา ขาว ชมพู) ทั้งทีมต้องเป็นโปเกมอนสีนั้น จากนั้นสั่งการลับ 1 ครั้ง: ป้องกันสี · สุ่มสีอีกฝ่ายใหม่ · สลับสีกัน · สุ่มสีตัวเองใหม่"],
   ["🏆 Tournament","เลือกในช่องซีรีส์ ใส่ชื่อ 4 หรือ 8 คน ระบบสุ่มจับคู่แบบแพ้คัดออก บันทึกผลแต่ละแมตช์แล้วระบบเติมชื่อคู่ถัดไปให้ แตะแถบซีรีส์เพื่อดูสาย"],
-  ["Mirror Draft","สองฝ่ายเริ่มด้วยทีมเหมือนกันทุกช่อง แล้วสาปกันจนต่าง สนามแสดงว่าทีมต่างกันกี่ช่อง ถ้าจบคำสั่งแล้วยังเหมือนกันเป๊ะ รอบหน้าทั้งคู่ได้ Terastal +1 (Mirror Bonus)"],
   ["Knock Off ล่วงหน้า","ทุกโหมดยกเว้น Safari จะเห็น Knock Off ของรอบตั้งแต่ก่อนทาย Future Sight"],
   ["ตลาดแลกของ (Double Cursed)","หลังสุ่มไอเทม แต่ละฝ่ายเสนอแลกไอเทมได้ 1 ครั้ง อีกฝ่ายรับหรือปฏิเสธ Mega Stone แลกไม่ได้ ดูคำอธิบายไอเทมได้ใต้ทีม"],
   ["Rock / Bait (Safari Draft)","ใช้ได้อย่างละ 1 ครั้งต่อรอบ ไม่เสียตา Rock ไล่ธาตุ 1 ช่องในทุ่ง (มีธาตุใหม่มาแทน) Bait จองธาตุ 1 ช่องไว้ อีกฝ่ายหยิบไม่ได้"],
@@ -1649,17 +1665,17 @@ const RULES={
   ["💀 กติกาโหด","เปิดในหน้าเลือกโหมด · Cursed: Knock Off สะสมจาก 2 รอบก่อน (Curse Stack) · Double: ไอเทมไร้ประโยชน์ 2 ช่อง เช่น Iron Ball · Safari: หยิบแล้วโอกาส 15% ธาตุหนี · Mirror: Shadow การ์ดที่สำเร็จโดนทีมตัวเอง 1 ช่องด้วย · Wild Field: โอกาส 10% ออก 3 สนาม · ทุกโหมด: แพ้ 2 รอบติดได้ Perish Song (Last Stand) และแชมป์ King of the Hill จั่วไพ่น้อยลง 1 ใบ"],
   ["ไฮไลต์และทำเนียบ","จบคำสั่งแล้วมีสรุปช็อตเด็ดของรอบ บันทึกเป็นรูปแชร์ได้ ⚙ เมนู → 🏆 ทำเนียบ ดูสถิติชนะ หัวหน้ายิม แชมป์ Bo3 และสายสาปของแต่ละชื่อ"],
   ["🎲 สุ่มคำสั่งให้","ในหน้าสั่งการกดปุ่มนี้ ระบบเลือก Protect การ์ด และเป้าหมายให้ทั้งหมด"],
-  ["Wild Field","สนามป่วน: ทุกรอบสุ่มสนามพิเศษ 2 อย่าง (คู่ที่ขัดกันจะไม่ออกพร้อมกัน): โลกกลับหัว (ฝ่ายที่มีธาตุมากกว่าได้ทำก่อน) · ต่อเวลา (รอบนี้มี 3 คำสั่ง) · ดวลนัดเดียว (รอบนี้มีคำสั่งเดียว) · ม่านหมอก (ทุกทีมถูกซ่อน 1 ช่องจนจบคำสั่ง) · ไพ่หงาย (ไพ่ในมือทุกคนเปิดหงายให้เห็นกัน) · กระจกแตก (ห้ามใช้ Mirror Coat) · สนามเปลือย (ไม่มี Protect และใช้ Substitute ไม่ได้ ทุกการ์ดโดนเต็ม ๆ) · แลกมือ (สลับไพ่ในมือกันก่อนคำสั่งแรก ยกเว้นการ์ด Terastal) · ฤดูเปิดยิม (ธาตุเดียวกัน 3 ช่องก็เป็นหัวหน้ายิมได้) · มือเปล่าคูณสอง (Knock Off 2 ธาตุ) · อาฟเตอร์ช็อก (จบคำสั่งแล้ว ทุกทีมยกเว้นหัวหน้ายิมโดนสุ่มธาตุใหม่ 1 ช่อง ทะลุ Protect)"],
+  ["Wild Field","สนามป่วน: ทุกรอบสุ่มสนามพิเศษ 2 อย่าง (คู่ที่ขัดกันจะไม่ออกพร้อมกัน): ต่อเวลา (3 คำสั่ง) · ดวลนัดเดียว (คำสั่งเดียว) · ไพ่หงาย (เปิดไพ่ในมือให้เห็นกัน) · สนามเปลือย (ไม่มี Protect และ Substitute) · Swap Meet (สลับไพ่ในมือก่อนคำสั่งแรก) · ฤดูเปิดยิม (ธาตุเดียวกัน 3 ช่องก็เป็นหัวหน้ายิมได้ ออกบ่อยกว่าสนามอื่น) · Smokescreen (ซ่อน 2 ช่องพร้อมคำใบ้) · Wonder Trade (แลกช่องกันแบบลับ) · อาฟเตอร์ช็อก (จบคำสั่งแล้วสุ่มธาตุใหม่ 1 ช่อง) · Royal Court (หายาก 1%: ทั้งสองทีมเป็นหัวหน้ายิม)"],
   ["King of the Hill","เลือกในช่องซีรีส์ เล่นได้หลายคน ผู้ชนะอยู่ต่อ ผู้ท้าชิงคนใหม่ใส่ชื่อแทนคนแพ้ นับสถิติชนะติดต่อกัน"],
   ["Double Cursed (สาปซ้อน)","โหมดที่โหดกว่า จบคำสั่งแล้วทุกช่องได้ไอเทมสุ่มจาก Pokémon Champions ตามธาตุอัตโนมัติ ไม่ซ้ำกันในทีม ช่อง Knock Off ไม่ได้ ไอเทมจาก Present คงอยู่ และทุกทีมได้ Mega Stone 1 ช่อง พร้อมไอเทมสำรอง ห้ามเปลี่ยน"],
-  ["Safari Draft","เปิดทุ่ง 14 ธาตุ ผลัดกันหยิบแบบงู (A B B A A B B A …) จนได้คนละ 6 ช่อง ธาตุที่เหลือ 2 อัน สุ่ม 1 อันเป็น Knock Off"],
   ["ช่องที่ซ่อน","มาจากสนามม่านหมอก ม่านควัน หรือคำสาป Smokescreen: ช่องที่ซ่อนมองไม่เห็นธาตุ มีคำใบ้ 1 ธาตุที่แพ้ทาง การ์ดยังเล็งช่องที่ซ่อนได้ (เสี่ยงดวง) และเปิดเผยทั้งหมดเมื่อจบคำสั่ง"],
   ["Best of 3 + Underdog","เปิดในช่องซีรีส์ ใครชนะก่อน 2 รอบได้แชมป์ ฝ่ายที่แพ้รอบก่อนเป็น UNDERDOG ได้จั่วการ์ดเพิ่ม 1 ใบ และ Terastal +1"],
-  ["🧍 เล่นคนเดียว","เลือก เล่นคนเดียว ในหน้าต่างเลือกโหมด 🌀 คำสาปจะเล่นฝั่ง B ให้ ทาย Future Sight เอง บางครั้งแบนธาตุจากทีมคุณ และร่ายการ์ดสาปแบบสุ่มใส่คุณทุกคำสั่ง จัดทีมตามธาตุที่เหลือ ไปแข่ง Ranked หรือออนไลน์ แล้วกลับมากด ฉันชนะ หรือ ฉันแพ้ ใช้ได้ทุกโหมด ยกเว้นตอน Link Battle"],
+  ["Shadow Draft","ทั้งสองทีมถูกซ่อนครบ 6 ช่องตั้งแต่สุ่ม แต่ละช่องใบ้ว่าแพ้ทาง 2 ธาตุ (กติกาโหดเหลือธาตุเดียว) Roar และ Present เลือกได้ทั้ง 18 ธาตุ ต้องอ่านคำใบ้แล้วเดาเอง · มี Foresight 2 ใบไว้แอบดู 1 ช่อง · จบคำสั่งสุดท้ายเปิดเฉลยทั้งหมด"],
+  ["🧍 เล่นคนเดียว","เลือก เล่นคนเดียว ในหน้าต่างเลือกโหมด ใช้ได้ใน Cursed, Shadow, Gym Leader และ Color Draft · 🎲 สุ่มแล้วเล่นเลย: ทาย สุ่ม แล้วจัดทีมทันที ไม่มีการสาป · 🔮 สู้กับมาดามจิงซ์: หมอดูขี้แกล้งเล่นอีกฝั่ง ทาย Future Sight เอง บางครั้งแบนธาตุจากทีมคุณ และร่ายการ์ดสาปใส่คุณทุกคำสั่ง · จบแล้วไปแข่ง Ranked หรือออนไลน์ แล้วกด ฉันชนะ หรือ ฉันแพ้ (ใช้ตอน Link Battle ไม่ได้)"],
   ["Team Preview","จบคำสั่งแล้ว กดเริ่มจับเวลา จัดทีมตามเวลาที่ตั้งไว้ จบแบทเทิลแล้วกดบันทึกว่าใครชนะ"]],
  en:[
-  ["Modes","8 modes, picked from the mode button in the header (1–3 Poké Balls show the difficulty): Cursed Draft, the classic draw · Mirror Draft, identical teams · Safari Draft, take turns picking types · Gym Leader, a Gym Leader against a Challenger · Mystery Box, open mystery boxes · Color Draft, one-color teams · Wild Field, special fields every round (Wonder Trade and Smokescreen included) · Double Cursed, forced items on every slot · Series and hard rules are under ⚙ More options."],
-  ["Future Sight","Before the draw, both sides guess one type they think will be in their own team. If it shows in 1+ slots (about 24%) they get a Terastal card; in 2+ slots (about 7%) they also draw 1 extra card. On one device a type banned from your team can't be guessed (online guesses are secret, so a banned guess simply misses). Odds for how many types a team gets: 1 type 1% · 2: 5% · 3: 15% · 4: 30% · 5: 32% · 6: 17%. (Not used in Safari Draft.)"],
+  ["Modes","7 modes, picked from the mode button in the header (1–3 Poké Balls show the difficulty): Cursed Draft, the classic draw · Shadow Draft, every slot hidden behind hints · Gym Leader, a Gym Leader against a Challenger, or Gym Clash, leader against leader · Color Draft, one-color teams · Mystery Box, open mystery boxes · Wild Field, special fields every round · Double Cursed, forced items on every slot · Series, hard rules and Solo are in the mode window."],
+  ["Future Sight","Every mode: before the draw, both sides guess one type they think will be in their own team. In 1+ slots (about 24%): a Terastal card; in 2+ slots (about 7%): 1 extra card too. A Gym Leader scores if the guess is one of their 3 gym options and they pick it. In Color Draft you guess your team color instead (10%): a correct guess is a free guard. On one device a type banned from your team can't be guessed. Odds for how many types a team gets: 1 type 1% · 2: 5% · 3: 15% · 4: 30% · 5: 32% · 6: 17%."],
   ["The draw","Each side gets 6 slots drawn from the 18 types. Repeats are allowed, up to all 6 slots of the same type. How many types a team gets follows set odds (see Future Sight). One slot is one Pokémon that has that type."],
   ["Knock Off","One type is drawn for the round. Slots of that type can't hold an item."],
   ["Surprise Gym","Get 4 or more slots of the same type and a gym opens on the spot: you become its Gym Leader and the badge is yours, no refusals. The whole team becomes that type, ignores Knock Off, refuses Present, and can't be roared at."],
@@ -1688,11 +1704,10 @@ const RULES={
   ["🚫 Type ban","In the Future Sight pop-up each player may ban 1 type; it won't appear in the other team's draw (cards can still bring it in later)."],
   ["🏳 Concede","During commands or before recording a result you can concede: the other side scores, and you are the Underdog next round (+1 card, +Terastal)."],
   ["Mystery Box","50 boxes, every one holds types. Take turns until both teams have 6: 📦 single (keep or give) · 🤝 share (2 types, keep 1, the other goes to them) · 👯 twins (2 of a type, keep or give both) · 🎉 for both (each team gets one) · 🎊 triple (send 1, keep 2). If a team is full, the type goes to the other."],
-  ["Gym Leader","One side is the Gym Leader, the other the Challenger: the leader secretly picks the gym type from 3 → the Challenger's team is drawn and they guess the gym type → the gym opens and the leader's whole team must have that type (dual types allowed); a correct guess lets the Challenger change 2 of their slots · During commands the gym type is locked: changed slots snap back, and an attack from the Challenger leaves Knock Off instead · The leader holds 1 extra card · 🔄 Gym Rotation swaps the leader every round, 🛡 Gym Defense keeps them until they lose (pick it under Gym Leader in the mode picker)."],
+  ["Gym Leader","🔄 Gym Rotation: one side is the Gym Leader, the other the Challenger, swapping every round. The leader secretly picks the gym type from 3 → the Challenger's team is drawn and they guess the gym type; a correct guess lets them change 2 of their slots · During commands the gym type is locked: an attack from the Challenger leaves Knock Off instead · The leader holds 1 extra card · ⚔ Gym Clash: both sides secretly pick a gym type from their own 3, revealed together; two mono-type teams, then the usual curses (pick the format in the mode window)."],
   ["🔗 Link Battle","Play on two devices: press 🔗 Link Battle in the header → create a room and send the 4-letter code or link. The host is Trainer A, the first to join is Trainer B, and anyone after that watches. Both sides choose commands at the same time on their own device, syncing every 2–3 seconds. Only the host can change modes, undo or start over. A room closes after 2 hours without play."],
-  ["Color Draft","No types: each side draws 1 of the 10 Pokédex colors (red, blue, yellow, green, black, brown, purple, gray, white, pink) and the whole team must be that color. Then one secret command: guard · reroll theirs · swap · reroll yours."],
+  ["Color Draft","No types. Before the draw, Future Sight guesses your own team color (a correct guess is a free guard). Each side draws 1 of the 10 Pokédex colors (red, blue, yellow, green, black, brown, purple, gray, white, pink) and the whole team must be that color. Then one secret command: guard · reroll theirs · swap · reroll yours."],
   ["🏆 Tournament","Pick it under Series. Enter 4 or 8 names for a random knockout bracket; record each match and the next pairing fills in. Tap the series bar to see the bracket."],
-  ["Mirror Draft","Both sides start with the exact same team, then curse it apart. The field shows how many slots differ; still identical after the commands means +1 Terastal each next round (Mirror Bonus)."],
   ["Knock Off preview","In every mode except Safari, the round's Knock Off is shown before Future Sight."],
   ["Trade market (Double Cursed)","After items are drawn, each side may offer one item swap; the other side accepts or declines. Mega Stones can't be traded. Item effects are listed under each team."],
   ["Rock / Bait (Safari Draft)","Once each per round, free: Rock drives one type off the field (a new one wanders in); Bait reserves one type the other side can't take."],
@@ -1700,13 +1715,13 @@ const RULES={
   ["💀 Hard rules","Toggle in the mode picker · Cursed: Knock Off carries over from the last 2 rounds (Curse Stack) · Double: 2 dead-weight items such as Iron Ball · Safari: 15% of picks run away · Mirror: Shadow, a card that lands hits 1 of your own slots too · Wild Field: 10% chance of 3 fields · All modes: 2 losses in a row earn Perish Song (Last Stand), and the King of the Hill champion draws 1 card fewer."],
   ["Highlights and Hall of Fame","After the commands, the round's best moments are listed and can be saved as an image. ⚙ Menu → 🏆 Hall of Fame tracks wins, Gym badges, Bo3 titles and the most cursed name."],
   ["🎲 Randomize","In the command window this button picks your Protect, card and target for you."],
-  ["Wild Field","Two random field effects each round (clashing pairs never come together): Upside Down (The side with more types goes first) · Overtime (3 commands this round) · Sudden Death (Only 1 command this round) · Mist Veil (1 slot per team stays hidden until the commands end) · Open Hand (Every hand is played face-up) · Shattered Mirror (Mirror Coat can't be played) · Bare Field (No Protect and no Substitute. Every card lands) · Swap Meet (hands swap before command 1; Terastal cards stay put) · Gym Season (3 slots of one type make a Gym Leader) · Double Knock (Two Knock Off types) · Aftershock (After the commands, each team except a Gym Leader has 1 random slot redrawn, Protect or not)."],
+  ["Wild Field","Two random field effects each round (clashing pairs never come together): Overtime (3 commands) · Sudden Death (1 command) · Open Hand (hands face-up) · Bare Field (no Protect, no Substitute) · Swap Meet (hands swap before command 1) · Gym Season (3 slots of one type make a Gym Leader; drawn more often than the others) · Smokescreen (2 hidden slots with hints) · Wonder Trade (secret slot trade) · Aftershock (1 random slot redrawn after the commands) · Royal Court (1% rare: both teams become Gym Leaders)."],
   ["King of the Hill","Pick it under Series. Any number of players: the winner stays, a new challenger takes the loser's seat. Win streaks are tracked."],
   ["Double Cursed","The harsher mode. After the commands every slot automatically gets a type-matched item from the Pokémon Champions pool, no duplicates within a team. Knock Off slots get nothing, Present items stay, and each team gets one Mega Stone slot with a backup item. No swaps."],
-  ["Safari Draft","14 types appear on the field. Take turns picking in snake order (A B B A A B B A …) until both have 6. One of the 2 leftovers becomes the Knock Off type."],
   ["Hidden slots","From the Mist Veil or Smokescreen field, or the Smokescreen hex: a hidden slot's type can't be seen and it shows one weakness as a hint. Cards can still target it (a gamble). Everything is revealed when the commands end."],
   ["Best of 3 + Underdog","Switch it on in Series. First to 2 round wins is champion. The loser of the last round is the UNDERDOG: 1 extra card and +1 Terastal."],
-  ["🧍 Solo","Pick Solo in the mode window. 🌀 The Curse plays side B: it makes its own Future Sight guess, sometimes bans a type from your team, and casts random curse cards at you every command. Build from the types you keep, battle in Ranked or online, then record I won or I lost. Works in every mode; not during Link Battle."],
+  ["Shadow Draft","Both teams are fully hidden from the draw. Each slot shows two types it is weak to (one under hard rules). Roar and Present can name any of the 18 types, so read the hints and guess · 2 Foresight cards peek at 1 slot · Everything is revealed after the last command."],
+  ["🧍 Solo","Pick Solo in the mode window; it works in Cursed, Shadow, Gym Leader and Color Draft · 🎲 Draw and go: guess, draw and build straight away, no curses · 🔮 Face Madame Jinx: a mischievous fortune-teller plays side B, makes her own Future Sight guess, sometimes bans a type from your team and casts curse cards every command · Then battle in Ranked or online and press I won or I lost (not during Link Battle)."],
   ["Team Preview","When the commands are done, start the timer and build your team in the set time. After the battle, record who won."]]
 };
 function applyLang(){ renderBbBtn(); renderGuideBtn();
@@ -1742,7 +1757,7 @@ function applyLang(){ renderBbBtn(); renderGuideBtn();
   document.querySelectorAll("[data-l]").forEach(e=>{const k=e.dataset.l; if(k==="side"){const p=e.closest(".lane").dataset.p; e.textContent=L("ฝั่ง ","SIDE ")+p;} else if(LB[k]) e.textContent=L(LB[k][0],LB[k][1]);});
   for(const p of P){
     $("betL"+p).textContent=L(" ทายธาตุที่จะออกในทีม"," Guess a type in your team");
-    $("bet"+p).options[0].textContent=L("เลือก","Pick"); TYPES.forEach((T,t)=>{const o=$("bet"+p).options[t+1]; if(o) o.textContent=tn(t);});
+    fillBetOpts();
     $("skip"+p).textContent=L("ไม่ใช้การ์ด","No card"); $("clr"+p).textContent=L("เลือกใหม่","Reset");
     const n=$("name"+p); if(n.value==="ผู้เล่น "+p||n.value==="Player "+p) n.value=L("ผู้เล่น ","Player ")+p;
     n.setAttribute("aria-label",L("ชื่อผู้เล่น ","Player name ")+p);
@@ -2190,13 +2205,15 @@ function rollItems(auto){
   S.flash=(auto&&S.flash?S.flash+" ":"")+L("สุ่มไอเทมแล้ว! ต้องใช้ตามนี้ แลกได้แค่ที่ตลาดแลกของ","Items drawn! Use exactly these; the only way to swap is the trade market.");
   render(); P.forEach(p=>els[p].forEach(bump)); sfx("items");
 }
-const MODES={cursed:"CURSED DRAFT",double:"DOUBLE CURSED",safari:"SAFARI DRAFT",mirror:"MIRROR DRAFT",chaos:"WILD FIELD",box:"MYSTERY BOX",color:"COLOR DRAFT",gym:"GYM LEADER"};
+const MODES={cursed:"CURSED DRAFT",shadow:"SHADOW DRAFT",double:"DOUBLE CURSED",chaos:"WILD FIELD",box:"MYSTERY BOX",color:"COLOR DRAFT",gym:"GYM LEADER"};
 function setMode(v){
   if(v==="cal") v="double";
   if(v==="blind") v="chaos";   // Blind Draft and Wonder Trade became Wild Field fields
+  if(v==="mirror"||v==="safari") v="cursed";   // Mirror Draft and Safari Draft were retired
   H.mode=MODES[v]?v:"cursed"; store();
   $("mode").value=H.mode;
   for(const k in MODES) document.body.classList.toggle("mode-"+k,H.mode===k);
+  fillBetOpts();
   document.body.classList.toggle("nofs",NOFS());
   if(typeof S!=="undefined"&&S.phase!=="idle"&&(COLOR()!==(S.col!=null))) S=fresh(S.round);
   $("modeName").textContent=MODES[H.mode];
@@ -2204,6 +2221,7 @@ function setMode(v){
   if(typeof S!=="undefined"){applyLang(); render();}
 }
 function setSolo(on){ if(NET.on) return; H.solo=!!on; if(H.solo&&(H.series==="koth"||H.series==="tour")) setSeries("bo1"); if(H.solo) BAN.A=BAN.B=null;
+  if(H.solo&&!SOLOMODES.includes(H.mode)) setMode("cursed");
   store(); render(); renderModes(); sfx(on?"toggleOn":"toggleOff"); }
 function setSeries(v){H.series=["bo3","koth","tour"].includes(v)?v:"bo1"; if(!H.koth) H.koth={champ:null,streak:0,best:{name:"",n:0}}; store(); $("series").value=H.series; if(typeof S!=="undefined") render();}
 
@@ -2287,16 +2305,16 @@ const KINDNAME={atk:["⚔ โจมตี","⚔ Attack"],guard:["🛡 ป้อ�
 const DECK=["roar","roar","trick","trick","present","present","mirror","sub","conv","copycat","raindance","sandstorm","entrain","doom","destiny","swagger","roleplay"];
 /* ---------- Wild Field: two field effects each round ---------- */
 const FIELDS={
- flip:{n:"Upside Down",th:"ฝ่ายที่มีธาตุมากกว่าได้ทำก่อน",en:"The side with more types goes first",tn:"โลกกลับหัว"},
+ flip:{off:1,n:"Upside Down",th:"ฝ่ายที่มีธาตุมากกว่าได้ทำก่อน",en:"The side with more types goes first",tn:"โลกกลับหัว"},
  over:{n:"Overtime",th:"รอบนี้มี 3 คำสั่ง",en:"3 commands this round",tn:"ต่อเวลา"},
  sudden:{n:"Sudden Death",th:"รอบนี้มีคำสั่งเดียว",en:"Only 1 command this round",tn:"ดวลนัดเดียว"},
- mist:{n:"Mist Veil",th:"ทุกทีมถูกซ่อน 1 ช่องจนจบคำสั่ง",en:"1 slot per team stays hidden until the commands end",tn:"ม่านหมอก"},
+ mist:{off:1,n:"Mist Veil",th:"ทุกทีมถูกซ่อน 1 ช่องจนจบคำสั่ง",en:"1 slot per team stays hidden until the commands end",tn:"ม่านหมอก"},
  open:{n:"Open Hand",th:"ไพ่ในมือทุกคนเปิดหงายให้เห็นกัน",en:"Every hand is played face-up",tn:"ไพ่หงาย"},
- shatter:{n:"Shattered Mirror",th:"ห้ามใช้ Mirror Coat",en:"Mirror Coat can't be played",tn:"กระจกแตก"},
+ shatter:{off:1,n:"Shattered Mirror",th:"ห้ามใช้ Mirror Coat",en:"Mirror Coat can't be played",tn:"กระจกแตก"},
  bare:{n:"Bare Field",th:"ไม่มี Protect และใช้ Substitute ไม่ได้ ทุกการ์ดโดนเต็ม ๆ",en:"No Protect and no Substitute. Every card lands",tn:"สนามเปลือย"},
  swap:{n:"Swap Meet",th:"สลับไพ่ในมือกันก่อนคำสั่งแรก (การ์ด Terastal อยู่กับเจ้าของ)",en:"Hands are swapped before command 1 (Terastal cards stay with their owner)",tn:"แลกมือ"},
  season:{n:"Gym Season",th:"ธาตุเดียวกัน 3 ช่องก็เป็นหัวหน้ายิมได้",en:"3 slots of one type make a Gym Leader",tn:"ฤดูเปิดยิม"},
- dknock:{n:"Double Knock",th:"Knock Off 2 ธาตุ",en:"Two Knock Off types",tn:"มือเปล่าคูณสอง"},
+ dknock:{off:1,n:"Double Knock",th:"Knock Off 2 ธาตุ",en:"Two Knock Off types",tn:"มือเปล่าคูณสอง"},
  king:{n:"Royal Court",th:"สนามหายาก 1%: ทั้งสองทีมเป็นหัวหน้ายิมทันที เปิดฉาก Gym Battle!",en:"1% rare field: both teams become Gym Leaders at once. Gym Battle!",tn:"ราชันย์"},
  smoke:{n:"Smokescreen",th:"ทุกทีมถูกซ่อน 2 ช่องจนจบคำสั่ง (ช่องที่ซ่อนมีคำใบ้ธาตุที่แพ้ทาง) และมีการ์ด Foresight เพิ่มในกอง",en:"2 slots per team stay hidden until the commands end (each shows a weakness hint), and Foresight joins the deck",tn:"ม่านควัน"},
  trade:{n:"Wonder Trade",th:"คำสั่งแรก แต่ละฝ่ายเลือกส่ง 1 ช่องให้อีกฝ่ายแบบลับ แลกกันตอนเปิดไพ่ ช่องที่ได้รับถือไอเทมได้แม้ติด Knock Off แต่ Protect ไม่ได้ทั้งรอบ",en:"In command 1 each side secretly sends 1 slot to the other, swapped at the reveal. The slot you get may hold an item even with Knock Off, but can't be Protected all round",tn:"แลกปริศนา"},
@@ -2304,8 +2322,9 @@ const FIELDS={
 // Pairs that would cancel each other out never come together.
 const FCLASH=[["over","sudden"],["mist","open"],["bare","shatter"],["mist","smoke"],["smoke","open"]];
 function rollFields(){
-  const keys=Object.keys(FIELDS).filter(k=>k!=="king"), n=HARD()&&pick(10)===0?3:2;
-  for(;;){const f=shuffle(keys.slice()).slice(0,n); if(FCLASH.some(c=>f.includes(c[0])&&f.includes(c[1]))) continue; if(pick(100)===0) f[0]="king"; return f;}
+  // Retired fields stay listed (so an old saved round still reads) but are never drawn. Gym Season counts 3 times.
+  const keys=Object.keys(FIELDS).filter(k=>k!=="king"&&!FIELDS[k].off), n=HARD()&&pick(10)===0?3:2, bag=keys.concat(["season","season"]);
+  for(;;){const f=[]; for(const k of shuffle(bag.slice())) if(!f.includes(k)&&f.length<n) f.push(k); if(FCLASH.some(c=>f.includes(c[0])&&f.includes(c[1]))) continue; if(pick(100)===0) f[0]="king"; return f;}
 }
 const fDesc=k=>L(FIELDS[k].th,FIELDS[k].en)+(k==="dknock"&&S.curse2!=null?L(": "+tn(S.curse)+" + "+tn(S.curse2),": "+tn(S.curse)+" + "+tn(S.curse2)):"");
 const fName=k=>L(FIELDS[k].tn+" · "+FIELDS[k].n,FIELDS[k].n);
@@ -2319,8 +2338,15 @@ const FS_ODDS=TYPE_ODDS.map(x=>x+"%");
 // Future Sight guesses a type: it shows in 1+ slots about 24% of the time (Terastal), 2+ slots about 7% (also 1 extra card).
 const FS_HIT=24, FS_TWO=7;
 const HARD=()=>!!H.hard;
-const BOX=()=>H.mode==="box", COLOR=()=>H.mode==="color", GYM=()=>H.mode==="gym";
-const NOFS=()=>SAFARI()||BOX()||COLOR()||GYM();
+const BOX=()=>H.mode==="box", COLOR=()=>H.mode==="color", GYM=()=>H.mode==="gym", SHADOW=()=>H.mode==="shadow";
+const NOFS=()=>SAFARI();   // every mode has Future Sight now (Color Draft guesses a color)
+const NOBAN=()=>BOX()||COLOR()||GYM();   // modes where a type ban has nothing to act on
+// What Future Sight guesses: a type, or in Color Draft a team color.
+const FSOPTS=()=>COLOR()?COLORS.map((c,k)=>({v:k,n:cn(k),bg:c[2],fg:c[3]?"#fff":"#1f2638"})):TYPES.map((T,t)=>({v:t,n:tn(t),bg:T[2],fg:T[3]?"#fff":"#1f2638"}));
+function fillBetOpts(){ for(const p of P){const sel=$("bet"+p); if(!sel) continue; const v=sel.value; sel.textContent="";
+  const o0=document.createElement("option"); o0.value=""; o0.textContent=L("เลือก","Pick"); sel.appendChild(o0);
+  FSOPTS().forEach(o=>{const e=document.createElement("option"); e.value=String(o.v); e.textContent=o.n; sel.appendChild(e);});
+  sel.value=FSOPTS().some(o=>String(o.v)===v)?v:"";} }
 const WONDER=()=>hasF("trade");
 // Wonder Trade: in command 1 each side also secretly picks 1 slot to send away.
 const WTSTEP=p=>WONDER()&&S.cmdN===1;
@@ -2332,17 +2358,22 @@ const protOK=(p,i,d)=>i!==S.lastLock[p]&&!(S.wtIn&&S.wtIn[p]===i)&&!(d&&d.trade=
 const HEXES={taunt:["🚫","Taunt",["คำสั่งแรก Protect ไม่ได้","No Protect in command 1"]],spite:["😈","Spite",["จั่วไพ่น้อยลง 1 ใบ","Draw 1 card fewer"]],
  embargo:["🎒","Embargo",["สุ่ม 1 ช่องติด Knock Off เพิ่ม (ห้ามถือไอเทม)","1 more random slot gets Knock Off (no item)"]],flash:["🔦","Flash",["ไพ่ในมือเปิดหงายให้อีกฝ่ายเห็น","Your hand is played face-up"]],
  smoke:["🌫","Smokescreen",["2 ช่องในทีมถูกซ่อนจนจบคำสั่ง แม้แต่ตัวเองก็ไม่เห็น","2 of your slots stay hidden until the commands end, even from you"]]};
-const hexOn=()=>!!H.hex&&!NOFS();
+const hexOn=()=>!!H.hex&&!COLOR();
 const hexName=k=>HEXES[k][0]+" "+HEXES[k][1];
 let HEX={A:null,B:null};   // HEX[p] = the hex the other side put on p (picked in the Future Sight pop-up)
 const DRAFTPH=["safari","box","gymPick","gymGuess","gymFix"];
 const GYMPH=["gymPick","gymGuess","gymFix"];   // Gym Leader set-up phases (see the Gym Leader section)
 let GSEL=null;   // the Challenger's chosen slot while changing types (kept off the shared state)
-const CAL=()=>H.mode==="double", SAFARI=()=>H.mode==="safari", BLIND=()=>hasF("smoke")||(!!S.hex&&(S.hex.A==="smoke"||S.hex.B==="smoke")), MIRROR=()=>H.mode==="mirror", CHAOS=()=>H.mode==="chaos";
+const CAL=()=>H.mode==="double", SAFARI=()=>H.mode==="safari", BLIND=()=>SHADOW()||hasF("smoke")||(!!S.hex&&(S.hex.A==="smoke"||S.hex.B==="smoke")), MIRROR=()=>H.mode==="mirror", CHAOS=()=>H.mode==="chaos";
 const isHid=(p,i)=>S.hid[p].includes(i)&&S.phase!=="done";
 const guarded=(p,i)=>i===S.lock[p]||S.sub[p].includes(i);
 const visTypes=p=>[...new Set(S.team[p].filter((t,i)=>t!=null&&!isHid(p,i)))];
-const typeOpts=(p,card)=>{const o=other(p); if(card==="roar") return S.noBan[p]?[]:visTypes(o); if(card==="present") return S.mono[o]!=null?[]:visTypes(o).filter(t=>!isKO(t)); return [];};
+// Shadow Draft: the other team is hidden, so type cards may name any type (a wrong guess simply finds nothing).
+const shadowT=o=>SHADOW()&&S.hid[o].some(i=>isHid(o,i))?[...Array(TYPES.length).keys()]:null;
+const typeOpts=(p,card)=>{const o=other(p), all=shadowT(o); if(card==="roar") return S.noBan[p]?[]:(all||visTypes(o)); if(card==="present") return S.mono[o]!=null?[]:(all||visTypes(o)).filter(t=>!isKO(t)); return [];};
+// Hint on a hidden slot: types it is weak to (two in Shadow Draft, one elsewhere or under hard rules).
+const hintTypes=(p,i,t)=>{const w=weakTo(t); if(!w.length) return []; const n=SHADOW()&&!HARD()?2:1, sd=S.hint[p][i]||0, out=[];
+  for(let k=0;k<Math.min(n,w.length);k++) out.push(w[(sd+k)%w.length]); return out;};
 const canPlay=(p,card)=>{ if(card==="swagger"&&S.cmdN>=S.maxCmd) return false; if(card==="fore"&&!S.hid[other(p)].some(i=>isHid(other(p),i))) return false; if(card==="mirror"&&hasF("shatter")) return false; if(card==="sub"&&BARE()) return false; return (CARDS[card].need!=="type"&&CARDS[card].need!=="own")||typeOpts(p,card).length>0; };
 // The item a slot holds: Double Cursed items once drawn, otherwise a Present gift (Knock Off still strips it).
 // Knock Off on one slot: its type is this round's Knock Off (Gym Leaders are exempt), or the slot was hit on its own (Gym Leader mode, Embargo).
@@ -2357,7 +2388,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=pick(i+1); [a[i],a[j]]
 function order(){const a=summary(S.team.A).uniq, b=summary(S.team.B).uniq, o=a<b?["A","B"]:b<a?["B","A"]:(S.coin?["B","A"]:["A","B"]); return hasF("flip")&&a!==b?o.reverse():o;}
 
 /* ---------- Phase tracker ---------- */
-const STEPS=()=>[NOFS()?["เตรียม","Ready"]:["ทายธาตุ","Guess"],SAFARI()?["หยิบธาตุ","Safari"]:GYM()?["ท้ายิม","Gym"]:BOX()?["เปิดกล่อง","Boxes"]:COLOR()?["สุ่มสี","Colors"]:["สุ่มทีม","Draw"],["คำสั่ง 1","Command 1"],S.maxCmd>2?["คำสั่ง 2–"+S.maxCmd,"Commands 2–"+S.maxCmd]:S.maxCmd<2?["จบคำสั่ง","Commands done"]:["คำสั่ง 2","Command 2"],["จัดทีม","Team build"],["แบทเทิล","Battle"]];
+const STEPS=()=>[NOFS()?["เตรียม","Ready"]:COLOR()?["ทายสี","Guess"]:["ทายธาตุ","Guess"],SAFARI()?["หยิบธาตุ","Safari"]:GYM()?["ท้ายิม","Gym"]:BOX()?["เปิดกล่อง","Boxes"]:COLOR()?["สุ่มสี","Colors"]:["สุ่มทีม","Draw"],["คำสั่ง 1","Command 1"],S.maxCmd>2?["คำสั่ง 2–"+S.maxCmd,"Commands 2–"+S.maxCmd]:S.maxCmd<2?["จบคำสั่ง","Commands done"]:["คำสั่ง 2","Command 2"],["จัดทีม","Team build"],["แบทเทิล","Battle"]];
 function curStep(){
   const ph=S.phase;
   if(ph==="idle") return (NOFS()||($("betA").value&&$("betB").value))?2:1;
@@ -2388,7 +2419,7 @@ function renderSteps(){
   // Whose turn it is, and exactly what to tap, while commands are being picked.
   if(S.phase==="cmd"&&!S.reveal){
     const d=S.draft, who=d&&d.step!=="handoff"?d.p:NET.on?ME():S.picker;
-    if(SOLO()&&who==="B") tx[n]=L("🌀 คำสาปกำลังร่ายคำสั่งลับ…","🌀 The Curse is casting its secret command…");
+    if(SOLO()&&who==="B") tx[n]=L(pname("B")+" กำลังร่ายคำสั่งลับ…",pname("B")+" is casting a secret command…");
     else if(d&&d.step!=="handoff") tx[n]=L("ตาของ "+pname(d.p)+": ","Your move, "+pname(d.p)+": ")+(draftHint()||L("ทำตามขั้นในหน้าต่างคำสั่ง","follow the steps in the command window"));
     else if(NET.on&&NET.role!=="spec"&&S.plan&&S.plan[ME()]) tx[n]=L("สั่งการแล้ว · รอ "+pname(other(ME()))+" สั่งการ แล้วเปิดไพ่พร้อมกัน","Command sent · waiting for "+pname(other(ME()))+", then both are revealed together");
     else if(who) tx[n]=L("ตาของ "+pname(who)+": กดปุ่มล่างจอ แล้วเลือก Protect 1 ช่อง + การ์ด 1 ใบแบบลับ (อีกฝ่ายอย่าแอบดู)","Your move, "+pname(who)+": press the button at the bottom, then pick Protect 1 slot + 1 card in secret (no peeking)")
@@ -2475,7 +2506,7 @@ function render(){
       const t=S.team[p][i], hid=isHid(p,i)&&t!=null;
       if(t==null||hid) blank(el); else paint(el,t);
       el.classList.toggle("neargym",!hid&&(S.phase==="cmd"||S.phase==="done")&&S.mono[p]==null&&t!=null&&t===nearGym(p));
-      el.classList.toggle("hid",hid); if(hid){const w=weakTo(t); el.innerHTML="?<small>HIDDEN</small><small class=\"hint2\">"+L("ใบ้: แพ้","hint: weak to ")+tn(w[S.hint[p][i]%w.length])+"</small>";}
+      el.classList.toggle("hid",hid); if(hid){el.innerHTML="?<small>HIDDEN</small><small class=\"hint2\">"+L("แพ้: ","weak: ")+hintTypes(p,i,t).map(tn).join("·")+"</small>";}
       el.classList.toggle("guard",(S.phase==="cmd"||S.phase==="done")&&t!=null&&((mine?d.protect===i:S.lock[p]===i)||S.sub[p].includes(i)));
       const taken=S.taken[p].includes(i);
       const prot=mine?d.protect===i:S.lock[p]===i;
@@ -2616,7 +2647,7 @@ function renderCmp(act){
     tiles.forEach((b,i)=>{const t=S.team[p][i], hid=t!=null&&isHid(p,i), real=els[p][i];
       b.className="cmpc"; b.removeAttribute("style");
       if(t==null){b.textContent="—"; b.classList.add("empty");}
-      else if(hid){b.textContent="?"; b.classList.add("hid");}
+      else if(hid){b.textContent="?"; b.classList.add("hid"); const hs=hintTypes(p,i,t); if(hs.length){const sm=document.createElement("small"); sm.className="ch"; sm.textContent=hs.map(tn).join("·"); b.appendChild(sm);}}
       else paint(b,t,false);
       const mine=d&&d.p===p&&d.step!=="handoff", on=S.phase==="cmd"||S.phase==="done";
       const m=(on&&t!=null&&(mine?d.protect===i:S.lock[p]===i)?"🛡":"")+(S.sub[p].includes(i)?"🧸":"")+(!hid&&t!=null&&S.teraMark[p].includes(i)?"💎":"")
@@ -2880,9 +2911,9 @@ function banClash(p){ if(!NET.on&&BAN[p]!=null&&$("bet"+p).value===String(BAN[p]
 // The Curse's own guess (it needs one to draw), plus a ban and a hex on you about half the time each. Picked before you guess,
 // so a ban never cancels a guess you already made.
 function soloPrep(full){ if(!SOLO()) return;
-  if($("betB").value==="") $("betB").value=String(pick(TYPES.length));
-  if(full&&BAN.A==null&&!renderFS.soloDone&&pick(2)) BAN.A=pick(TYPES.length);
-  if(full&&hexOn()&&!HEX.A&&pick(2)){const ks=Object.keys(HEXES); HEX.A=ks[pick(ks.length)];}
+  if($("betB").value==="") $("betB").value=String(pick(FSOPTS().length));
+  if(full&&!QUICK()&&!NOBAN()&&BAN.A==null&&!renderFS.soloDone&&pick(2)) BAN.A=pick(TYPES.length);
+  if(full&&!QUICK()&&hexOn()&&!HEX.A&&pick(2)){const ks=Object.keys(HEXES); HEX.A=ks[pick(ks.length)];}
   if(full) renderFS.soloDone=true; }
 function openFS(){ soloPrep(true); renderFS.open={}; renderFS.xopen={}; modal("fsVeil",true); renderFS(); if(H.series==="koth"&&H.koth.next){const i=$("fsRows").querySelectorAll(".fsname")[P.indexOf(H.koth.next)]; if(i){i.select(); i.focus();}} }
 // The hexes, as one line for the message box when the draw lands.
@@ -2892,12 +2923,15 @@ function hexLine(){
   return "🎯 "+P.map(p=>pname(p)+": "+(S.hex[p]?hexName(S.hex[p]):L("ไม่โดนสาป","no hex"))).join(" · ")+(same?L(" (สาปตรงกัน โดนทั้งคู่!)"," (same hex, both are hit!)"):"")+"\n";
 }
 function renderFS(){
-  $("fsTitle").textContent=L("ทายธาตุที่จะออกในทีมตัวเอง","Guess a type that will be in your team");
-  $("fsText").textContent=L("เลือก 1 ธาตุ ถ้าออกในทีมอย่างน้อย 1 ช่องถือว่าทายถูก","Pick 1 type. It counts if it shows in at least 1 of your slots.");
+  $("fsTitle").textContent=COLOR()?L("ทายสีทีมตัวเอง","Guess your team's color"):L("ทายธาตุที่จะออกในทีมตัวเอง","Guess a type that will be in your team");
+  $("fsText").textContent=COLOR()?L("เลือก 1 สีจาก 10 สี ถ้าตรงกับสีที่สุ่มได้ถือว่าทายถูก","Pick 1 of the 10 colors. It counts if you draw that color.")
+    :L("เลือก 1 ธาตุ ถ้าออกในทีมอย่างน้อย 1 ช่องถือว่าทายถูก","Pick 1 type. It counts if it shows in at least 1 of your slots.");
   const rows=$("fsRows"); rows.textContent="";
   const od=document.createElement("div"); od.className="fsodds";
   od.innerHTML="<b>"+L("รางวัลถ้าทายถูก","Reward for a correct guess")+"</b>";
-  const nt=document.createElement("p"); nt.textContent=L("ออก 1 ช่องขึ้นไป (~"+FS_HIT+"%): ได้การ์ด Terastal 1 ใบ · ออก 2 ช่องขึ้นไป (~"+FS_TWO+"%): จั่วการ์ดเพิ่มอีก 1 ใบด้วย","In 1+ slots (~"+FS_HIT+"%): a Terastal card · In 2+ slots (~"+FS_TWO+"%): 1 extra card too"); od.appendChild(nt);
+  const nt=document.createElement("p"); nt.textContent=COLOR()?L("ทายถูก (10%): ได้ 🛡 กันสีฟรี อีกฝ่ายเปลี่ยนหรือสลับสีคุณไม่ได้","Correct (10%): a free 🛡 guard, so your color can't be changed or swapped")
+    :L("ออก 1 ช่องขึ้นไป (~"+FS_HIT+"%): ได้การ์ด Terastal 1 ใบ · ออก 2 ช่องขึ้นไป (~"+FS_TWO+"%): จั่วการ์ดเพิ่มอีก 1 ใบด้วย","In 1+ slots (~"+FS_HIT+"%): a Terastal card · In 2+ slots (~"+FS_TWO+"%): 1 extra card too")
+      +(GYM()?L(" · หัวหน้ายิม: ถ้าธาตุที่ทายอยู่ใน 3 ตัวเลือกยิมแล้วเลือกธาตุนั้น ทั้งทีมเป็นธาตุนั้น ได้ทั้งสองรางวัล"," · Gym Leader: if your guess is one of your 3 gym options and you pick it, the whole team has it: both rewards"):""); od.appendChild(nt);
   if(S.nextKO!=null){const k=document.createElement("p"); k.className="fsko"; k.innerHTML=L("Knock Off รอบนี้: ","This round's Knock Off: "); k.appendChild(pill(S.nextKO)); od.appendChild(k);}
   rows.appendChild(od);
   for(const p of P){const r=document.createElement("div"); r.className="fsrow"; const n=document.createElement("input"); n.className="fsname"; n.value=$("name"+p).value; n.maxLength=24;
@@ -2908,13 +2942,13 @@ function renderFS(){
     // The guess: 18 type chips. Online the other player's pick stays secret. The type banned from your own team can't be guessed.
     const gv=$("bet"+p).value, gg=document.createElement("div"); gg.className="fsbangrid fsguess";
     if(off){const w=document.createElement("p"); w.className="fswait"; w.textContent=gv!==""?L("✓ "+pname(p)+" ทายแล้ว (ลับ)","✓ "+pname(p)+" has guessed (secret)"):L("⏳ "+pname(p)+" กำลังทาย…","⏳ "+pname(p)+" is guessing…"); gg.appendChild(w);}
-    else TYPES.forEach((T,t)=>{const b=document.createElement("button"); b.type="button"; b.className="tbtn"+(gv===String(t)?" on":""); b.textContent=(gv===String(t)?"✓":"")+tn(t); b.style.background=T[2]; b.style.color=T[3]?"#fff":"#1f2638";
-      if(!NET.on&&BAN[p]===t){b.disabled=true; b.title=L("ธาตุนี้โดนแบนจากทีมคุณ","This type is banned from your team");}
+    else FSOPTS().forEach(({v:t,n:nm,bg,fg})=>{const b=document.createElement("button"); b.type="button"; b.className="tbtn"+(gv===String(t)?" on":""); b.textContent=(gv===String(t)?"✓":"")+nm; b.style.background=bg; b.style.color=fg;
+      if(!NET.on&&!NOBAN()&&BAN[p]===t){b.disabled=true; b.title=L("ธาตุนี้โดนแบนจากทีมคุณ","This type is banned from your team");}
       b.setAttribute("aria-pressed",gv===String(t)?"true":"false");
       b.addEventListener("click",()=>{$("bet"+p).value=String(t); renderFS(); renderSteps(); sfx("select"); netBet(p);}); gg.appendChild(b);});
     rows.appendChild(gg);
     // Ban: one tap opens the type chips, one tap picks (easier on a phone than a long drop-down)
-    const o=other(p), open=renderFS.open||(renderFS.open={}), bl=document.createElement("div"); bl.className="fsban"; bl.hidden=SOLO()&&p==="A"; // solo: no point banning from the Curse
+    const o=other(p), open=renderFS.open||(renderFS.open={}), bl=document.createElement("div"); bl.className="fsban"; bl.hidden=NOBAN()||(SOLO()&&p==="A"); // no ban where it has nothing to act on, or on the solo rival
     const hb=document.createElement("button"); hb.type="button"; hb.className="fsbanbtn"; hb.disabled=off; hb.setAttribute("aria-expanded",open[p]?"true":"false");
     let bv; if(BAN[o]!=null) bv=pill(BAN[o]); else {bv=document.createElement("span"); bv.className="fspk-none"; bv.textContent=L("เลือก","Pick");}
     fsPickFill(hb,"🚫",L("แบนธาตุจากทีม "+pname(o),"Ban a type from "+pname(o)),L("ไม่บังคับ · ธาตุที่แบนจะไม่ออกตอนสุ่มทีมอีกฝ่าย","Optional · that type won't be drawn for them"),bv,open[p]);
@@ -3268,7 +3302,7 @@ function chosen(p){
 }
 $("chOk").addEventListener("click",()=>{chosen($("veil").dataset.p); if(NET.on&&NET.role!=="host"){$("veil").hidden=true; $("wrap").inert=anyVeil();} else checkChosen();});
 
-const modeKey=()=>BOX()?"box":GYM()?"gym":COLOR()?"color":CAL()?"calamity":SAFARI()?"safari":MIRROR()?"mirror":CHAOS()?"chaos":"cursed";
+const modeKey=()=>SHADOW()?"shadow":BOX()?"box":GYM()?"gym":COLOR()?"color":CAL()?"calamity":SAFARI()?"safari":MIRROR()?"mirror":CHAOS()?"chaos":"cursed";
 // Best of 3: the loser of the last round in a running series is the Underdog.
 function seriesStart(){
   if(H.series!=="bo3") return null;
@@ -3308,6 +3342,7 @@ function settle(bets){
   if(hasF("swap")){const keep=q=>S.hand[q].filter(c=>c==="tera"), rest=q=>S.hand[q].filter(c=>c!=="tera"), a=rest("A"), b=rest("B");
     S.hand.A=b.concat(keep("A")); S.hand.B=a.concat(keep("B")); P.forEach(q=>addLog(q,L("แลกมือ: ได้ไพ่ของอีกฝ่ายมาทั้งมือ","Swap Meet: you got the other side's hand")));}
   if(S.hex&&(S.hex.A||S.hex.B)) for(const p of P) if(S.hex[p]) addLog(p,L("🎯 โดนสาป: ","🎯 Hexed: ")+hexName(S.hex[p])+" — "+L(HEXES[S.hex[p]][2][0],HEXES[S.hex[p]][2][1]));
+  if(QUICK()){ finishCmds(); S.flash=L("🎲 สุ่มเสร็จ! จัดทีมตามธาตุที่ได้ แล้วไปแข่ง Ranked หรือออนไลน์ จบแล้วกลับมากด ฉันชนะ หรือ ฉันแพ้","🎲 Drawn! Build from these types, battle in Ranked or online, then come back and press I won or I lost"); render(); return; }
   S.flash=hexLine()+L("Knock Off รอบนี้คือธาตุ"+tn(S.curse)+" ","This round's Knock Off is "+tn(S.curse)+". ")+CT("ko")+(S.fields.length?" · "+L("สนามรอบนี้: ","Fields: ")+S.fields.map(k=>fName(k)+" ("+fDesc(k)+")").join(" + "):"");
   startCmd();
 }
@@ -3325,13 +3360,16 @@ function roll(){
   stopTimer(); archive(); U=null; sfx("catch"); countDraw(modeKey());
   const under=seriesStart()||H.surrUnder||null; H.surrUnder=null; if(H.koth) H.koth.next=null;
   const preKO=SAFARI()?null:S.nextKO;
-  S=fresh(S.round+1); S.id=Date.now(); S.under=under;
+  S=fresh(S.round+1); S.id=Date.now(); S.under=under; S.bets=bets;
   S.wild={A:pick(6)===0,B:pick(6)===0};
   S.hex=hexOn()?{A:HEX.A,B:HEX.B}:{A:null,B:null}; HEX={A:null,B:null};
   P.forEach(p=>{$("log"+p).textContent=""; say(p,""); els[p].forEach(el=>el.className="slot")});
   if(COLOR()){
-    S.col={A:pick(COLORS.length)}; do{S.col.B=pick(COLORS.length)}while(S.col.B===S.col.A); S.cplan={A:null,B:null}; S.picker=P[pick(2)]; S.phase="ccmd"; S.maxCmd=1; S.cmdN=1;
+    S.col={A:pick(COLORS.length)}; do{S.col.B=pick(COLORS.length)}while(S.col.B===S.col.A); S.cplan={A:null,B:null}; S.picker=P[pick(2)]; S.phase=QUICK()?"done":"ccmd"; S.maxCmd=1; S.cmdN=1;
     P.forEach(p=>addLog(p,L("🎨 สีของทีม: ","🎨 Team color: ")+cn(S.col[p])));
+    S.cfree={A:false,B:false};
+    for(const p of P){ const g=bets[p]===""?-1:+bets[p]; S.cfree[p]=g===S.col[p]; if(S.cfree[p]) unlock("fs");
+      addLog(p,L("🔮 Future Sight ทายสี"+(g>=0?cn(g):"-")+(S.cfree[p]?" → ทายถูก! ได้ 🛡 กันสีฟรี":" → ทายผิด"),"🔮 Future Sight guessed "+(g>=0?cn(g):"-")+(S.cfree[p]?" → correct! A free 🛡 guard":" → wrong"))); }
     S.flash=L("สุ่มสีแล้ว! "+pname("A")+" ได้สี"+cn(S.col.A)+" · "+pname("B")+" ได้สี"+cn(S.col.B),"Colors drawn! "+pname("A")+": "+cn(S.col.A)+" · "+pname("B")+": "+cn(S.col.B));
     render(); P.forEach(q=>els[q].forEach(bump)); sfx("land"); return;
   }
@@ -3363,6 +3401,7 @@ function roll(){
     for(const p of P) if(S.hex[p]==="embargo"){ if(!S.gko) S.gko={A:[],B:[]}; const c=[0,1,2,3,4,5].filter(i=>!koAt(p,i)); if(c.length) S.gko[p].push(c[pick(c.length)]); }
     if(HARD()&&H.mode==="cursed"){S.koX=(H.koStack||[]).filter(t=>t!==curse).slice(0,2); H.koStack=[curse].concat(S.koX).slice(0,2); store();} else if(H.koStack&&H.koStack.length){H.koStack=[]; store();}
     for(const p of P) S.hint[p]=S.hint[p].map(()=>pick(240));
+    if(SHADOW()) for(const p of P) S.hid[p]=[0,1,2,3,4,5];   // Shadow Draft: every slot starts hidden
     if(CHAOS()){ S.fields=rollFields(); if(hasF("over")) S.maxCmd=3; if(hasF("sudden")) S.maxCmd=1;
       if(hasF("mist")) for(const p of P) S.hid[p]=[pick(6)];
       if(hasF("smoke")) for(const p of P) S.hid[p]=shuffle([0,1,2,3,4,5]).slice(0,2);
@@ -3416,7 +3455,8 @@ function colorChoose(p,k){
   if(S.cplan[o]){S.picker=null; resolveColor();} else if(NET.on){S.picker=null; render();} else {S.picker=o; render(); swipe(o);}
 }
 function resolveColor(){
-  const ord=P[pick(2)]==="A"?["A","B"]:["B","A"], g={A:S.cplan.A==="guard",B:S.cplan.B==="guard"}, lines=[];
+  const cf=S.cfree||{A:false,B:false}, ord=P[pick(2)]==="A"?["A","B"]:["B","A"], g={A:S.cplan.A==="guard"||cf.A,B:S.cplan.B==="guard"||cf.B}, lines=[];
+  for(const p of P) if(cf[p]&&S.cplan[p]!=="guard") lines.push(L("🔮 "+pname(p)+" มีกันสีฟรีจาก Future Sight","🔮 "+pname(p)+" has a free guard from Future Sight"));
   const nc=c=>{let n; do{n=pick(COLORS.length)}while(n===c); return n;};
   for(const p of ord){const o=other(p), k=S.cplan[p];
     if(k==="guard") lines.push(L("🛡 "+pname(p)+" ป้องกันสีไว้","🛡 "+pname(p)+" guarded their color"));
@@ -3456,7 +3496,7 @@ function boxPick(n){
   const kn=L(BOXK[S.pool[k].k][1],BOXK[S.pool[k].k][2]);
   addLog(p,BOXK[S.pool[k].k][0]+" "+kn+": "+got.join(", ")); S.flash=BOXK[S.pool[k].k][0]+" "+pname(p)+" · "+kn+": "+(got.join(" · ")||L("ทีมเต็มแล้ว","teams full"));
   sfx(got.length>1?"items":"click");
-  if(P.every(q=>S.team[q].every(x=>x!=null))){ settle({A:"",B:""}); render(); P.forEach(q=>els[q].forEach(bump)); sfx("land"); checkChosen(); return; }
+  if(P.every(q=>S.team[q].every(x=>x!=null))){ settle(S.bets||{A:"",B:""}); render(); P.forEach(q=>els[q].forEach(bump)); sfx("land"); checkChosen(); return; }
   S.bturn=other(p); if(S.team[S.bturn].indexOf(null)<0&&S.team[p].indexOf(null)>=0) S.bturn=p; render();
 }
 function boxGive(self){ boxPick(self?0:1); }
@@ -4198,7 +4238,19 @@ function avatarSVG(i){
     +hairTop+hat+extra+'<circle cx="50" cy="50" r="48" fill="none" stroke="'+ink+'" stroke-width="3"/></svg>';
 }
 function avOf(p){return H.av&&Number.isInteger(H.av[p])?H.av[p]:(p==="A"?0:1);}
-function renderAv(){ for(const p of P){const b=$("av"+p); if(b){b.innerHTML=avatarSVG(avOf(p)); b.disabled=NET.on&&ME()!==p; b.title=L("เปลี่ยนรูปเทรนเนอร์","Change trainer");}} }
+// Madame Jinx, the solo rival: an original fortune-teller in a violet hood with a crystal ball.
+function jinxSVG(){ return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="100" height="100" rx="18" fill="#2a1f4d"/>'
+ +'<circle cx="20" cy="22" r="2" fill="#f6c61c"/><circle cx="82" cy="16" r="1.6" fill="#fff"/><circle cx="86" cy="40" r="1.4" fill="#f6c61c"/>'
+ +'<path d="M14 100C16 74 30 64 50 64C70 64 84 74 86 100Z" fill="#6a39c2" stroke="#1f2638" stroke-width="3"/>'
+ +'<path d="M22 66C20 40 32 14 50 10C68 14 80 40 78 66C70 58 62 56 50 56C38 56 30 58 22 66Z" fill="#8e5bd9" stroke="#1f2638" stroke-width="3" stroke-linejoin="round"/>'
+ +'<path d="M50 10L56 4" stroke="#1f2638" stroke-width="3" stroke-linecap="round"/><circle cx="58" cy="3" r="3" fill="#f6c61c" stroke="#1f2638" stroke-width="2"/>'
+ +'<ellipse cx="50" cy="44" rx="17" ry="19" fill="#f6d2b8" stroke="#1f2638" stroke-width="3"/>'
+ +'<path d="M33 40C38 30 62 30 67 40C62 36 38 36 33 40Z" fill="#3a2a5e"/>'
+ +'<path d="M40 44Q43 41 46 44" fill="none" stroke="#1f2638" stroke-width="2.6" stroke-linecap="round"/><path d="M54 44Q57 41 60 44" fill="none" stroke="#1f2638" stroke-width="2.6" stroke-linecap="round"/>'
+ +'<path d="M44 53Q50 57 57 51" fill="none" stroke="#b8222c" stroke-width="2.6" stroke-linecap="round"/><circle cx="62" cy="50" r="2.4" fill="#f78fb3" opacity=".7"/>'
+ +'<circle cx="50" cy="82" r="13" fill="#9ad0ff" stroke="#1f2638" stroke-width="3"/><circle cx="45" cy="77" r="4" fill="#fff" opacity=".8"/>'
+ +'<path d="M50 76L52 81L57 82L52 84L50 89L48 84L43 82L48 81Z" fill="#f6c61c" opacity=".9"/><rect x="38" y="93" width="24" height="5" rx="2" fill="#f6c61c" stroke="#1f2638" stroke-width="2"/></svg>'; }
+function renderAv(){ for(const p of P){const b=$("av"+p); if(b&&SOLO()&&p==="B"){b.innerHTML=jinxSVG(); b.disabled=true; b.title=pname("B"); continue;} if(b){b.innerHTML=avatarSVG(avOf(p)); b.disabled=NET.on&&ME()!==p; b.title=L("เปลี่ยนรูปเทรนเนอร์","Change trainer");}} }
 function openAv(p){
   if(NET.on&&ME()!==p) return;
   $("avTitle").textContent=L("เลือกรูปเทรนเนอร์ของ ","Choose a trainer for ")+pname(p);
@@ -4302,6 +4354,7 @@ function slotInfo(p,i){
   const it=!hid&&itemAt(p,i); if(it) a.push("@ "+it+" — "+itemDesc(it));
   if(S.mono[p]!=null) a.push(L("🏅 ทีมหัวหน้ายิมธาตุ","🏅 ")+tn(S.mono[p])+L(""," Gym Leader team"));
   if(!hid) a.push(L("แพ้ทาง: ","Weak to: ")+weakTo(t).map(tn).join(", "));
+  else if(t!=null) a.push(L("คำใบ้: แพ้ทาง ","Hint: weak to ")+hintTypes(p,i,t).map(tn).join(", "));
   return a.join("\n");
 }
 function showSlotTip(p,i){
@@ -4361,8 +4414,17 @@ function drawTeam(){let r=pick(100), k=0; while(r>=TYPE_ODDS[k]){r-=TYPE_ODDS[k]
   const ts=shuffle([...Array(TYPES.length).keys()]).slice(0,k), a=ts.slice(); while(a.length<N) a.push(ts[pick(k)]); return shuffle(a);}
 function gkoAt(p,i){return !!(S.gko&&S.gko[p]&&S.gko[p].includes(i));}
 // Gym Rotation swaps the leader every round; Gym Defense keeps them until a Challenger beats them.
-function gymRule(){return H.gymRule==="defend"?"defend":"rotate";}
+function gymRule(){return H.gymRule==="clash"?"clash":"rotate";}   // Gym Defense was retired
+const opts3=()=>shuffle([...Array(TYPES.length).keys()]).slice(0,3);
 function gymRoll(preKO){
+  if(gymRule()==="clash"){   // Gym Clash: two leaders, each picks from their own 3 types in secret
+    const f=P[pick(2)];
+    S.gym={clash:true,L:f,C:other(f),optsBy:{A:opts3(),B:opts3()},opts:null,tc:{A:null,B:null},t:null,guess:null,rev:false,hit:false,fix:0,bonus:0};
+    S.gym.opts=S.gym.optsBy[f]; S.curse=preKO!=null?preKO:pick(); S.phase="gymPick"; S.picker=f; GSEL=null;
+    P.forEach(q=>addLog(q,L("⚔ Gym Clash: รอบนี้เป็นหัวหน้ายิมทั้งคู่","⚔ Gym Clash: both sides lead a gym this round")));
+    S.flash=L("⚔ Gym Clash! "+pname(f)+" เลือกธาตุยิมแบบลับก่อน · "+pname(other(f))+" หันหน้าหนี","⚔ Gym Clash! "+pname(f)+" picks a gym type in secret first · "+pname(other(f))+", look away");
+    render(); sfx("vs"); if(!NET.on) swipe(f); return;
+  }
   const Ld=gymRule()==="defend"?(P.includes(H.gymChamp)?H.gymChamp:P[pick(2)]):(P.includes(H.gymNext)?H.gymNext:P[pick(2)]);
   H.gymNext=other(Ld); if(gymRule()==="defend") H.gymChamp=Ld; store();
   S.gym={L:Ld,C:other(Ld),opts:shuffle([...Array(TYPES.length).keys()]).slice(0,3),t:null,guess:null,rev:false,hit:false,fix:0,bonus:0};
@@ -4374,6 +4436,15 @@ function gymRoll(preKO){
 }
 function gymChoose(t){
   const g=S.gym; if(S.phase!=="gymPick"||!g||!g.opts.includes(t)) return;
+  if(g.clash){ saveUndo(); const p=g.L, o=other(p); g.tc[p]=t;
+    if(g.tc[o]==null){ g.L=o; g.C=p; g.opts=g.optsBy[o]; S.picker=o;
+      S.flash=L(pname(p)+" เลือกแล้ว (ลับ) · ตาของ "+pname(o)+" เลือกธาตุยิม",pname(p)+" has picked (secret) · "+pname(o)+", pick your gym type");
+      render(); sfx("seal"); if(!NET.on) swipe(o); return; }
+    for(const q of P){ S.team[q]=Array(N).fill(g.tc[q]); S.mono[q]=g.tc[q]; S.noBan[q]=true;
+      addLog(q,L("🏟 ธาตุยิม: "+tn(g.tc[q])+" · ทั้งทีมต้องมีธาตุ"+tn(g.tc[q])+" (ธาตุคู่ได้)","🏟 Gym type: "+tn(g.tc[q])+" · every team member must have "+tn(g.tc[q])+" (dual types allowed)")); say(q,Q(QT.leader,g.tc[q])); }
+    S.gb=true; S.picker=null;
+    S.flash=L("⚔ GYM CLASH! "+pname("A")+" ธาตุ"+tn(g.tc.A)+" ปะทะ "+pname("B")+" ธาตุ"+tn(g.tc.B),"⚔ GYM CLASH! "+pname("A")+" ("+tn(g.tc.A)+") vs "+pname("B")+" ("+tn(g.tc.B)+")");
+    gymStart(); P.forEach(q=>els[q].forEach(bump)); sfx("reveal"); return; }
   saveUndo(); g.t=t; S.team[g.C]=drawTeam(); S.phase="gymGuess"; S.picker=g.C;
   S.flash=L("หัวหน้ายิมเลือกธาตุแล้ว (ลับ) · สุ่มทีมของ "+pname(g.C)+" แล้ว ทายว่ายิมเป็นธาตุไหน","The gym type is set (secret) · "+pname(g.C)+"'s team is drawn. Guess the gym type.");
   addLog(g.C,L("สุ่มทีม: ","Team drawn: ")+S.team[g.C].map(tn).join(", "));
@@ -4403,7 +4474,7 @@ function gymFixPick(i,t){
 }
 function gymFixSkip(){ const g=S.gym; if(S.phase!=="gymFix"||!g) return; saveUndo(); g.fix=0; GSEL=null; addLog(g.C,L("ข้ามการเปลี่ยนช่องที่เหลือ","Skipped the rest of the changes")); gymStart(); }
 // Into the usual commands; the Gym Leader holds 1 extra card (2 under hard rules after a wrong guess).
-function gymStart(){ settle({A:"",B:""}); render(); checkChosen(); }
+function gymStart(){ settle(S.bets||{A:"",B:""}); render(); checkChosen(); }
 // After each command: any leader slot that changed snaps back to the gym type; an attack from the Challenger leaves Knock Off on one of them.
 function gymLock(out,show){
   const g=S.gym; if(!GYM()||!g||!g.rev) return;
