@@ -610,13 +610,14 @@ details.rules[open]>summary h2{margin-bottom:12px}
 .schead.c-copycat{border-left-color:#8e7cc3}
 .dcard.c-copycat{border-left-color:#8e7cc3}
 .m-mirror{--mb:#9aa7c7}.m-shadow{--mb:#3b3f5c}.m-wonder{--mb:#1fa1a8}.m-chaos{--mb:#ff7a3d}
-/* Each mode gets its own ball: Build-up = bricks, Push Your Luck = gold coin, Mystery Box = gift ribbon, Color = Pokédex color stripes */
-.m-box .mball{background:linear-gradient(90deg,transparent 0 42%,#ffd84a 42% 58%,transparent 58%),linear-gradient(180deg,#d6337a 0 44%,var(--ink) 44% 56%,#fff 56%)}
+/* Each mode gets its own ball: Build-up = bricks, Push Your Luck = gold coin, Gift Sack = gift ribbon, Color = Pokédex color stripes */
+.m-box .mball{background:linear-gradient(90deg,transparent 0 42%,#2f9e57 42% 58%,transparent 58%),linear-gradient(180deg,#e2343c 0 44%,var(--ink) 44% 56%,#fff 56%)}
 .m-color .mball{background:linear-gradient(180deg,transparent 0 44%,var(--ink) 44% 56%,#fff 56%),linear-gradient(90deg,#e3342f 0 10%,#f6c61c 10% 20%,#35b565 20% 30%,#2c68d6 30% 40%,#8e44ad 40% 50%,#f78fb3 50% 60%,#8b5a2b 60% 70%,#9aa1b8 70% 80%,#2a2a2a 80% 90%,#f4f4f4 90%)}
-body.mode-box{background:#220d18 radial-gradient(#3f1a2d 1.2px,transparent 1.6px) 0 0/14px 14px}
-body.mode-box .ball-top{background:linear-gradient(90deg,transparent 0 45%,#ffd84a 45% 55%,transparent 55%),linear-gradient(180deg,#ee5a98,#d6337a 55%,#9c1750)}
-body.mode-box h1 em{color:#fff2a8}
-body.mode-box .steps .st.cur{background:#ffc0dc}
+/* Delibird's Gift Sack: falling snow on a deep winter red, red-and-white wrapping with a green ribbon */
+body.mode-box{background:radial-gradient(circle,rgba(255,255,255,.55) 1.4px,transparent 1.9px) 0 0/26px 26px,radial-gradient(circle,rgba(255,255,255,.35) 1px,transparent 1.5px) 13px 9px/19px 19px,#3a0d12}
+body.mode-box .ball-top{background:linear-gradient(90deg,transparent 0 45%,#2f9e57 45% 55%,transparent 55%),repeating-linear-gradient(135deg,#e2343c 0 14px,#c81f2a 14px 28px)}
+body.mode-box h1 em{color:#ffffff}
+body.mode-box .steps .st.cur{background:#ffd9d9}
 body.mode-color{background:#151520 radial-gradient(#26263a 1.2px,transparent 1.6px) 0 0/14px 14px}
 body.mode-color .ball-top{background:linear-gradient(180deg,rgba(0,0,0,0) 60%,rgba(0,0,0,.25)),linear-gradient(90deg,#e3342f 0 10%,#f6a01c 10% 20%,#f6c61c 20% 30%,#35b565 30% 40%,#2c68d6 40% 50%,#8e44ad 50% 60%,#f78fb3 60% 70%,#8b5a2b 70% 80%,#9aa1b8 80% 90%,#3a3a3a 90%)}
 body.mode-color h1 em{color:#fff}
@@ -923,7 +924,7 @@ body.guide .st .lab{display:inline}
         <button id="resetTop" class="btn resetbtn" type="button" hidden>🔄 เริ่มใหม่</button>
         <button id="linkBtn" class="btn linkbtn" type="button">🔗 Link Battle</button>
         <button id="undo" class="btn" type="button" disabled hidden>ย้อนกลับ 1 ขั้น</button>
-        <div hidden><select id="mode"><option value="cursed">Cursed Draft</option><option value="double">Double Cursed</option><option value="shadow">Shadow Draft</option><option value="chaos">Wild Field</option><option value="box">Mystery Box</option><option value="color">Color Draft</option><option value="gym">Gym Leader</option></select>
+        <div hidden><select id="mode"><option value="cursed">Cursed Draft</option><option value="double">Double Cursed</option><option value="shadow">Shadow Draft</option><option value="chaos">Wild Field</option><option value="box">Delibird's Gift Sack</option><option value="color">Color Draft</option><option value="gym">Gym Leader</option></select>
           <select id="series"><option value="bo1">แมตช์เดียว</option><option value="bo3">Best of 3</option><option value="koth">King of the Hill</option><option value="tour">Tournament</option></select></div>
       </div>
     </div>
@@ -1471,7 +1472,7 @@ const MODEINFO={
  safari:{n:"Safari Draft",lv:1,s:["ไม่สุ่ม ผลัดกันหยิบธาตุจากทุ่ง","No draw: take turns picking types"],d:["ไม่สุ่ม! ผลัดกันหยิบธาตุจากทุ่ง 14 ธาตุ ธาตุที่เหลือเป็น Knock Off","No draw! Take turns picking from 14 types. A leftover becomes Knock Off."]},
  mirror:{n:"Mirror Draft",lv:0,s:["เริ่มด้วยทีมเหมือนกันเป๊ะ วัดกันที่ฝีมือ","Same team for both, pure skill"],d:["สองฝ่ายเริ่มด้วยทีมเหมือนกันเป๊ะ แล้วสาปกันจนต่าง วัดกันที่ฝีมือ","Both start with the exact same team, then curse it apart. Pure skill."]},
  chaos:{n:"Wild Field",lv:2,s:["ทุกรอบสุ่มสนามพิเศษ 2 อย่าง","2 random field effects each round"],d:["สนามป่วน: ทุกรอบสุ่มสนามพิเศษ 2 อย่างจาก 11 แบบ เช่น โลกกลับหัว ดวลนัดเดียว ไพ่หงาย","Two random field effects each round from 11, like Upside Down, Sudden Death or Open Hand."]},
- box:{n:"Mystery Box",lv:1,s:["เปิดกล่องปริศนา เก็บเองหรือยัดให้อีกฝ่าย","Open boxes: keep them or give them away"],d:["กล่องปริศนา 50 ใบ ทุกกล่องมีธาตุ บางกล่องได้ 2–3 ธาตุ เลือกเก็บเองหรือยัดให้อีกฝ่าย ทีมครบไว","50 mystery boxes, all holding types, some 2–3 at once. Keep or force them on the other side."]},
+ box:{n:"Delibird's Gift Sack",lv:1,s:["ล้วงของขวัญจากถุง เก็บเองหรือยัดให้อีกฝ่าย","Dig gifts out of the sack: keep them or hand them over"],d:["ถุงของขวัญเดลิเบิร์ดมีของขวัญ 50 ชิ้น ทุกชิ้นมีธาตุ บางชิ้นได้ 2–3 ธาตุ เลือกเก็บเองหรือยัดให้อีกฝ่าย ทีมครบไว","Delibird's sack holds 50 gifts, each with types, some 2–3 at once. Keep them or force them on the other side."]},
  gym:{n:"Gym Leader",lv:1,s:["ฝ่ายหนึ่งเป็นหัวหน้ายิมทีมธาตุเดียว อีกฝ่ายทายธาตุยิม","One side is a mono-type Gym Leader, the other guesses the type"],
    d:["หัวหน้ายิมเลือกธาตุยิมแบบลับจาก 3 ธาตุ ทั้งทีมต้องมีธาตุนั้น · ผู้ท้าชิงสุ่มทีม แล้วทายว่ายิมเป็นธาตุไหน ทายถูกได้เปลี่ยนธาตุทีมตัวเอง 2 ช่อง · ธาตุยิมถูกล็อก โดนการ์ดโจมตีจะติด Knock Off แทน · หัวหน้ายิมได้การ์ดเพิ่ม 1 ใบ",
      "The Gym Leader secretly picks the gym type from 3, and the whole team must have it · the Challenger draws a team and guesses the gym type; a correct guess lets them change 2 of their slots · the gym type is locked, so attack cards leave Knock Off instead · the leader holds 1 extra card"]},
@@ -1487,7 +1488,7 @@ const HARDINFO={
  safari:["โปเกมอนหนี: หยิบแล้วมีโอกาส 15% ที่ธาตุนั้นหนีไป เสียตานั้นไปต่อท้ายคิว","Runaways: each pick has a 15% chance to flee, and that turn goes to the back of the line"],
  mirror:["Shadow: การ์ดเล็งศัตรูที่สำเร็จ ส่งผลกับทีมตัวเองด้วย 1 ช่อง","Shadow: every enemy-target card that lands also hits 1 slot of your own team"],
  chaos:["สนามซ้อน: มีโอกาส 10% ที่ออก 3 สนาม","Stacked fields: a 10% chance of 3 fields"],
- box:["Mystery Box ไม่มีกติกาโหดเฉพาะโหมด","Mystery Box has no mode-specific hard rule"],
+ box:["ถุงของขวัญเดลิเบิร์ดไม่มีกติกาโหดเฉพาะโหมด","Delibird's Gift Sack has no mode-specific hard rule"],
  color:["สีที่ป้องกันไว้ยังโดนสลับได้","Swaps go through even a guarded color"],
  gym:["ผู้ท้าชิงทายผิด หัวหน้ายิมได้การ์ดเพิ่มอีก 1 ใบ","A wrong guess gives the Gym Leader 1 more card"]};
 // The mode picker: one list from easiest to hardest. Tap a row to pick it (it opens its full description);
@@ -1624,7 +1625,7 @@ function drawCursesOld(){
 /* ---------- Static page text in both languages ---------- */
 const RULES={
  th:[
-  ["โหมด","7 โหมด เลือกที่ปุ่มโหมดบนหัวเว็บ (โปเกบอล 1–3 ลูกบอกระดับ): Cursed Draft สุ่มทีมปกติ · Shadow Draft ทุกช่องถูกซ่อน เดาจากคำใบ้ · Gym Leader หัวหน้ายิมปะทะผู้ท้าชิง หรือ Gym Clash หัวหน้ายิมปะทะกัน · Color Draft ทีมสีเดียว · Mystery Box เปิดกล่องปริศนา · Wild Field สนามพิเศษทุกรอบ · Double Cursed ยัดไอเทมทุกช่อง · ซีรีส์ กติกาโหด และเล่นคนเดียว อยู่ในหน้าต่างเลือกโหมด"],
+  ["โหมด","7 โหมด เลือกที่ปุ่มโหมดบนหัวเว็บ (โปเกบอล 1–3 ลูกบอกระดับ): Cursed Draft สุ่มทีมปกติ · Shadow Draft ทุกช่องถูกซ่อน เดาจากคำใบ้ · Gym Leader หัวหน้ายิมปะทะผู้ท้าชิง หรือ Gym Clash หัวหน้ายิมปะทะกัน · Color Draft ทีมสีเดียว · Delibird's Gift Sack ล้วงของขวัญ · Wild Field สนามพิเศษทุกรอบ · Double Cursed ยัดไอเทมทุกช่อง · ซีรีส์ กติกาโหด และเล่นคนเดียว อยู่ในหน้าต่างเลือกโหมด"],
   ["Future Sight (มองอนาคต)","ทุกโหมด: ก่อนสุ่ม ทั้งสองฝ่ายทาย 1 ธาตุที่คิดว่าจะออกในทีมตัวเอง ออก 1 ช่องขึ้นไป (โอกาสราว 24%) ได้การ์ด Terastal ออก 2 ช่องขึ้นไป (ราว 7%) จั่วการ์ดเพิ่มอีก 1 ใบด้วย · หัวหน้ายิมทายถูกถ้าธาตุที่ทายอยู่ใน 3 ตัวเลือกยิมแล้วเลือกธาตุนั้น · Color Draft ทายสีทีมตัวเองแทน (10%) ทายถูกได้กันสีฟรี · เล่นเครื่องเดียวกันจะทายธาตุที่โดนแบนจากทีมตัวเองไม่ได้ · เรทจำนวนธาตุของทีม: 1 ธาตุ 1% · 2 ธาตุ 5% · 3 ธาตุ 15% · 4 ธาตุ 30% · 5 ธาตุ 32% · 6 ธาตุ 17%"],
   ["สุ่มทีม","แต่ละฝ่ายได้ธาตุ 6 ช่องจาก 18 ธาตุ ซ้ำกันได้ ธาตุเดียวกันออกได้สูงสุด 6 ช่อง จำนวนธาตุของทีมสุ่มตามเรทที่กำหนด (ดูใน Future Sight) 1 ช่องคือโปเกมอน 1 ตัวที่มีธาตุนั้น"],
   ["Knock Off","สุ่ม 1 ธาตุกลางต่อรอบ ช่องที่เป็นธาตุนั้นห้ามถือไอเทม"],
@@ -1653,7 +1654,7 @@ const RULES={
   ["🎖 สมุดเข็มกลัด","ได้เข็มกลัดธาตุนั้นเมื่อเป็นหัวหน้ายิมแล้วชนะแบทเทิลจริง (กดบันทึกผล) สะสมให้ครบ 18 ธาตุ ดูได้ในเมนู · เก็บไว้ในเครื่องนี้ · เล่นออนไลน์ เข็มกลัดไปอยู่ที่เครื่องของผู้ชนะ"],
   ["🚫 แบนธาตุ","ในหน้าทาย Future Sight แต่ละคนแบนได้ 1 ธาตุ ธาตุนั้นจะไม่ออกตอนสุ่มทีมของอีกฝ่าย (การ์ดเปลี่ยนธาตุทีหลังยังทำให้ได้ธาตุนั้น)"],
   ["🏳 ยอมแพ้","ระหว่างสั่งการหรือก่อนบันทึกผล กดยอมแพ้ได้ อีกฝ่ายได้ 1 แต้ม รอบหน้าคนยอมแพ้เป็น Underdog (จั่วเพิ่ม 1 ใบ + Terastal)"],
-  ["Mystery Box","กล่อง 50 ใบ ทุกกล่องมีธาตุ ผลัดกันเปิดจนทั้งสองทีมครบ 6 ช่อง: 📦 เดี่ยว (เก็บเองหรือยัดให้) · 🤝 แบ่งกัน (2 ธาตุ เก็บ 1 อีกธาตุไปหาอีกฝ่าย) · 👯 แฝด (ธาตุเดียวกัน 2 ช่อง เก็บหรือยัดทั้งคู่) · 🎉 แจกทั้งคู่ (ทั้งสองทีมได้ธาตุนั้นคนละช่อง) · 🎊 สามธาตุ (ส่ง 1 ให้อีกฝ่าย เก็บ 2) ถ้าทีมไหนเต็มแล้ว ธาตุจะไปอีกทีมแทน"],
+  ["ถุงของขวัญเดลิเบิร์ด","ของขวัญ 50 ชิ้น ทุกชิ้นมีธาตุ ผลัดกันล้วงจนทั้งสองทีมครบ 6 ช่อง: 🎁 ชิ้นเดียว (เก็บเองหรือยัดให้) · 🎀 แบ่งกัน (2 ธาตุ เก็บ 1 อีกธาตุไปหาอีกฝ่าย) · 🧦 ถุงเท้าคู่ (ธาตุเดียวกัน 2 ช่อง เก็บหรือยัดทั้งคู่) · 🎄 แจกทั้งคู่ (ทั้งสองทีมได้ธาตุนั้นคนละช่อง) · ✨ ห่อใหญ่ (3 ธาตุ ส่ง 1 ให้อีกฝ่าย เก็บ 2) ถ้าทีมไหนเต็มแล้ว ธาตุจะไปอีกทีมแทน"],
   ["Gym Leader","🔄 Gym Rotation: ฝ่ายหนึ่งเป็นหัวหน้ายิม อีกฝ่ายเป็นผู้ท้าชิง สลับกันทุกรอบ หัวหน้ายิมเลือกธาตุยิมแบบลับจาก 3 ธาตุ → สุ่มทีมผู้ท้าชิง แล้วผู้ท้าชิงทายธาตุยิม ทายถูกได้เปลี่ยนธาตุทีมตัวเอง 2 ช่อง · ตอนสั่งการ ธาตุยิมถูกล็อก การ์ดโจมตีของผู้ท้าชิงจะทิ้ง Knock Off แทน · หัวหน้ายิมถือการ์ดเพิ่ม 1 ใบ · ⚔ Gym Clash: ทั้งสองฝ่ายเลือกธาตุยิมแบบลับจาก 3 ธาตุของตัวเอง เปิดพร้อมกัน ทั้งสองทีมเป็นทีมธาตุเดียว แล้วสาปกันตามปกติ (เลือกรูปแบบในหน้าต่างเลือกโหมด)"],
   ["🔗 Link Battle","เล่นคนละเครื่อง: กด 🔗 Link Battle บนหัวเว็บ → สร้างห้อง แล้วส่งรหัส 4 ตัวหรือลิงก์ให้เพื่อน เจ้าของห้องเป็นผู้เล่น A คนแรกที่เข้าเป็นผู้เล่น B คนต่อไปเข้ามาดูได้ ทั้งสองฝ่ายสั่งการพร้อมกันบนเครื่องตัวเอง ซิงก์ทุก 2–3 วินาที เปลี่ยนโหมด ย้อนกลับ และเริ่มใหม่ได้เฉพาะเจ้าของห้อง ห้องปิดเองหลังไม่มีการเล่น 2 ชั่วโมง"],
   ["Color Draft","ไม่สุ่มธาตุ ก่อนสุ่มทาย Future Sight เป็นสีทีมตัวเอง (ทายถูกได้กันสีฟรี) แต่ละฝ่ายสุ่มได้ 1 สีจาก 10 สีของโปเกเด็กซ์ (แดง น้ำเงิน เหลือง เขียว ดำ น้ำตาล ม่วง เทา ขาว ชมพู) ทั้งทีมต้องเป็นโปเกมอนสีนั้น จากนั้นสั่งการลับ 1 ครั้ง: ป้องกันสี · สุ่มสีอีกฝ่ายใหม่ · สลับสีกัน · สุ่มสีตัวเองใหม่"],
@@ -1674,7 +1675,7 @@ const RULES={
   ["🧍 เล่นคนเดียว","เลือก เล่นคนเดียว ในหน้าต่างเลือกโหมด ใช้ได้ใน Cursed, Shadow, Gym Leader และ Color Draft · 🎲 สุ่มแล้วเล่นเลย: ทาย สุ่ม แล้วจัดทีมทันที ไม่มีการสาป · 🔮 สู้กับมาดามจิงซ์: หมอดูขี้แกล้งเล่นอีกฝั่ง ทาย Future Sight เอง บางครั้งแบนธาตุจากทีมคุณ และร่ายการ์ดสาปใส่คุณทุกคำสั่ง · จบแล้วไปแข่ง Ranked หรือออนไลน์ แล้วกด ฉันชนะ หรือ ฉันแพ้ (ใช้ตอน Link Battle ไม่ได้)"],
   ["Team Preview","จบคำสั่งแล้ว กดเริ่มจับเวลา จัดทีมตามเวลาที่ตั้งไว้ จบแบทเทิลแล้วกดบันทึกว่าใครชนะ"]],
  en:[
-  ["Modes","7 modes, picked from the mode button in the header (1–3 Poké Balls show the difficulty): Cursed Draft, the classic draw · Shadow Draft, every slot hidden behind hints · Gym Leader, a Gym Leader against a Challenger, or Gym Clash, leader against leader · Color Draft, one-color teams · Mystery Box, open mystery boxes · Wild Field, special fields every round · Double Cursed, forced items on every slot · Series, hard rules and Solo are in the mode window."],
+  ["Modes","7 modes, picked from the mode button in the header (1–3 Poké Balls show the difficulty): Cursed Draft, the classic draw · Shadow Draft, every slot hidden behind hints · Gym Leader, a Gym Leader against a Challenger, or Gym Clash, leader against leader · Color Draft, one-color teams · Delibird's Gift Sack, dig out gifts · Wild Field, special fields every round · Double Cursed, forced items on every slot · Series, hard rules and Solo are in the mode window."],
   ["Future Sight","Every mode: before the draw, both sides guess one type they think will be in their own team. In 1+ slots (about 24%): a Terastal card; in 2+ slots (about 7%): 1 extra card too. A Gym Leader scores if the guess is one of their 3 gym options and they pick it. In Color Draft you guess your team color instead (10%): a correct guess is a free guard. On one device a type banned from your team can't be guessed. Odds for how many types a team gets: 1 type 1% · 2: 5% · 3: 15% · 4: 30% · 5: 32% · 6: 17%."],
   ["The draw","Each side gets 6 slots drawn from the 18 types. Repeats are allowed, up to all 6 slots of the same type. How many types a team gets follows set odds (see Future Sight). One slot is one Pokémon that has that type."],
   ["Knock Off","One type is drawn for the round. Slots of that type can't hold an item."],
@@ -1703,7 +1704,7 @@ const RULES={
   ["🎖 Badge case","Earn a type's badge by winning a real battle as that type's Gym Leader (record the result). Collect all 18 from the menu · Saved on this device · Online, the badge goes to the winner's device"],
   ["🚫 Type ban","In the Future Sight pop-up each player may ban 1 type; it won't appear in the other team's draw (cards can still bring it in later)."],
   ["🏳 Concede","During commands or before recording a result you can concede: the other side scores, and you are the Underdog next round (+1 card, +Terastal)."],
-  ["Mystery Box","50 boxes, every one holds types. Take turns until both teams have 6: 📦 single (keep or give) · 🤝 share (2 types, keep 1, the other goes to them) · 👯 twins (2 of a type, keep or give both) · 🎉 for both (each team gets one) · 🎊 triple (send 1, keep 2). If a team is full, the type goes to the other."],
+  ["Delibird's Gift Sack","50 gifts, every one holds types. Take turns until both teams have 6: 🎁 single (keep or give) · 🎀 shared (2 types, keep 1, the other goes to them) · 🧦 twin stockings (2 of a type, keep or give both) · 🎄 for both (each team gets one) · ✨ big bundle (3 types, send 1, keep 2). If a team is full, the type goes to the other."],
   ["Gym Leader","🔄 Gym Rotation: one side is the Gym Leader, the other the Challenger, swapping every round. The leader secretly picks the gym type from 3 → the Challenger's team is drawn and they guess the gym type; a correct guess lets them change 2 of their slots · During commands the gym type is locked: an attack from the Challenger leaves Knock Off instead · The leader holds 1 extra card · ⚔ Gym Clash: both sides secretly pick a gym type from their own 3, revealed together; two mono-type teams, then the usual curses (pick the format in the mode window)."],
   ["🔗 Link Battle","Play on two devices: press 🔗 Link Battle in the header → create a room and send the 4-letter code or link. The host is Trainer A, the first to join is Trainer B, and anyone after that watches. Both sides choose commands at the same time on their own device, syncing every 2–3 seconds. Only the host can change modes, undo or start over. A room closes after 2 hours without play."],
   ["Color Draft","No types. Before the draw, Future Sight guesses your own team color (a correct guess is a free guard). Each side draws 1 of the 10 Pokédex colors (red, blue, yellow, green, black, brown, purple, gray, white, pink) and the whole team must be that color. Then one secret command: guard · reroll theirs · swap · reroll yours."],
@@ -2205,7 +2206,7 @@ function rollItems(auto){
   S.flash=(auto&&S.flash?S.flash+" ":"")+L("สุ่มไอเทมแล้ว! ต้องใช้ตามนี้ แลกได้แค่ที่ตลาดแลกของ","Items drawn! Use exactly these; the only way to swap is the trade market.");
   render(); P.forEach(p=>els[p].forEach(bump)); sfx("items");
 }
-const MODES={cursed:"CURSED DRAFT",shadow:"SHADOW DRAFT",double:"DOUBLE CURSED",chaos:"WILD FIELD",box:"MYSTERY BOX",color:"COLOR DRAFT",gym:"GYM LEADER"};
+const MODES={cursed:"CURSED DRAFT",shadow:"SHADOW DRAFT",double:"DOUBLE CURSED",chaos:"WILD FIELD",box:"GIFT SACK",color:"COLOR DRAFT",gym:"GYM LEADER"};
 function setMode(v){
   if(v==="cal") v="double";
   if(v==="blind") v="chaos";   // Blind Draft and Wonder Trade became Wild Field fields
@@ -2581,7 +2582,7 @@ function render(){
   else if(S.phase==="gymPick") s=L("🏟 "+pname(S.gym.L)+" เป็นหัวหน้ายิม! เลือกธาตุยิมแบบลับ 1 ใน 3 ธาตุ","🏟 "+pname(S.gym.L)+" is the Gym Leader! Pick 1 of 3 types in secret");
   else if(S.phase==="gymGuess") s=L("🔮 "+pname(S.gym.C)+" ทายว่าหัวหน้ายิมเลือกธาตุไหน","🔮 "+pname(S.gym.C)+", guess the gym type");
   else if(S.phase==="gymFix") s=L("✨ "+pname(S.gym.C)+" ทายถูก! เปลี่ยนธาตุทีมตัวเองได้อีก "+S.gym.fix+" ช่อง","✨ "+pname(S.gym.C)+" guessed right! "+S.gym.fix+" slot change"+(S.gym.fix>1?"s":"")+" left");
-  else if(S.phase==="box") s=S.bopen!=null?L(pname(S.bturn)+" เปิดได้"+BOXK[S.pool[S.bopen].k][1]+": "+S.pool[S.bopen].t.map(tn).join(", ")+" เลือกว่าจะเอายังไง",pname(S.bturn)+" opened a "+BOXK[S.pool[S.bopen].k][2]+" box: "+S.pool[S.bopen].t.map(tn).join(", ")+". Choose what to do"):L("Mystery Box: ตาของ "+pname(S.bturn)+" แตะกล่อง 1 ใบ","Mystery Box: "+pname(S.bturn)+", tap a box");
+  else if(S.phase==="box") s=S.bopen!=null?L(pname(S.bturn)+" ล้วงได้"+BOXK[S.pool[S.bopen].k][1]+": "+S.pool[S.bopen].t.map(tn).join(", ")+" เลือกว่าจะเอายังไง",pname(S.bturn)+" pulled out "+BOXK[S.pool[S.bopen].k][2]+": "+S.pool[S.bopen].t.map(tn).join(", ")+". Choose what to do"):L("ถุงของขวัญเดลิเบิร์ด: ตาของ "+pname(S.bturn)+" แตะของขวัญ 1 ชิ้น","Delibird's Gift Sack: "+pname(S.bturn)+", tap a gift");
   else if(S.phase==="ccmd"&&NET.on) s=L("Color Draft: ทั้งสองฝ่ายเลือกคำสั่งสีแบบลับบนเครื่องตัวเอง","Color Draft: both sides pick a color command in secret on their own device");
   else if(S.phase==="ccmd") s=L("Color Draft: "+pname(S.picker)+" เลือกคำสั่งสีแบบลับ","Color Draft: "+pname(S.picker)+" picks a color command in secret");
   else if(S.phase==="safari") s=L("Safari Draft: ตาของ "+pname(S.sOrder[S.spick])+" แตะธาตุ 1 อันในกล่องกลาง (หยิบแล้ว "+S.spick+"/12) ธาตุที่เหลือจะกลายเป็น Knock Off","Safari Draft: "+pname(S.sOrder[S.spick])+", tap 1 type in the middle panel ("+S.spick+"/12 picked). A leftover becomes the Knock Off type.");
@@ -3377,7 +3378,7 @@ function roll(){
   if(BOX()){
     S.curse=preKO!=null?preKO:pick();
     S.pool=makeBoxes(); S.poolTaken=Array(S.pool.length).fill(null); S.bturn=P[pick(2)]; S.bopen=null; S.phase="box";
-      S.flash=L("กล่องปริศนา 50 ใบ! ทุกกล่องมีธาตุ Knock Off รอบนี้คือธาตุ"+tn(S.curse)+" "+pname(S.bturn)+" เปิดก่อน","50 mystery boxes, every one holds types! This round's Knock Off is "+tn(S.curse)+". "+pname(S.bturn)+" opens first");
+      S.flash=L("เดลิเบิร์ดแบกถุงของขวัญมา 50 ชิ้น! ทุกชิ้นมีธาตุ Knock Off รอบนี้คือธาตุ"+tn(S.curse)+" "+pname(S.bturn)+" ล้วงก่อน","Delibird brought a sack of 50 gifts, every one holds types! This round's Knock Off is "+tn(S.curse)+". "+pname(S.bturn)+" digs in first");
     render(); return;
   }
   if(SAFARI()){
@@ -3470,10 +3471,10 @@ function resolveColor(){
   S.phase="done"; S.flash=lines.join("\n")+"\n"+L("สีสุดท้าย: "+pname("A")+" "+cn(S.col.A)+" · "+pname("B")+" "+cn(S.col.B),"Final: "+pname("A")+" "+cn(S.col.A)+" · "+pname("B")+" "+cn(S.col.B));
   render(); P.forEach(q=>els[q].forEach(bump)); sfx("reveal");
 }
-// ---------- Mystery Box: 50 boxes, every one fills slots ----------
+// ---------- Delibird's Gift Sack (key "box"): 50 gifts, every one fills slots ----------
 // single: 1 type, keep or give · share: 2 types, keep one and the other goes to them · twin: 2 of a type, keep both or give both
 // both: 1 type for each team · triple: 3 types, give 1 and keep 2
-const BOXK={single:["📦","กล่องเดี่ยว","Single"],share:["🤝","กล่องแบ่งกัน","Share"],twin:["👯","กล่องแฝด","Twins"],both:["🎉","กล่องแจกทั้งคู่","For both"],triple:["🎊","กล่องสามธาตุ","Triple"]};
+const BOXK={single:["🎁","ของขวัญชิ้นเดียว","Single gift"],share:["🎀","ของขวัญแบ่งกัน","Shared gift"],twin:["🧦","ถุงเท้าคู่","Twin stockings"],both:["🎄","ของขวัญแจกทั้งคู่","Gifts for both"],triple:["✨","ห่อใหญ่สามธาตุ","Big triple bundle"]};
 function makeBoxes(){
   const bag=[].concat(Array(24).fill("single"),Array(10).fill("share"),Array(7).fill("twin"),Array(5).fill("both"),Array(4).fill("triple"));
   return shuffle(bag).map(k=>{const t=pick(); return {k,t:k==="single"||k==="both"?[t]:k==="twin"?[t,t]:k==="share"?[t,pick()]:[t,pick(),pick()]};});
@@ -3481,10 +3482,10 @@ function makeBoxes(){
 function boxPlace(q,t){ sfx(S.team[q].indexOf(null)<0?"boxGive":"boxPlace"); let to=q; if(S.team[to].indexOf(null)<0) to=other(q); const i=S.team[to].indexOf(null); if(i<0) return null; S.team[to][i]=t; bump(els[to][i]); return to; }
 function boxOpts(){
   const p=S.bturn, o=other(p), b=S.pool[S.bopen], [a,c,d]=b.t;
-  if(b.k==="single") return [[L("📦 เก็บเอง","📦 Keep it"),[[p,a]]],[L("🎯 ยัดให้ ","🎯 Give to ")+pname(o),[[o,a]]]];
-  if(b.k==="twin") return [[L("📦 เก็บทั้งคู่","📦 Keep both"),[[p,a],[p,a]]],[L("🎯 ยัดทั้งคู่ให้ ","🎯 Give both to ")+pname(o),[[o,a],[o,a]]]];
+  if(b.k==="single") return [[L("🎁 เก็บเอง","🎁 Keep it"),[[p,a]]],[L("🎯 ยัดให้ ","🎯 Give to ")+pname(o),[[o,a]]]];
+  if(b.k==="twin") return [[L("🧦 เก็บทั้งคู่","🧦 Keep both"),[[p,a],[p,a]]],[L("🎯 ยัดทั้งคู่ให้ ","🎯 Give both to ")+pname(o),[[o,a],[o,a]]]];
   if(b.k==="share") return [[L("เก็บ"+tn(a)+" ส่ง"+tn(c),"Keep "+tn(a)+", send "+tn(c)),[[p,a],[o,c]]],[L("เก็บ"+tn(c)+" ส่ง"+tn(a),"Keep "+tn(c)+", send "+tn(a)),[[p,c],[o,a]]]];
-  if(b.k==="both") return [[L("🎉 ได้ทั้งสองทีม","🎉 One each"),[[p,a],[o,a]]]];
+  if(b.k==="both") return [[L("🎄 ได้ทั้งสองทีม","🎄 One each"),[[p,a],[o,a]]]];
   return [[L("ส่ง"+tn(a)+"ให้อีกฝ่าย","Send "+tn(a)),[[o,a],[p,c],[p,d]]],[L("ส่ง"+tn(c)+"ให้อีกฝ่าย","Send "+tn(c)),[[o,c],[p,a],[p,d]]],[L("ส่ง"+tn(d)+"ให้อีกฝ่าย","Send "+tn(d)),[[o,d],[p,a],[p,c]]]];
 }
 function boxOpen(k){ if(S.phase!=="box"||S.bopen!=null||S.poolTaken[k]) return; saveUndo(); S.bopen=k; sfx("present"); render(); }
@@ -3501,7 +3502,7 @@ function boxPick(n){
 }
 function boxGive(self){ boxPick(self?0:1); }
 function renderBox(pool){
-  const h=document.createElement("div"); h.className="px lbl"; h.textContent=L("กล่องปริศนา · ตาของ ","MYSTERY BOX · ")+pname(S.bturn); pool.appendChild(h);
+  const h=document.createElement("div"); h.className="px lbl"; h.textContent=L("ถุงของขวัญ · ตาของ ","GIFT SACK · ")+pname(S.bturn); pool.appendChild(h);
   const k=document.createElement("p"); k.className="fsko"; k.innerHTML="Knock Off: "; k.appendChild(pill(S.curse)); pool.appendChild(k);
   if(S.bopen!=null){const b=S.pool[S.bopen], box=document.createElement("div"); box.className="boxopen";
     const t=document.createElement("b"); t.textContent=BOXK[b.k][0]+" "+L(BOXK[b.k][1],BOXK[b.k][2]); box.appendChild(t);
@@ -3511,7 +3512,7 @@ function renderBox(pool){
     box.appendChild(r); pool.appendChild(box);}
   const g=document.createElement("div"); g.className="boxgrid";
   S.pool.forEach((b,j)=>{const btn=document.createElement("button"); btn.type="button"; btn.className="bx"+(S.poolTaken[j]?" taken":"")+(S.bopen===j?" open":"");
-    btn.textContent=S.poolTaken[j]?BOXK[b.k][0]:"🎁"; btn.setAttribute("aria-label",L("กล่อง ","Box ")+(j+1));
+    btn.textContent=S.poolTaken[j]?BOXK[b.k][0]:"🎁"; btn.setAttribute("aria-label",L("ของขวัญ ","Gift ")+(j+1));
     btn.disabled=!!S.poolTaken[j]||(S.bopen!=null&&S.bopen!==j); btn.addEventListener("click",()=>boxOpen(j)); g.appendChild(btn);});
   pool.appendChild(g);
 }
