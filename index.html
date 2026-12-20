@@ -1,4 +1,4 @@
-<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="สุ่มธาตุโปเกมอนแล้วสาปกันด้วยการ์ด · 8 โหมด รวม Gym Leader · เล่นคนละเครื่องได้ด้วย Link Battle"><meta property="og:type" content="website"><meta property="og:site_name" content="Choice: Cursed Draft"><meta property="og:title" content="Choice: Cursed Draft — ฉันไม่ได้เลือกนาย!"><meta property="og:description" content="สุ่มธาตุโปเกมอนแล้วสาปกันด้วยการ์ด · 8 โหมด รวม Gym Leader · เล่นคนละเครื่องได้ด้วย Link Battle"><meta property="og:url" content="https://choice-cursed-draft.vercel.app/"><meta property="og:image" content="https://choice-cursed-draft.vercel.app/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#d92b34"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Choice"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><style>body{margin:0}[hidden]{display:none!important}</style></head><body><title>Choice: Cursed Draft</title>
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="สุ่มธาตุโปเกมอนแล้วสาปกันด้วยการ์ด · 7 โหมดหลัก รวม Gym Leader · เล่นคนละเครื่องได้ด้วย Link Battle"><meta property="og:type" content="website"><meta property="og:site_name" content="Choice: Cursed Draft"><meta property="og:title" content="Choice: Cursed Draft — ฉันไม่ได้เลือกนาย!"><meta property="og:description" content="สุ่มธาตุโปเกมอนแล้วสาปกันด้วยการ์ด · 7 โหมดหลัก รวม Gym Leader · เล่นคนละเครื่องได้ด้วย Link Battle"><meta property="og:url" content="https://choice-cursed-draft.vercel.app/"><meta property="og:image" content="https://choice-cursed-draft.vercel.app/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#d92b34"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Choice"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><style>body{margin:0}[hidden]{display:none!important}</style></head><body><title>Choice: Cursed Draft</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Mitr:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
 <style>
 /* Layout: an old handheld battle screen. A red-and-white ball banner whose centre button is the draw; a game text box that talks; Trainer Red and Trainer Blue party screens either side of the field panel. Single committed look, fan-made, no official art. */
@@ -697,7 +697,7 @@ body.mode-chaos h1 em{color:#fff}
 .surr div{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .surr .btn{font-size:13px;padding:6px 10px}
 #clBox[data-p="A"]{--pc:var(--red)} #clBox[data-p="B"]{--pc:var(--blue)}
-body.mode-color #curse,body.mode-color [data-l="ko"],body.mode-color .mid>.note,body.mode-color #koTag,body.mode-color #verdict,body.mode-color .lane .row,body.mode-color .hand,body.mode-color #hlShot{display:none!important}
+body.mode-color #curse,body.mode-color [data-l="ko"],body.mode-color .mid>.note,body.mode-color #koTag,body.mode-color #verdict,body.mode-color .lane .row,body.mode-color .hand{display:none!important}
 .boxgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%}
 .bx{aspect-ratio:1;font-size:17px;border:3px solid var(--ink);border-radius:8px;background:#fff7e0;cursor:pointer;padding:0;box-shadow:0 3px 0 var(--ink)}
 .bx.taken{opacity:.35;box-shadow:none}.bx.open{background:var(--yellow);transform:scale(1.08)}
@@ -907,6 +907,43 @@ body.guide .st .lab{display:inline}
   white-space:pre-line;font-size:15px;line-height:1.5;cursor:pointer}
 .slottip.on{animation:tipin .18s ease-out}
 @keyframes tipin{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* CHOICE V2 — compact arena and ranked challenge. Original mode palettes retained. */
+:root{--bezel:#101628;--bezel2:#263550;--yellow:#ffda63}
+.wrap{gap:14px;padding-top:16px}
+body:not(.playing) .ball-top{padding:18px 12px 42px}
+body:not(.playing) .ball-top h1{font-size:clamp(28px,6vw,52px);margin:8px 0 0}
+body:not(.playing) .ball-top h1 em{margin-top:.7em;font-size:.32em}
+body:not(.playing) .ball-band{height:13px}
+body:not(.playing) #roll{width:76px;height:76px;border-width:7px;font-size:24px}
+body:not(.playing) .ball-bot{padding:41px 12px 12px}
+body:not(.playing) .tag{font-size:clamp(18px,3vw,25px)}
+body:not(.playing) .ball-bot .note{font-size:13px!important}
+.ball .bar{gap:6px;margin-top:8px}
+.ball .bar .btn{padding:7px 9px;font-size:13px}
+.rk-primary{background:var(--yellow);color:#101628}
+.rk-panel{padding:18px;scroll-margin-top:100px}
+.rk-panel h2{font-family:var(--display);font-size:21px;margin:0}
+.rk-panel p{margin:4px 0;color:var(--muted);font-size:14px}
+.rk-head,.rk-actions,.rk-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rk-head{justify-content:space-between;margin-bottom:10px}
+.rk-card{padding:14px;border:2px solid var(--edge);border-radius:12px;background:#fffdf4;margin:8px 0;overflow-wrap:anywhere}
+.rk-card strong{font-family:var(--display)}
+.rk-team{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.rk-team .pill{font-size:13px;padding:6px 10px}
+.rk-actions .btn{font-size:13px;padding:7px 10px;min-height:44px}
+.rk-status{font-size:12px;font-weight:600;background:#263550;color:#fff;padding:3px 9px;border-radius:99px}
+.rk-status[data-status="complete"]{background:#23583c}
+.rk-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.rk-summary>div{background:#263550;color:#fff;border-radius:8px;padding:9px;text-align:center;font-size:12px}
+.rk-summary b{display:block;font-size:21px;color:#ffda63}
+.rk-panel select{max-width:100%;min-height:44px;font-size:14px}
+.rk-choice label{font-weight:600;font-size:14px}
+#soloStyle .btn,#rkStart,#rkExport,#rkModeGoal{min-height:44px}
+#rkWarn{color:#9b2329;font-weight:600}
+@media(max-width:719px){body.playing:not(.over) #rkStart,body.online #rkStart{display:none}}
+@media(max-width:600px){.wrap{padding-inline:8px;gap:10px}.rk-panel{padding:12px}.rk-actions .btn{flex:1;min-width:110px}.rk-head{align-items:flex-start}.rk-card{padding:10px}.rk-summary b{font-size:18px}}
+
 </style>
 
 <div class="wrap" id="wrap">
@@ -920,6 +957,7 @@ body.guide .st .lab{display:inline}
       <p class="tag">ฉันไม่ได้เลือกนาย!</p>
       <p class="note" style="margin:4px 0 0;font-size:15px">ดวงเลือกให้ พร้อมแถมคำสาปมา</p>
       <div class="bar">
+        <button id="rkStart" class="btn rk-primary" type="button">🏆 Ranked Challenge</button>
         <span class="px" id="round">ROUND 0</span>
         <button id="modeBtn" class="btn modebtn" type="button">🎮 Cursed Draft ▾</button>
         <button id="menuBtn" class="btn" type="button">⚙ เมนู</button>
@@ -970,6 +1008,13 @@ body.guide .st .lab{display:inline}
     </section>
     <div id="lanes"></div>
   </div>
+
+  <section id="rankedPanel" class="box rk-panel" aria-label="Ranked Challenge">
+    <div class="rk-head"><div><h2>🏆 Ranked Challenge</h2><p id="rkIntro"></p></div><button id="rkExport" class="btn" type="button">⬇ JSON</button></div>
+    <div id="rkSetup" class="rk-choice"><label for="rkGoal" id="rkGoalLabel"></label> <select id="rkGoal"><option value="single">Single Battle</option><option value="bo3">Best of 3</option><option value="five">Five Battles</option><option value="streak">Win Streak</option></select></div>
+    <div id="rkSummary" class="rk-summary"></div><p id="rkWarn" role="status"></p>
+    <div id="rkList"></div>
+  </section>
 
   <section class="box hist" aria-label="ประวัติรอบก่อนหน้า">
     <h2>BATTLE LOG</h2>
@@ -1138,7 +1183,9 @@ body.guide .st .lab{display:inline}
     <h2 id="modeTitle">เลือกโหมด</h2>
     <p id="modeNote"></p>
     <div class="solorow" id="soloRow"><div class="solobtns"><button id="soloOff" class="btn" type="button"></button><button id="soloOn" class="btn" type="button"></button></div>
-      <div class="solobtns solostyle" id="soloStyle"><button id="soloQuick" class="btn" type="button"></button><button id="soloRival" class="btn" type="button"></button></div><p id="soloNote" class="hardnote"></p></div>
+      <div class="solobtns solostyle" id="soloStyle"><button id="soloQuick" class="btn" type="button"></button><button id="soloRival" class="btn" type="button"></button></div>
+      <p id="soloNote" class="hardnote"></p>
+      <div class="rk-choice" id="rkModeSetup" hidden><label for="rkModeGoal" id="rkModeGoalLabel"></label> <select id="rkModeGoal"></select></div></div>
     <div id="modeGrid" class="modelist"></div>
     <div class="gymsub" id="gymRow" hidden><b id="gymRowL">🏟 รูปแบบยิม</b><div id="gymBtns" class="gymbtns"></div><p id="gymNote" class="hardnote"></p></div>
     <details class="modemore" id="modeMore"><summary><b id="modeMoreL">⚙ ตัวเลือกเพิ่มเติม</b><span id="modeMoreV"></span></summary>
@@ -1256,7 +1303,7 @@ body.guide .st .lab{display:inline}
     <h2 id="imTitle">รูปสรุปผลรอบนี้</h2>
     <img id="imgOut" alt="รูปสรุปผลการสุ่มของรอบนี้">
     <p>กดค้างที่รูป หรือคลิกขวา แล้วเลือกบันทึกรูปภาพ</p>
-    <div class="rsbtns"><button id="imShare" class="btn go" type="button" hidden>📤 แชร์รูป</button><button id="imClose" class="btn" type="button">ปิด</button></div>
+    <div class="rsbtns"><a id="imDownload" class="btn go" download>⬇ PNG</a><button id="imShare" class="btn go" type="button" hidden>📤 แชร์รูป</button><button id="imClose" class="btn" type="button">ปิด</button></div>
   </div>
 </div>
 
@@ -1520,8 +1567,11 @@ function renderModes(){
   $("soloQuick").textContent=L("🎲 สุ่มแล้วเล่นเลย","🎲 Draw and go"); $("soloRival").textContent=L("🔮 สู้กับมาดามจิงซ์","🔮 Face Madame Jinx");
   $("soloQuick").classList.toggle("on",H.soloStyle==="quick"); $("soloRival").classList.toggle("on",H.soloStyle!=="quick");
   $("soloQuick").disabled=$("soloRival").disabled=!can;
-  $("soloQuick").onclick=()=>{H.soloStyle="quick"; store(); render(); renderModes(); sfx("select");};
-  $("soloRival").onclick=()=>{H.soloStyle="rival"; store(); render(); renderModes(); sfx("select");};
+  $("soloQuick").onclick=()=>setSoloStyle("quick");
+  $("soloRival").onclick=()=>setSoloStyle("rival");
+  $("rkModeSetup").hidden=sty.hidden;
+  $("rkModeGoal").disabled=!can;
+  renderRankedGoals();
   $("soloNote").textContent=NET.on?L("ตอนเล่นออนไลน์ใช้โหมดคนเดียวไม่ได้","Solo isn't available during Link Battle")
     :H.solo?(H.soloStyle==="quick"?L("กดสุ่มทีมครั้งเดียว แล้วเอาทีมนั้นไปลงแรงค์หรือเล่นออนไลน์เพื่อความท้าทาย ไม่มีทาย ไม่มีคู่แข่ง จบแล้วกลับมาบันทึกผล (Gym Leader สุ่มยิม 1 ธาตุ · Color Draft สุ่ม 1 สี)","One tap draws your team: take it into Ranked or online play as a challenge. No guess, no rival; come back and record the result (Gym Leader draws one gym type · Color Draft draws one color)")
       :L("🔮 มาดามจิงซ์ หมอดูขี้แกล้ง เล่นอีกฝั่งให้: ทาย แบน และร่ายการ์ดสาปใส่ทีมคุณ จัดทีมตามธาตุที่เหลือ ไปแข่ง Ranked หรือออนไลน์ แล้วกลับมาบันทึกผล","🔮 Madame Jinx, a mischievous fortune-teller, plays the other side: she guesses, bans and casts curse cards at your team. Build from what's left, battle in Ranked or online, then record the result"))
@@ -1881,7 +1931,7 @@ function store(){if(NET.on&&NET.role!=="host") return; try{localStorage.setItem(
 LANG=H.lang==="en"?"en":"th";
 let U=null;   // one-step undo snapshot
 function saveUndo(){U={S:JSON.parse(JSON.stringify(S)),log:{A:$("logA").textContent,B:$("logB").textContent},say:{A:$("sayA").textContent,B:$("sayB").textContent}};}
-function entry(){return {id:S.id,round:S.round,curse:S.curse,names:{A:pname("A"),B:pname("B")},team:{A:S.team.A.slice(),B:S.team.B.slice()},mono:{A:S.mono.A,B:S.mono.B},winner:S.winner};}
+function entry(){return {id:S.id,round:S.round,curse:S.curse,names:{A:pname("A"),B:pname("B")},team:{A:S.team.A.slice(),B:S.team.B.slice()},mono:{A:S.mono.A,B:S.mono.B},winner:S.winner,mode:H.mode,solo:SOLO(),style:H.soloStyle||null,col:S.col?{...S.col}:null};}
 function archive(){
   if(!S.id||S.phase==="idle"||S.phase==="rolling") return;
   if(!Array.isArray(H.led)) H.led=[];
@@ -1915,13 +1965,14 @@ function drawHist(){
     const row=document.createElement("div"); row.className="hrow";
     const hd=document.createElement("div"); hd.className="hhead";
     const n=document.createElement("b"); n.className="px"; n.textContent="ROUND "+r.round; hd.appendChild(n);
-    const k=document.createElement("span"); k.textContent="Knock Off:"; hd.appendChild(k); if(r.curse!=null) hd.appendChild(pill(r.curse));
+    const k=document.createElement("span"); k.textContent=(r.mode&&MODES[r.mode]?MODES[r.mode]+" · ":"")+(r.solo?L("Solo · ","Solo · "):"")+(r.col?L("สี","Color"):"Knock Off:"); hd.appendChild(k); if(!r.col&&r.curse!=null) hd.appendChild(pill(r.curse));
     if(!r.winner){const w=document.createElement("span"); w.textContent=L("· ยังไม่บันทึกผู้ชนะ","· no winner recorded"); hd.appendChild(w);}
     row.appendChild(hd);
     for(const p of P){
       const t=document.createElement("div"); t.className="hteam";
       const nm=document.createElement("span"); nm.className="nm"; nm.textContent=r.names[p]; t.appendChild(nm);
-      r.team[p].forEach(x=>{if(x!=null) t.appendChild(pill(x))});
+      if(r.col&&Number.isInteger(r.col[p])&&COLORS[r.col[p]]){const c=document.createElement("span"); c.className="pill"; c.textContent=cn(r.col[p]); c.style.background=COLORS[r.col[p]][2]; c.style.color=COLORS[r.col[p]][3]?"#fff":"#1f2638"; t.appendChild(c);}
+      else r.team[p].forEach(x=>{if(x!=null) t.appendChild(pill(x))});
       if(r.mono[p]!=null){const g=document.createElement("span"); g.textContent=L("หัวหน้ายิม","Gym Leader"); t.appendChild(g);}
       if(r.winner===p){const w=document.createElement("span"); w.className="wtag"; w.textContent="WIN"; t.appendChild(w);}
       row.appendChild(t);
@@ -1931,7 +1982,7 @@ function drawHist(){
 }
 function surrender(p){
   if(!["cmd","done","ccmd"].includes(S.phase)||S.winner) return;
-  saveUndo(); S.draft=null; S.picker=null;
+  saveUndo(); S.conceded=true; S.draft=null; S.picker=null;
   if(S.phase!=="done"){S.phase="done"; S.hid={A:[],B:[]};}
   addLog(p,L("🏳 ยอมแพ้รอบนี้","🏳 Conceded this round")); H.surrUnder=p; store();
   setWinner(other(p));
@@ -1980,6 +2031,7 @@ function gymResult(p){
 function setWinner(p){
   const wasWin=!!S.winner;
   if(S.phase!=="done"||S.winner===p) return;
+  if(rkReady&&SOLO()&&!S.conceded) rkFirstResult(p);
   if(S.winner){H.score[S.winner]=Math.max(0,H.score[S.winner]-1); if(H.series==="bo3") H.ser[S.winner]=Math.max(0,H.ser[S.winner]-1);}
   S.winner=p; H.score[p]++; winPop(p);
   if(H.series==="bo3"){H.ser[p]++; H.ser.last=other(p); H.ser.champ=H.ser[p]>=2?p:null;}
@@ -2045,17 +2097,21 @@ function rr(x,a,b,w,h,r){x.beginPath(); if(x.roundRect) x.roundRect(a,b,w,h,r); 
 function svgImg(svg){return new Promise(r=>{const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg.replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" '));});}
 // The result card: a picture of the round to save or share.
 async function drawCard(){
-  const types=[...new Set(P.flatMap(p=>S.team[p].filter(t=>t!=null)))], IMG={av:{},b:{}};
-  await Promise.all([...P.map(async p=>{IMG.av[p]=await svgImg(avatarSVG(avOf(p)));}),...types.map(async t=>{IMG.b[t]=await svgImg(badgeSVG(t));})]);
-  const hl=S.phase==="done"?[quipLine()].concat(hlLines()):[], W=1200, Hh=930+(hl.length?hl.length*36+50:0), c=document.createElement("canvas"); c.width=W; c.height=Hh;
+  const sides=S.ranked?.style==="quick"?["A"]:P, color=S.col;
+  const types=[...new Set(sides.flatMap(p=>S.team[p].filter(t=>t!=null)))], IMG={av:{},b:{}};
+  await Promise.all([...sides.map(async p=>{IMG.av[p]=await svgImg(avatarSVG(avOf(p)));}),...types.map(async t=>{IMG.b[t]=await svgImg(badgeSVG(t));})]);
+  const hl=color||sides.length===1?[]:[quipLine()].concat(hlLines());
+  const W=1200, footer=868-(P.length-sides.length)*325, Hh=footer+62+(hl.length?hl.length*36+50:0);
+  const c=document.createElement("canvas"); c.width=W; c.height=Hh;
   const x=c.getContext("2d"), F=(w,s)=>w+" "+s+'px "Mitr","Leelawadee UI","Thonburi",sans-serif', PX=s=>'400 '+s+'px "Press Start 2P","Mitr",monospace';
   x.fillStyle="#1a2034"; x.fillRect(0,0,W,Hh); x.textBaseline="middle";
   x.fillStyle="#d92b34"; rr(x,30,30,W-60,150,26); x.fill(); x.lineWidth=6; x.strokeStyle="#1f2638"; x.stroke();
   x.fillStyle="#fff"; x.font=PX(52); x.textAlign="left"; x.fillText("CHOICE",62,88);
   x.fillStyle="#f6c61c"; x.font=PX(19); x.fillText("CURSED DRAFT",64,145);
   x.textAlign="right"; x.fillStyle="#fff"; x.font=F(600,36); x.fillText(L("ฉันไม่ได้เลือกนาย!","I Didn't Choose You!"),W-62,82);
-  x.font=F(400,23); x.fillText(L("รอบที่ ","Round ")+S.round+"  ·  Knock Off: "+ty(S.curse)+"  ·  "+L("คะแนน ","Score ")+H.score.A+" : "+H.score.B,W-62,138);
-  P.forEach((p,k)=>{
+  const curse=S.curse==null?"":"  ·  Knock Off: "+ty(S.curse);
+  x.font=F(400,23); x.fillText(L("รอบที่ ","Round ")+S.round+curse+"  ·  "+L("คะแนน ","Score ")+H.score.A+" : "+H.score.B,W-62,138);
+  sides.forEach((p,k)=>{
     const y=205+k*325, col=p==="A"?"#d92b34":"#2c68d6", won=S.winner===p;
     x.fillStyle="#f6f3e4"; rr(x,30,y,W-60,305,22); x.fill(); x.lineWidth=won?10:6; x.strokeStyle=won?"#f6c61c":"#1f2638"; x.stroke();
     if(won){x.lineWidth=3; x.strokeStyle="#1f2638"; rr(x,25,y-5,W-50,315,26); x.stroke();}
@@ -2063,39 +2119,52 @@ async function drawCard(){
     if(IMG.av[p]) x.drawImage(IMG.av[p],44,y-6,80,80);
     x.textAlign="left"; x.fillStyle="#fff"; x.font=F(600,30); x.fillText((won?"👑 ":"")+pname(p),134,y+35);
     const tags=[]; if(S.mono[p]!=null) tags.push(L("หัวหน้ายิมธาตุ"+tn(S.mono[p]),tn(S.mono[p])+" Gym Leader")); if(S.teraT[p]) tags.push("Terastal ×"+S.teraT[p]); 
-    x.textAlign="right"; x.font=F(500,22); x.fillText(tags.join("  ·  ")||summary(S.team[p]).text,won?W-250:W-58,y+35);
-    S.team[p].forEach((t,i)=>{
+    const teamLabel=color?L("สีตามโปเกเด็กซ์","Pokédex color"):tags.join("  ·  ")||summary(S.team[p]).text;
+    x.textAlign="right"; x.font=F(500,22); x.fillText(teamLabel,won?W-250:W-58,y+35);
+    if(color){
+      const ci=color[p];
+      x.fillStyle=COLORS[ci][2]; rr(x,54,y+84,W-108,200,14); x.fill(); x.stroke();
+      x.fillStyle=COLORS[ci][3]?"#fff":"#1f2638"; x.textAlign="center"; x.font=F(600,54);
+      x.fillText(cn(ci),W/2,y+184);
+    } else S.team[p].forEach((t,i)=>{
       const w=170, sx=54+i*(w+14.4), sy=y+84, hh=200;
       x.fillStyle=TYPES[t][2]; rr(x,sx,sy,w,hh,14); x.fill(); x.lineWidth=5; x.strokeStyle="#1f2638"; x.stroke();
       if(IMG.b[t]) x.drawImage(IMG.b[t],sx+w/2-34,sy+8,68,68);
       x.fillStyle=TYPES[t][3]?"#fff":"#1f2638"; x.textAlign="center";
       x.font=F(600,30); x.fillText(tn(t),sx+w/2,sy+100);
       if(LANG==="en"){x.font=F(400,17); x.fillText(TYPES[t][0],sx+w/2,sy+130);} else {x.font=PX(10); x.fillText(TYPES[t][1].toUpperCase(),sx+w/2,sy+130);}
-      const m=[]; if(itemAt(p,i)) m.push("@"+itemAt(p,i)+(S.megaSlot&&S.megaSlot[p]===i&&S.backup[p]?" / "+S.backup[p]:"")); if(S.lock[p]===i) m.push(L("ป้องกัน","Protect")); if(S.taken[p].includes(i)) m.push(L("ของกลาง","Stolen")); if(S.teraMark[p].includes(i)) m.push("Terastal"); if(t===S.curse&&S.mono[p]==null) m.push("Knock Off");
+      const m=[]; if(itemAt(p,i)) m.push("@"+itemAt(p,i)+(S.megaSlot&&S.megaSlot[p]===i&&S.backup[p]?" / "+S.backup[p]:"")); if(S.lock[p]===i) m.push(L("ป้องกัน","Protect")); if(S.taken[p].includes(i)) m.push(L("ของกลาง","Stolen")); if(S.teraMark[p].includes(i)) m.push("Terastal"); if(koAt(p,i)) m.push("Knock Off");
       if(m.length){x.fillStyle="#1f2638"; rr(x,sx+8,sy+150,w-16,40,10); x.fill(); x.fillStyle="#fff"; x.font=F(500,m.length>1?15:19); x.fillText(m.join(" · "),sx+w/2,sy+171);}
     });
     if(won){x.save(); x.translate(W-130,y+30); x.rotate(-.12); x.fillStyle="#f6c61c"; rr(x,-92,-34,184,68,14); x.fill(); x.lineWidth=5; x.strokeStyle="#1f2638"; x.stroke();
       x.fillStyle="#1f2638"; x.textAlign="center"; x.font=PX(26); x.fillText("WIN!",0,4); x.restore();}
   });
-  x.textAlign="left"; x.fillStyle="#f6c61c"; x.font=F(600,22); x.fillText("🎮 "+MODEINFO[H.mode].n+(HARD()?" · 💀 "+L("กติกาโหด","Hard rules"):""),40,868);
-  x.textAlign="right"; x.fillStyle="#fff"; x.font=F(500,22); x.fillText("choice-cursed-draft.vercel.app",W-40,868);
+  x.textAlign="left"; x.fillStyle="#f6c61c"; x.font=F(600,22); x.fillText("🎮 "+MODEINFO[H.mode].n+(HARD()?" · 💀 "+L("กติกาโหด","Hard rules"):""),40,footer);
+  x.textAlign="right"; x.fillStyle="#fff"; x.font=F(500,22); x.fillText("choice-cursed-draft.vercel.app",W-40,footer);
   if(hl.length){x.fillStyle="#fffbe6"; rr(x,30,895,W-60,hl.length*36+26,18); x.fill(); x.lineWidth=5; x.strokeStyle="#1f2638"; x.stroke();
     x.textAlign="left"; x.fillStyle="#1f2638"; hl.forEach((t,k)=>{x.font=k?F(500,24):F(600,26); x.fillStyle=k?"#1f2638":"#a3141f"; x.fillText(t,58,926+k*36);});}
   x.textAlign="center"; x.fillStyle="#8e97b5"; x.font=F(400,18); x.fillText(L("กติกาแฟนเมดสำหรับเล่นกับเพื่อน ไม่เกี่ยวข้องกับเจ้าของลิขสิทธิ์เกม","A fan-made rule set. Not affiliated with the game's rights holders."),W/2,Hh-22);
   return c;
 }
 async function saveImage(){
-  if(S.phase==="idle"||S.phase==="rolling") return;
+  if(S.phase!=="done") return;
+  const round=S;
   try{await document.fonts.ready}catch(e){}
-  const c=await drawCard(); SHARE.c=c;
+  if(S!==round) return;
+  const c=await drawCard();
+  if(S!==round) return;
+  SHARE.c=c;
+  const filename="choice-cursed-draft-round-"+round.round+".png";
   if(DL){
     try{
       const blob=await new Promise(r=>c.toBlob(r,"image/png"));
-      await DL.save({filename:"choice-cursed-draft-round-"+S.round+".png",data:blob});
+      await DL.save({filename,data:blob});
       setDialog(L("บันทึกรูปสรุปผลรอบที่ "+S.round+" แล้ว","Saved the result card for round "+S.round+".")); return;
     }catch(e){ if(e&&(e.code==="declined"||e.code==="rate_limited")) return; }
   }
   $("imgOut").src=c.toDataURL("image/png");
+  $("imDownload").href=$("imgOut").src;
+  $("imDownload").download=filename;
   let canShare=false; try{canShare=!!(navigator.canShare&&navigator.canShare({files:[new File([""],"a.png",{type:"image/png"})]}))}catch(e){}
   $("imShare").hidden=!canShare; $("imShare").textContent=L("📤 แชร์รูป","📤 Share");
   modal("imgVeil",true); $("imClose").focus();
@@ -2209,11 +2278,23 @@ function rollItems(auto){
   render(); P.forEach(p=>els[p].forEach(bump)); sfx("items");
 }
 const MODES={cursed:"CURSED DRAFT",shadow:"SHADOW DRAFT",double:"DOUBLE CURSED",chaos:"WILD FIELD",box:"GIFT SACK",color:"COLOR DRAFT",gym:"GYM LEADER"};
+function resetCompletedRound(){
+  if(S.phase!=="done") return;
+  archive(); stopTimer(); U=null; S=fresh(S.round);
+  P.forEach(p=>{$("log"+p).textContent=""; say(p,""); els[p].forEach(el=>el.className="slot");});
+}
 function setMode(v){
   if(v==="cal") v="double";
   if(v==="blind") v="chaos";   // Blind Draft and Wonder Trade became Wild Field fields
   if(v==="mirror"||v==="safari") v="cursed";   // Mirror Draft and Safari Draft were retired
-  H.mode=MODES[v]?v:"cursed"; store();
+  const nextMode=MODES[v]?v:"cursed", previousMode=H.mode;
+  if(typeof S!=="undefined"&&previousMode&&previousMode!==nextMode&&!NET.applying){
+    if(S.phase!=="idle"&&S.phase!=="done") return;
+    resetCompletedRound();
+    BAN={A:null,B:null}; HEX={A:null,B:null}; H.surrUnder=null;
+    P.forEach(p=>{$("bet"+p).value=""; $("log"+p).textContent=""; say(p,""); els[p].forEach(el=>el.className="slot");});
+  }
+  H.mode=nextMode; store();
   $("mode").value=H.mode;
   for(const k in MODES) document.body.classList.toggle("mode-"+k,H.mode===k);
   fillBetOpts();
@@ -2223,9 +2304,13 @@ function setMode(v){
   if($("modeBtn")) $("modeBtn").textContent="🎮 "+MODEINFO[H.mode].n+(H.hard?" 💀":"")+" ▾";
   if(typeof S!=="undefined"){applyLang(); render();}
 }
-function setSolo(on){ if(NET.on) return; H.solo=!!on; if(H.solo&&(H.series==="koth"||H.series==="tour")) setSeries("bo1"); if(H.solo) BAN.A=BAN.B=null;
+function setSolo(on){ if(NET.on) return; if(!!H.solo!==on) resetCompletedRound(); H.solo=on; if(H.solo&&(H.series==="koth"||H.series==="tour")) setSeries("bo1"); if(H.solo) BAN.A=BAN.B=null;
   if(H.solo&&!SOLOMODES.includes(H.mode)) setMode("cursed");
   store(); render(); renderModes(); sfx(on?"toggleOn":"toggleOff"); }
+function setSoloStyle(style){
+  if(H.soloStyle!==style){resetCompletedRound(); H.soloStyle=style; store();}
+  render(); renderModes(); sfx("select");
+}
 function setSeries(v){H.series=["bo3","koth","tour"].includes(v)?v:"bo1"; if(!H.koth) H.koth={champ:null,streak:0,best:{name:"",n:0}}; store(); $("series").value=H.series; if(typeof S!=="undefined") render();}
 
 const fresh=round=>({phase:"idle",round,flash:"",koi:pick(KO_TH.length),items:{A:null,B:null},megaSlot:{A:null,B:null},backup:{A:null,B:null},
@@ -2428,6 +2513,12 @@ function renderSteps(){
     else if(who) tx[n]=L("ตาของ "+pname(who)+": กดปุ่มล่างจอ แล้วเลือก Protect 1 ช่อง + การ์ด 1 ใบแบบลับ (อีกฝ่ายอย่าแอบดู)","Your move, "+pname(who)+": press the button at the bottom, then pick Protect 1 slot + 1 card in secret (no peeking)")
       +(WTSTEP(who)?L(" · คำสั่งแรกเลือกช่องที่จะแลก (Wonder Trade) ก่อน"," · In command 1, first pick the slot to trade (Wonder Trade)"):"");
   }
+  if(COLOR()&&S.phase==="idle"&&!QUICK()) tx[n]=L("ทายสีที่จะออกในทีม แล้วกดสุ่มสี","Guess your team color, then draw");
+  if(COLOR()&&S.phase==="ccmd") tx[n]=L("เลือกคำสั่งสี 1 อย่างแบบลับ แล้วเปิดผลพร้อมกัน","Choose one secret color command, then reveal together");
+  if(COLOR()&&S.phase==="done"&&!T.over&&!S.winner) tx[n]=L("จัดทีมโปเกมอนตามสีที่ได้ แล้วไปแข่งขัน","Build a team matching your Pokédex color, then battle");
+  if(S.phase==="box") tx[n]=L("ตาของ "+pname(S.bturn)+" · เปิดกล่องและจัดสรรของขวัญให้ทีม","Turn: "+pname(S.bturn)+" · open a box and assign its gifts");
+  if(GYM()&&GYMPH.includes(S.phase)&&H.gymRule==="clash") tx[n]=L("ทั้งสองฝ่ายเลือกธาตุยิมแบบลับ แล้วเปิดพร้อมกัน","Both sides choose a secret gym type, then reveal together");
+  if(SOLO()&&S.phase==="done"&&!S.winner) tx[n]=L("นำทีมไปลงแรงค์ แล้วกลับมาบันทึกผลใน Ranked Challenge","Take your team into Ranked, then record the result in Ranked Challenge");
   const now=$("stepNow"); now.textContent="";
   const b=document.createElement("b"); b.textContent=L("ขั้นที่ ","Step ")+n+"/"+st.length+" · "; now.append(b,document.createTextNode(tx[n]));
   const on=H.guide!==false; document.body.classList.toggle("guide",on);
@@ -2605,7 +2696,8 @@ function render(){
     $("hlTog").textContent=L("ไฮไลต์รอบนี้","Highlights")+" ("+lines.length+") "+(hs.open?"▴":"▾");}
   $("round").textContent="ROUND "+S.round;
   $("roll").textContent=S.round?"R"+S.round:"?";
-  $("copy").disabled=$("shot").disabled=!live||S.phase!=="done"||COLOR(); $("reset").disabled=rolling||!S.round;
+  $("shot").disabled=S.phase!=="done";
+  $("copy").disabled=$("shot").disabled||COLOR(); $("reset").disabled=rolling||!S.round;
   $("resetTop").hidden=!S.round||(NET.on&&NET.role!=="host"); $("resetTop").disabled=rolling;
   $("undo").disabled=!U||rolling;
   $("win").hidden=S.phase!=="done";
@@ -2615,7 +2707,7 @@ function render(){
   $("scA").textContent=H.score.A; $("scB").textContent=H.score.B;
   if(COLOR()) renderColor();
   document.body.classList.toggle("quick",QUICK());
-  renderSteps(); renderCmp(act); soloTick(); renderWizard(); renderFab(); netBadge(); renderAv(); netDirty(); mobileLay(act); badgeCheck();
+  renderSteps(); renderCmp(act); soloTick(); renderWizard(); renderFab(); netBadge(); renderAv(); netDirty(); mobileLay(act); badgeCheck(); if(rkReady) rkRender();
 }
 // Compare bar (phones): both teams as two 3×2 grids, side by side and pinned to the top, so the types can be compared at a glance.
 // Your own team is on the left online. Tiles act like the real slots: tap to pick a target, long-press for what the marks mean.
@@ -2893,6 +2985,10 @@ function renderFab(){
   if(ph==="ccmd") return fabSet(L("🎨 สั่งการสี: ","🎨 Color command: ")+pname(S.picker),()=>openColorCmd(S.picker));
   if(ph==="safari") return fabSet(L("🌿 ตาของ "+pname(S.sOrder[S.spick])+": แตะธาตุ","🌿 "+pname(S.sOrder[S.spick])+": tap a type"),()=>$("pool").scrollIntoView({behavior:"smooth",block:"center"}));
   if(ph==="cmd") return fabSet(L("🎴 สั่งการ: "+pname(S.picker)+" ("+S.cmdN+"/"+S.maxCmd+")","🎴 Command: "+pname(S.picker)+" ("+S.cmdN+"/"+S.maxCmd+")"),()=>openPick(S.picker));
+  if(SOLO()&&S.phase==="done"&&rkReady&&!S.conceded){
+    const r=rkFind(String(S.id));
+    if(r&&rkStatus(r)==="active") return fabSet(L("🏆 บันทึกผล Ranked","🏆 Record Ranked result"),()=>rkOpen(r.id),L("สุ่มใหม่","New draw"),NOFS()||QUICK()?roll:openFS);
+  }
   if(S.winner) return fabSet(L("🎲 รอบต่อไป","🎲 Next round"),NOFS()||QUICK()?roll:openFS);
   if(T.id) return fabSet("⏱ "+$("clock").textContent+L(" · ยกเลิก"," · Cancel"),()=>$("tbtn").click());
   if(T.over) return SOLO()?fabSet(L("✅ ฉันชนะ","✅ I won"),()=>setWinner("A"),L("❌ ฉันแพ้","❌ I lost"),()=>setWinner("B"))
@@ -3353,9 +3449,11 @@ function settle(bets){
 function roll(){
   if(NET.on&&NET.role==="host"&&!NET.applying){ const w=netWaitText(); if(w&&(netNoGuest()||!NOFS())){toast(w); if(netNoGuest()) openLobby(); return;} }
   if(S.phase==="rolling"||DRAFTPH.includes(S.phase)) return;
-  soloPrep(false); renderFS.soloDone=false;
-  const bets={A:$("betA").value,B:$("betB").value};
-  const missing=NOFS()||QUICK()?[]:P.filter(p=>bets[p]==="");
+  const quick=QUICK();
+  if(!quick) soloPrep(false);
+  renderFS.soloDone=false;
+  const bets=quick?{A:"",B:""}:{A:$("betA").value,B:$("betB").value};
+  const missing=NOFS()||quick?[]:P.filter(p=>bets[p]==="");
   if(missing.length){
     const who=missing.map(pname).join(AND());
     setDialog(L("ยังสุ่มไม่ได้! "+who+" ต้องใช้ Future Sight ทายธาตุก่อน","Can't draw yet! "+who+" must make a Future Sight guess first."));
@@ -3365,8 +3463,9 @@ function roll(){
   const under=seriesStart()||H.surrUnder||null; H.surrUnder=null; if(H.koth) H.koth.next=null;
   const preKO=SAFARI()?null:S.nextKO;
   S=fresh(S.round+1); S.id=Date.now(); S.under=under; S.bets=bets;
+  if(SOLO()) S.ranked={style:quick?"quick":"jinx",goal:rkDB.goal};
   S.wild={A:pick(6)===0,B:pick(6)===0};
-  S.hex=hexOn()?{A:HEX.A,B:HEX.B}:{A:null,B:null}; HEX={A:null,B:null};
+  S.hex=!quick&&hexOn()?{A:HEX.A,B:HEX.B}:{A:null,B:null}; HEX={A:null,B:null};
   P.forEach(p=>{$("log"+p).textContent=""; say(p,""); els[p].forEach(el=>el.className="slot")});
   if(COLOR()){
     S.col={A:pick(COLORS.length)}; do{S.col.B=pick(COLORS.length)}while(S.col.B===S.col.A); S.cplan={A:null,B:null}; S.picker=P[pick(2)]; S.phase=QUICK()?"done":"ccmd"; S.maxCmd=1; S.cmdN=1;
@@ -3394,7 +3493,7 @@ function roll(){
   S.phase="rolling";
   // Type attraction: each slot after the first has a 15% chance to repeat a type the team already has.
   // Roll how many types the team gets from TYPE_ODDS, pick that many different types, then fill the rest of the slots from them.
-  const ban=NOFS()?{A:null,B:null}:{A:BAN.A,B:BAN.B}; BAN={A:null,B:null};
+  const ban=NOFS()||quick?{A:null,B:null}:{A:BAN.A,B:BAN.B}; BAN={A:null,B:null};
   const draw=(no)=>{let r=pick(100), k=0; while(r>=TYPE_ODDS[k]){r-=TYPE_ODDS[k]; k++;} k++;
     const ts=shuffle([...Array(TYPES.length).keys()].filter(t=>!(no||[]).includes(t))).slice(0,k), a=ts.slice(); while(a.length<N) a.push(ts[pick(k)]); return shuffle(a);};
   const tA=draw(MIRROR()?[ban.A,ban.B]:[ban.A]), team={A:tA,B:MIRROR()?tA.slice():draw([ban.B])}, curse=preKO!=null?preKO:pick();
@@ -4091,7 +4190,7 @@ async function loadStats(){
   showStats();
 }
 async function countDraw(mode){
-  GLOCAL[mode]+=2; try{localStorage.setItem("choiceTC",JSON.stringify(GLOCAL))}catch(e){}
+  GLOCAL[mode]=(Number(GLOCAL[mode])||0)+2; try{localStorage.setItem("choiceTC",JSON.stringify(GLOCAL))}catch(e){}
   try{const r=await fetch("/api/stats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode})}); if(r.ok){GS=await r.json()}}catch(e){}
   showStats();
 }
@@ -4403,7 +4502,7 @@ function showTitle(next){
   if(seen||navigator.webdriver){next(); return;}
   const v=$("titleVeil"); v.hidden=false; $("wrap").inert=true;
   $("ttTap").textContent=L("แตะเพื่อเริ่ม","Tap to start"); $("ttSub").textContent=L("ฉันไม่ได้เลือกนาย!","I didn't choose you!");
-  $("ttFoot").textContent=L("8 โหมด · Gym Leader · 🔗 เล่นออนไลน์ได้","8 modes · Gym Leader · 🔗 online play");
+  $("ttFoot").textContent=L("7 โหมดหลัก · Ranked Challenge · Link Battle","7 main modes · Ranked Challenge · Link Battle");
   const go=e=>{ if(e&&e.type==="keydown"&&!["Enter"," "].includes(e.key)) return;
     v.removeEventListener("click",go); document.removeEventListener("keydown",go);
     try{sessionStorage.setItem("choiceTitle","1")}catch(x){}
@@ -4696,7 +4795,11 @@ function applySnap(d,asHost){
   H.hex=!!d.H.hex;
   Object.assign(H,{score:d.H.score,series:d.H.series,ser:d.H.ser,koth:d.H.koth,gymRule:d.H.gymRule,gymChamp:d.H.gymChamp,gymStreak:d.H.gymStreak,av:d.H.av}); $("series").value=H.series;
   S=d.S; const me=ME();
-  if(S.id!==old.id) HEX={A:null,B:null};   // a new round: the hex picked last round is spent
+  if(S.id!==old.id){
+    HEX={A:null,B:null};
+    // A remote draw advances both players, even if the guest left Future Sight open.
+    if(!$("fsVeil").hidden){$("fsVeil").hidden=true; $("wrap").inert=anyVeil();}
+  }
   if(asHost){ if(S.phase==="cmd") S.plan={A:null,B:null}; if(S.phase==="ccmd") S.cplan={A:null,B:null}; S.draft=null; }
   else{
     S.draft=keep&&S.phase==="cmd"&&dkey()===k0&&me&&!S.plan[me]?keep:null;
@@ -4849,6 +4952,159 @@ $("linkBtn").addEventListener("click",openLobby);
 $("lbClose").addEventListener("click",()=>modal("lobbyVeil",false));
 document.addEventListener("visibilitychange",()=>{if(NET.on&&!document.hidden) netTick();});
 for(const p of P){$("name"+p).addEventListener("input",()=>netName(p)); $("bet"+p).addEventListener("change",()=>netBet(p));}
+
+/* Ranked Challenge V2: local, self-reported results; no external game API. */
+var rkReady=false;
+const RK_KEY="choiceRankedV2";
+let rkDB={version:1,goal:"single",entries:[]}, rkError="", rkSelected=null;
+try{const d=JSON.parse(localStorage.getItem(RK_KEY)||"null"); if(d&&d.version===1&&Array.isArray(d.entries)) rkDB=d;}catch(e){rkError="Storage unavailable";}
+function rkSave(){
+  try{localStorage.setItem(RK_KEY,JSON.stringify(rkDB)); rkError=""; return true;}
+  catch(e){rkError=L("บันทึกในเครื่องไม่สำเร็จ กรุณาส่งออก JSON ก่อนปิดหน้า","Local save failed. Export JSON before closing."); return false;}
+}
+function rkFind(id){return rkDB.entries.find(r=>r.id===id);}
+function rkCounts(r){const w=r.results.filter(x=>x==="W").length; return {w,l:r.results.length-w};}
+function rkStatus(r){
+  if(r.abandoned) return "abandoned";
+  const {w,l}=rkCounts(r);
+  return (r.goal==="bo3"?(w>=2||l>=2):r.goal==="five"?w+l>=5:r.goal==="streak"?l>=1:w+l>=1)?"complete":"active";
+}
+function rkGoalName(g){return {single:L("แมตช์เดียว","Single battle"),bo3:"Best of 3",five:L("5 แมตช์","Five battles"),streak:"Win Streak"}[g]||"Single battle";}
+function rkSnapshot(){
+  if(!S.ranked||S.phase!=="done"||!S.id||S.conceded) return null;
+  if(COLOR()?!(S.col&&Number.isInteger(S.col.A)):S.team.A.some(t=>!Number.isInteger(t))) return null;
+  if(S.mono.A==null&&monoType("A")!=null) return null;
+  // Snapshot only the player's final public team and applicable restrictions.
+  const slots=COLOR()?[]:S.team.A.map((type,i)=>({type,item:itemAt("A",i)||null,backup:S.megaSlot.A===i?S.backup.A:null,knock:!!koAt("A",i),protect:S.lock.A===i,tera:S.teraMark.A.includes(i)}));
+  return {id:String(S.id),created:S.id,mode:H.mode,style:S.ranked.style,name:pname("A"),slots,color:COLOR()?S.col.A:null,curse:COLOR()?null:S.curse,mono:S.mono.A,fields:S.fields.map(fName),goal:S.ranked.goal,results:[],abandoned:false};
+}
+function rkCapture(){
+  const d=rkSnapshot(); if(!d) return null;
+  let r=rkFind(d.id);
+  if(!r){rkDB.entries.unshift(d); rkSelected=d.id; rkSave(); return d;}
+  // A team can still change before the first battle; freeze it after a result.
+  if(!r.results.length&&!r.abandoned){
+    const next={...d,goal:r.goal};
+    if(JSON.stringify(next)!==JSON.stringify(r)){Object.assign(r,next); rkSave();}
+  }
+  return r;
+}
+function rkFirstResult(p){
+  const r=rkCapture(); if(!r||r.abandoned) return;
+  const val=p==="A"?"W":"L";
+  if(r.results.length===0) r.results.push(val);
+  else r.results[0]=val;
+  rkSave();
+}
+function rkAdd(id,result){
+  const r=rkFind(id); if(!r||rkStatus(r)!=="active") return;
+  if(!r.results.length&&SOLO()&&S.phase==="done"&&String(S.id)===id&&!S.conceded){
+    if(!S.winner){setWinner(result==="W"?"A":"B"); rkRender(); return;}
+  }
+  r.results.push(result); rkSave(); rkRender(); renderFab();
+}
+function rkUndo(id){
+  const r=rkFind(id); if(!r||!r.results.length) return;
+  // The legacy battle score tracks the first result; keep that result editable there.
+  if(r.results.length===1&&SOLO()&&String(S.id)===id&&S.winner){
+    rkError=L("ผลแรกเชื่อมกับคะแนนหน้าสนาม เปลี่ยนผลได้จากปุ่มชนะ/แพ้เดิม","The first result is linked to the arena score. Correct it using the original result buttons."); rkRender(); return;
+  }
+  r.results.pop(); rkSave(); rkRender(); renderFab();
+}
+function rkOpen(id){rkSelected=id; rkRender(); $("rankedPanel").scrollIntoView({behavior:still()?"instant":"smooth",block:"start"});}
+function rkEl(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function rkBtn(text,fn,primary=false){const b=rkEl("button","btn"+(primary?" rk-primary":""),text);b.type="button";b.onclick=fn;return b;}
+function renderRankedGoals(){
+  const label=L("เป้าหมาย Challenge ถัดไป","Next challenge goal");
+  for(const id of ["rkGoal","rkModeGoal"]){
+    $(id+"Label").textContent=label;
+    const select=$(id);
+    select.replaceChildren(...["single","bo3","five","streak"].map(goal=>{
+      const option=rkEl("option",null,rkGoalName(goal)); option.value=goal; return option;
+    }));
+    select.value=rkDB.goal;
+  }
+}
+function rkRender(){
+  if(!rkReady) return;
+  const current=rkCapture(); if(current&&!rkSelected)rkSelected=current.id;
+  if(current)renderFab();
+  $("rkIntro").textContent=L("นำทีมไปลงแรงค์จริง แล้วกลับมาบันทึกผล · เก็บในเครื่องนี้ · ผลรายงานโดยผู้เล่น","Play Ranked with your generated team. Results are self-reported and saved on this device.");
+  renderRankedGoals();
+  $("rkWarn").textContent=rkError;
+  $("rkStart").disabled=NET.on||!(S.phase==="idle"||S.phase==="done");
+  const all=rkDB.entries.reduce((a,r)=>{const c=rkCounts(r);a.w+=c.w;a.l+=c.l;return a;},{w:0,l:0});
+  const sum=$("rkSummary");sum.replaceChildren();
+  for(const [label,n] of [[L("ชนะ","Wins"),all.w],[L("แพ้","Losses"),all.l],["Win rate",all.w+all.l?Math.round(100*all.w/(all.w+all.l))+"%":"—"]]){
+    const el=rkEl("div");el.append(rkEl("b",null,n),document.createTextNode(label));sum.append(el);
+  }
+  const list=$("rkList");list.replaceChildren();
+  if(!rkDB.entries.length){list.append(rkEl("p",null,L("ยังไม่มี Challenge · เลือก Ranked Challenge เพื่อสุ่มทีมแรก","No challenges yet. Choose Ranked Challenge to draw your first team.")));return;}
+  const ordered=rkDB.entries.slice().sort((a,b)=>(b.id===rkSelected)-(a.id===rkSelected)||(b.created-a.created));
+  for(const r of ordered){
+    const card=rkEl("article","rk-card");const head=rkEl("div","rk-head");
+    const title=rkEl("strong",null,(MODES[r.mode]||r.mode)+" · "+rkGoalName(r.goal));
+    const status=rkStatus(r),st=rkEl("span","rk-status",status==="complete"?L("จบ Challenge","Completed"):status==="abandoned"?L("ยุติแล้ว","Abandoned"):L("กำลังเล่น","In progress"));st.dataset.status=status;
+    head.append(title,st);card.append(head);
+    const counts=rkCounts(r);
+    card.append(rkEl("p",null,new Date(r.created).toLocaleString(LANG==="en"?"en-US":"th-TH")+" · "+(r.style==="quick"?L("สุ่มแล้วเล่นเลย","Draw and go"):"Madame Jinx")+" · "+counts.w+"W / "+counts.l+"L"));
+    const team=rkEl("div","rk-team");
+    if(r.color!=null&&COLORS[r.color]){const c=rkEl("span","pill",cn(r.color));c.style.background=COLORS[r.color][2];c.style.color=COLORS[r.color][3]?"#fff":"#1f2638";team.append(c);}
+    else for(const slot of r.slots){const p=pill(slot.type);if(slot.knock)p.textContent+=" · KO";p.title=[slot.item,slot.backup,slot.protect?"Protect":null,slot.tera?"Terastal":null].filter(Boolean).join(" · ");team.append(p);}
+    card.append(team);
+    const details=[r.curse!=null?"Knock Off: "+tn(r.curse):null,r.mono!=null?L("หัวหน้ายิม ","Gym Leader ")+tn(r.mono):null,...r.fields].filter(Boolean);
+    if(details.length)card.append(rkEl("p",null,details.join(" · ")));
+    if(r.results.length)card.append(rkEl("p",null,L("ผลแต่ละแมตช์: ","Match results: ")+r.results.join(" · ")));
+    const a=rkEl("div","rk-actions");
+    if(status==="active"){a.append(rkBtn(L("✓ ชนะ","✓ Win"),()=>rkAdd(r.id,"W"),true),rkBtn(L("✕ แพ้","✕ Loss"),()=>rkAdd(r.id,"L")));
+      a.append(rkBtn(L("ยุติ Challenge","End challenge"),()=>{if(confirm(L("ยุติ Challenge นี้? ประวัติจะยังอยู่","End this challenge? History will be kept."))){r.abandoned=true;rkSave();rkRender();renderFab();}}));}
+    if(r.results.length)a.append(rkBtn(L("ย้อนผลล่าสุด","Undo last result"),()=>rkUndo(r.id)));
+    const fmt=rkEl("select");fmt.setAttribute("aria-label",L("ขนาดการ์ด","Card size"));for(const size of ["9:16","1:1","16:9"]){const o=rkEl("option",null,size);o.value=size;fmt.append(o);}
+    a.append(fmt,rkBtn(L("📸 เซฟการ์ด","📸 Save card"),()=>rkSaveCard(r,fmt.value)));
+    card.append(a);list.append(card);
+  }
+}
+function rkDownload(blob,name){const url=URL.createObjectURL(blob),a=rkEl("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
+async function rkSaveCard(r,format){
+  const sizes={"9:16":[1080,1920],"1:1":[1080,1080],"16:9":[1920,1080]}, [W,Hh]=sizes[format]||sizes["9:16"];
+  const c=document.createElement("canvas");c.width=W;c.height=Hh;const x=c.getContext("2d");
+  try{await document.fonts.ready}catch(e){}
+  const font=(s,w=600)=>w+" "+s+'px "Mitr","IBM Plex Sans Thai",sans-serif';
+  const text=(t,y,s,color="#f5e6c8",w=600)=>{x.font=font(s,w);x.fillStyle=color;x.textAlign="center";x.fillText(t,W/2,y,W-100);};
+  const rect=(x0,y,w,h,color,radius=18)=>{x.fillStyle=color;rr(x,x0,y,w,h,radius);x.fill();};
+  const grad=x.createLinearGradient(0,0,W,Hh);grad.addColorStop(0,"#101628");grad.addColorStop(1,"#263550");x.fillStyle=grad;x.fillRect(0,0,W,Hh);
+  rect(34,34,W-68,Hh-68,"#1b253d",28);x.strokeStyle="#ffda63";x.lineWidth=5;rr(x,34,34,W-68,Hh-68,28);x.stroke();
+  text("CHOICE",130,80,"#ffda63",700);text("RANKED CHALLENGE",192,31);text(MODES[r.mode]||r.mode,252,42,"#fff");
+  text(r.name+" · #"+r.id.slice(-8),299,25);
+  const n=r.slots.length,wide=W>Hh, tall=Hh>W; const cols=wide?6:3, gap=15, cardW=(W-120-gap*(cols-1))/cols, cardH=tall?235:150, y0=350;
+  const imgs=await Promise.all(r.slots.map(a=>svgImg(badgeSVG(a.type))));
+  if(r.color!=null){rect(60,y0,W-120,tall?530:300,COLORS[r.color][2],24);text(cn(r.color),y0+(tall?270:165),72,COLORS[r.color][3]?"#fff":"#101628");}
+  else for(let i=0;i<n;i++){
+    const a=r.slots[i],t=TYPES[a.type],left=60+(i%cols)*(cardW+gap),top=y0+Math.floor(i/cols)*(cardH+gap);
+    rect(left,top,cardW,cardH,t[2]);x.textAlign="center";x.fillStyle=t[3]?"#fff":"#101628";
+    if(imgs[i])x.drawImage(imgs[i],left+cardW/2-(tall?40:26),top+8,tall?80:52,tall?80:52);
+    x.font=font(tall?35:27);x.fillText(tn(a.type),left+cardW/2,top+(tall?120:82),cardW-18);
+    x.font=font(tall?25:18,400);x.fillText(a.knock?"KNOCK OFF":a.item||"—",left+cardW/2,top+(tall?163:112),cardW-18);
+    if(a.backup||a.protect||a.tera)x.fillText([a.backup,a.protect?"Protect":null,a.tera?"Terastal":null].filter(Boolean).join(" · "),left+cardW/2,top+(tall?203:137),cardW-18);
+  }
+  let y=r.color!=null?y0+(tall?565:335):y0+Math.ceil(n/cols)*(cardH+gap)+30;
+  text(r.curse!=null?"KNOCK OFF: "+tn(r.curse):r.color!=null?L("ทีมสีเดียวตาม Pokédex","Single Pokédex color"):"RANKED",y,32,"#ffda63");
+  if(r.mono!=null)text(L("หัวหน้ายิม: ","Gym Leader: ")+tn(r.mono),y+40,26);
+  if(r.fields.length)text(r.fields.join(" · "),y+78,23);
+  const {w,l}=rkCounts(r);text(r.results.length?w+" WIN  /  "+l+" LOSS":L("คุณจะชนะด้วยทีมนี้ได้หรือไม่?","Can you win with this team?"),Hh-145,36,"#ffda63");
+  text(rkGoalName(r.goal)+" · "+L("ผลรายงานโดยผู้เล่น","Self-reported results"),Hh-100,22);
+  text("choice-cursed-draft.vercel.app",Hh-58,22);
+  const blob=await new Promise(resolve=>c.toBlob(resolve,"image/png"));if(blob)rkDownload(blob,"CHOICE-"+r.id+"-"+format.replace(":","x")+".png");
+}
+$("rkGoal").addEventListener("change",e=>{rkDB.goal=e.target.value;rkSave();rkRender();});
+$("rkModeGoal").addEventListener("change",e=>{rkDB.goal=e.target.value;rkSave();rkRender();});
+$("rkExport").addEventListener("click",()=>rkDownload(new Blob([JSON.stringify(rkDB,null,2)],{type:"application/json"}),"choice-ranked-history.json"));
+$("rkStart").addEventListener("click",()=>{
+  if(NET.on||!(S.phase==="idle"||S.phase==="done"))return;
+  resetCompletedRound();
+  setSolo(true);H.soloStyle="quick";store();render();openModes();
+});
+rkReady=true;
 
 applyLang(); drawHist(); stopTimer(); render();
 $("ttMedal").innerHTML='<svg viewBox="0 0 100 100"><defs><linearGradient id="tmr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8d6"/><stop offset=".3" stop-color="#f2c94c"/><stop offset=".55" stop-color="#a87a1e"/><stop offset=".72" stop-color="#ffe9a0"/><stop offset="1" stop-color="#7a5612"/></linearGradient><radialGradient id="tmf" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#ff7a80"/><stop offset=".5" stop-color="#d92b34"/><stop offset="1" stop-color="#7d0f17"/></radialGradient></defs><polygon points="'+hexPts(47)+'" fill="url(#tmr)" stroke="#1f2638" stroke-width="3.5" stroke-linejoin="round"/><polygon points="'+hexPts(41.5)+'" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/><polygon points="'+hexPts(36)+'" fill="url(#tmf)" stroke="#1f2638" stroke-width="3" stroke-linejoin="round"/><text x="50" y="66" text-anchor="middle" font-family="Mitr,sans-serif" font-weight="600" font-size="50" fill="#fff" stroke="#1f2638" stroke-width="3" paint-order="stroke">?</text><path d="M78 14C79 19 80 20 85 21C80 22 79 23 78 28C77 23 76 22 71 21C76 20 77 19 78 14Z" fill="#fff" stroke="#1f2638" stroke-width="1.2"/></svg>';

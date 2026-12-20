@@ -1,11 +1,36 @@
-# Choice: Cursed Draft
+# CHOICE: CURSED DRAFT
 
-ฉันไม่ได้เลือกนาย! — ดวงเลือกให้ พร้อมแถมคำสาปมา
+Fan-made challenge companion for Pokémon Champions. Give luck the team-building job, then compete in Pokémon Champions.
 
-กติกาแบทเทิลแฟนเมดสำหรับ Pokémon Champions: สุ่มธาตุให้ฝ่ายละ 6 ช่อง แล้วเอาชีวิตรอดจากคำสาปทั้งห้า · 4 โหมด: Cursed Draft, Double Cursed, Safari Draft, Blind Draft
+Production: https://choice-cursed-draft.vercel.app
 
-- เล่นได้ที่ https://choice-cursed-draft.vercel.app
-- `index.html` หน้าเกม
-- `api/stats.js` ยอดผู้เล่นรวมจากทุกเครื่อง (Upstash Redis)
+## V2 development branch (not production)
 
-งานแฟนเมด ไม่เกี่ยวข้องกับ Nintendo / Creatures / GAME FREAK / The Pokémon Company
+- Compact retro arena header; existing mode styling and rules remain.
+- Seven main modes: Cursed, Shadow, Gym Leader (Rotation/Clash), Color, Double Cursed, Gift Sack, Wild Field.
+- Ranked Challenge uses the existing Solo quick draw / Madame Jinx modes (Cursed, Gym, Color).
+- Automatically saves a finished Solo team, including color or types and applicable items, in local storage.
+- Choose Single, Best of 3, Five Battles, or Win Streak in the Solo mode picker before drawing. Record each result manually after playing in Pokémon Champions.
+- Save PNG cards in 9:16, 1:1 or 16:9, export history as JSON, and continue recording later on the same browser.
+- Completed mode switches archive the original round then reset transient state without erasing cumulative scores.
+
+## Development checks
+
+```sh
+node tests/ranked-v2.js
+node tests/mode-transition.js
+```
+
+The scripts cover Ranked result logic and mode transitions. To try local play, run `python3 -m http.server 3000` from the checkout and open `http://localhost:3000`. Link Battle and global trainer totals require the API handlers and an Upstash Redis connection.
+
+## Architecture
+
+- `index.html`: existing game, UI, local persistence and V2 ranked interface.
+- `api/room.js`: Link Battle rooms using Upstash Redis.
+- `api/stats.js`: aggregate counts using Upstash Redis.
+- `api/invite.js`: room invitation metadata.
+- `vercel.json`: invite routing.
+
+Local ranked records are stored separately under `choiceRankedV2`; do not clear browser storage unless you intend to remove local history. JSON is an export, not yet an import or cloud backup.
+
+Unofficial fan-made content; not affiliated with Nintendo, Creatures, GAME FREAK, or The Pokémon Company.
