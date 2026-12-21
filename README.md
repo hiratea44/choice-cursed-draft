@@ -24,6 +24,10 @@ Production: https://choice-cursed-draft.vercel.app
 - **OBS overlay**: `/?ov=CODE&lay=bar|side` is a transparent page fed by `api/overlay.js` (Upstash, 30-day feeds). `/?ov=local` reads the same browser without the server.
 - **Auto Shorts**: records a 1080×1920 clip (~15 s) of the finished team on a canvas with its sound (MP4 where the browser can, otherwise WebM).
 
+## Soundtrack
+
+`/music` holds the soundtrack made with Suno (Pro plan, commercial use; YouTube Content ID check passed). Files are loudness-normalized to −16 LUFS, 112 kbps MP3, and stream only when played. The music button cycles: soundtrack (follows the game) → Main Theme → chiptune auto → each chiptune track → off. The curse stinger and the win/lose jingles replace the chiptune jingles while the soundtrack is on. Auto Shorts can use the soundtrack (Creator Studio → music choice).
+
 ## Development checks
 
 ```sh

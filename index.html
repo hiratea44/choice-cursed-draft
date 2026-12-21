@@ -1267,7 +1267,7 @@ body.ovmode>*:not(#ovRoot){display:none!important}
       <div class="st-row" id="stOvUrlRow" hidden><input id="stOvUrl" readonly aria-label="Overlay link"><button id="stOvCopy" class="btn" type="button"></button><button id="stOvOpen" class="btn" type="button"></button></div>
       <p id="stOvNote" class="ctag"></p></section>
     <section class="st-sec"><h3 id="stShH"></h3><p id="stShP"></p>
-      <div class="st-row"><button id="stShorts" class="btn" type="button"></button></div></section>
+      <div class="st-row"><button id="stShorts" class="btn" type="button"></button><select id="stShMus" aria-label="Shorts music"><option value="hype"></option><option value="op"></option><option value="sfx"></option></select></div></section>
     <button id="stClose" class="btn" type="button"></button>
   </div>
 </div>
@@ -2224,7 +2224,7 @@ function setWinner(p){
   S.winner=p; H.score[p]++; winPop(p);
   if(H.series==="bo3"){H.ser[p]++; H.ser.last=other(p); H.ser.champ=H.ser[p]>=2?p:null;}
   if(!wasWin) achWin(p);
-  archive(); store(); render(); sfx(solo&&p==="B"?"fail":"win");
+  archive(); store(); render(); if(!ostShot(solo&&p==="B"?"lose":"win")) sfx(solo&&p==="B"?"fail":"win");
   const gymMsg=gymResult(p);
   if(solo) return;
   if(H.series==="tour"&&H.tour&&(!H.tour.champ||S.tourPrev)){
@@ -3487,10 +3487,10 @@ let MBUS=null, OUTN=null, FXN=null;   // music bus (quieter, separate from effec
 function musicBus(){ if(!MBUS){MBUS=AC.createGain(); MBUS.gain.value=.55; MBUS.connect(AC.destination);} return MBUS; }
 function bgSong(){
   if(typeof S==="undefined") return null;
-  if(H.bgm===false) return null;
+  if(H.bgm===false||H.bgm===true||H.bgm==null||H.bgm==="theme") return null;   // soundtrack (OST) modes; "chip" = chiptune auto
   if(typeof H.bgm==="string"&&SONGS[H.bgm]) return S.phase==="rolling"?null:H.bgm;
   if(S.phase==="rolling") return null;
-  if(!$("lobbyVeil").hidden) return "lounge";
+  if(!$("lobbyVeil").hidden) return "lounge";   // reached for "chip" (chiptune auto)
   if(T.id) return "countdown";
   if(S.phase==="cmd"||S.phase==="ccmd") return "rival";
   if(["safari","box","gymFix"].includes(S.phase)) return "bazaar";
@@ -3532,20 +3532,90 @@ function bgTick(){
       OUTN=null;
     }
   }catch(e){OUTN=null;}
+  try{ if(AC) ostTick(); }catch(e){}
   setTimeout(bgTick,wait);
 }
 setTimeout(bgTick,1000);
+const bgmCur=()=>H.bgm===false?"off":H.bgm===true||H.bgm==null?"ost":H.bgm==="theme"||H.bgm==="chip"||SONGS[H.bgm]?H.bgm:"ost";
 function bgmLabel(){
-  const v=H.bgm===false?"off":typeof H.bgm==="string"&&SONGS[H.bgm]?H.bgm:"auto";
+  const v=bgmCur(), on=OSTP.cur&&OSTN[OSTP.cur.replace(/_(th|en)$/,"")];
   if(v==="off") return L("🎵 เพลง: ปิด","🎵 Music: off");
-  if(v==="auto") return L("🎵 เพลง: อัตโนมัติ","🎵 Music: auto")+(BG.song?" · "+L(SONGS[BG.song].n[0],SONGS[BG.song].n[1]):"");
+  if(v==="ost") return L("🎵 เพลง: ซาวด์แทร็ก","🎵 Music: soundtrack")+(on?" · "+L(on[0],on[1]):"");
+  if(v==="theme") return L("🎵 เพลง: Main Theme (วนซ้ำ)","🎵 Music: Main Theme (loop)");
+  if(v==="chip") return L("🎵 เพลง: ชิปทูนอัตโนมัติ","🎵 Music: chiptune auto")+(BG.song?" · "+L(SONGS[BG.song].n[0],SONGS[BG.song].n[1]):"");
   return L("🎵 เพลง: ","🎵 Music: ")+L(SONGS[v].n[0],SONGS[v].n[1])+L(" (วนซ้ำ)"," (loop)");
 }
-// The music button cycles: auto → each track → off → auto.
+// The music button cycles: soundtrack → Main Theme → chiptune auto → each chiptune track → off.
 function bgmNext(){
-  const order=["auto",...SONGKEYS,"off"], cur=H.bgm===false?"off":typeof H.bgm==="string"&&SONGS[H.bgm]?H.bgm:"auto";
-  const nx=order[(order.indexOf(cur)+1)%order.length]; H.bgm=nx==="off"?false:nx==="auto"?true:nx; store();
+  const order=["ost","theme","chip",...SONGKEYS,"off"], cur=bgmCur();
+  const nx=order[(order.indexOf(cur)+1)%order.length]; H.bgm=nx==="off"?false:nx==="ost"?true:nx; store();
 }
+
+// Soundtrack (made with Suno, files in /music). In OST mode the track follows the game like the chiptune "auto":
+// home → Mode Select, drawing → the drum-roll track, solo vs Madame Jinx → her theme, Gym/Shadow/Gift Sack modes → their themes,
+// recording mode and the Union Room → the quiet stream track. One-shots: the curse stinger and the win/lose jingles.
+// Tracks stream from <audio> elements (no big decode in memory) through Web Audio gains for fades and ducking,
+// and loop with a short crossfade between two elements.
+const OSTF={theme_th:"01-main-theme-th",theme_en:"01-main-theme-en",op_th:"02-opening-th",op_en:"02-opening-en",menu:"03-mode-select",draw:"04-draw-drumroll",
+  curse:"05-curse-stinger",jinx:"06-madame-jinx",gym:"07-gym-clash",shadow:"08-shadow-draft",gift:"09-delibird-gift-sack",win:"10-victory",lose:"10-defeat",stream:"11-stream-bgm"};
+const OSTEND={jinx:87.5};   // where a track's own fade-out starts; others loop at their end
+const OSTN={theme:["CHOICE: Cursed Draft!","CHOICE: Cursed Draft!"],menu:["Mode Select!","Mode Select!"],draw:["หมุนช่องต้องสาป","Spinning the Cursed Slots!"],
+  jinx:["รอยยิ้มมาดามจิงซ์","Madam Jinx's Wicked Grin"],gym:["Gym Clash!","Gym Clash!"],shadow:["Shadow Draft","Shadow Draft"],
+  gift:["ถุงของขวัญฤดูหนาว","Winter Gift Sack"],stream:["ล็อบบี้ต้องสาป","Cursed Lobby Chill"]};
+const ostSrc=k=>"/music/"+OSTF[k]+".mp3";
+const ostOn=()=>!MUTE&&H.bgm!==false&&(H.bgm===true||H.bgm==null||H.bgm==="theme");
+let OSTB=null; const OSTP={cur:null,v:{}};   // v[key] = {els:[a,b], g:[gainA,gainB], i:active index}
+function ostBus(){ if(!OSTB){OSTB=AC.createGain(); OSTB.gain.value=.7; OSTB.connect(AC.destination);} return OSTB; }
+function ostVoice(k){
+  if(OSTP.v[k]) return OSTP.v[k];
+  const mk=()=>{const a=new Audio(); a.preload="auto"; a.src=ostSrc(k); a.crossOrigin="anonymous"; const g=AC.createGain(); g.gain.value=0; AC.createMediaElementSource(a).connect(g); g.connect(ostBus()); return [a,g];};
+  const [a1,g1]=mk(), [a2,g2]=mk(); return OSTP.v[k]={els:[a1,a2],g:[g1,g2],i:0,xf:false};
+}
+function ostFade(g,to,sec){const t=AC.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value,t); g.gain.linearRampToValueAtTime(to,t+sec);}
+function ostWant(){
+  if(typeof S==="undefined"||!ostOn()||document.hidden) return null;
+  if(H.bgm==="theme") return LANG==="en"?"theme_en":"theme_th";
+  if(S.phase==="rolling") return "draw";
+  if(!$("lobbyVeil").hidden||STREAM()) return "stream";
+  if(SOLO()&&!QUICK()) return "jinx";
+  return {gym:"gym",shadow:"shadow",box:"gift"}[H.mode]||"menu";
+}
+function ostTick(){
+  if(!AC||AC.state!=="running"){return;}
+  const want=ostWant(), cur=OSTP.cur;
+  if(want!==cur){
+    if(cur&&OSTP.v[cur]){const v=OSTP.v[cur]; v.g.forEach(g=>ostFade(g,0,.7)); setTimeout(()=>{if(OSTP.cur!==cur) v.els.forEach(a=>a.pause());},800);}
+    OSTP.cur=want;
+    if(want){const v=ostVoice(want), a=v.els[v.i];
+      if(want==="draw"||a.ended) a.currentTime=0;
+      a.play().catch(()=>{}); ostFade(v.g[v.i],1,want==="draw"?.15:.9);}
+    if(!$("menuVeil").hidden) applyLang();
+  }
+  if(OSTB&&!OSTP.duck){const tg=STREAM()?.4:.7; if(OSTP.tg!==tg){OSTP.tg=tg; ostFade(OSTB,tg,.6);}}
+  // crossfade loop
+  const k=OSTP.cur; if(!k) return; const v=OSTP.v[k], a=v.els[v.i], d=a.duration;
+  if(!d||!isFinite(d)) return;
+  const end=Math.min(OSTEND[k]||d,d), XF=2;
+  if(!v.xf&&a.currentTime>=end-XF){
+    v.xf=true; const n=1-v.i, b=v.els[n]; b.currentTime=0; b.play().catch(()=>{});
+    ostFade(v.g[n],1,XF); ostFade(v.g[v.i],0,XF);
+    setTimeout(()=>{a.pause(); v.i=n; v.xf=false;},XF*1000+100);
+  }
+}
+// One-shot (stinger, jingles): ducks the soundtrack while it plays.
+function ostShot(k,vol=1){
+  if(!ostOn()||!audio()) return false;
+  const a=new Audio(ostSrc(k)); a.crossOrigin="anonymous";
+  try{const g=AC.createGain(); g.gain.value=vol*.85; AC.createMediaElementSource(a).connect(g); g.connect(AC.destination);}catch(e){}
+  if(OSTB){OSTP.duck=true; ostFade(OSTB,.15,.12);}
+  const back=()=>{OSTP.duck=false; OSTP.tg=STREAM()?.4:.7; OSTB&&ostFade(OSTB,OSTP.tg,.8);};
+  a.addEventListener("ended",back,{once:true}); a.addEventListener("error",back,{once:true});
+  a.play().catch(back); return true;
+}
+// Short clips decoded once for the Shorts recorder.
+const OSTBUF={};
+async function ostBuffer(k){ if(OSTBUF[k]) return OSTBUF[k]; const r=await fetch(ostSrc(k)); return OSTBUF[k]=await AC.decodeAudioData(await r.arrayBuffer()); }
+
 // Sounds for buttons and moves, by kind, so each action has its own voice.
 const SFX_UI={
   tap:()=>{tone(880,0,.035,"triangle",.06); tone(1320,.03,.03,"triangle",.03)},
@@ -3814,7 +3884,7 @@ function rollCore(){
         S.team[p].fill(top); S.mono[p]=top; S.noBan[other(p)]=true; S.hid[p]=[];}
       P.forEach(p=>addLog(p,"WILD FIELD: "+S.fields.map(fName).join(" + "))); }
     settle(bets); if(hasF("king")) gymBattle();
-    render(); jingle("round"); if(P.some(q=>S.mono[q]==null&&nearGym(q)!=null)) setTimeout(()=>sfx("tension"),350);
+    render(); if(!(S.curse!=null&&ostShot("curse"))) jingle("round"); if(P.some(q=>S.mono[q]==null&&nearGym(q)!=null)) setTimeout(()=>sfx("tension"),350);
     if(CHAOS()) openFields(); else checkChosen();
   };
   const dr=DRAMA(), qk=QUICK();
@@ -5143,7 +5213,7 @@ function applySnap(d,asHost){
   if(first||asHost){NET.revSeen=d.rev?d.rev.id:null; NET.fieldsSeen=S.id; NET.sid=S.id; if(S.gym&&S.gym.rev) NET.gymSeen=S.id; return;}
   if(landed||(S.id!==NET.sid&&S.phase!=="rolling")){P.forEach(q=>els[q].forEach(bump)); sfx("land");}
   if(S.phase!=="rolling") NET.sid=S.id;
-  if(S.winner&&S.winner!==old.winner){winPop(S.winner); sfx("win"); if(!old.winner&&old.id===S.id) achWin(S.winner);}
+  if(S.winner&&S.winner!==old.winner){winPop(S.winner); if(!ostShot("win")) sfx("win"); if(!old.winner&&old.id===S.id) achWin(S.winner);}
   if(d.rev&&d.rev.id!==NET.revSeen){NET.revSeen=d.rev.id; const r=d.rev; achEvents(r.out.ev);
     showReveal(r.n,r.ord,r.show,r.out,()=>{render(); if(r.out.tera){$("tvGemIn").style.setProperty("--c",TYPES[r.out.tera.t][2]); $("tvTitle").textContent=r.out.tera.line; $("tvText").textContent=r.out.tera.text;
       $("tvGrid").hidden=true; $("tvCancel").hidden=true; $("tvGem").hidden=false; $("tvOk").hidden=false; teraVeil(true);} else netChosen();}); return;}
@@ -5721,19 +5791,20 @@ const STREAM=()=>document.body.classList.contains("stream");
 const DRAMA=()=>!still()&&(!!H.drama||STREAM());
 function slam(el,last){el.classList.remove("slam","slamx"); void el.offsetWidth; el.classList.add(last?"slamx":"slam"); el.classList.add("landed"); setTimeout(()=>el.classList.remove("slam","slamx"),900);}
 // Drum roll between landings, a thump on each landing and a fanfare at the end. times are in ms from now.
-function dramaSound(times,force){
+function dramaSound(times,force,thumps){
   if((MUTE&&!force)||!audio()) return;
+  if(thumps==null) thumps=ostOn();
   const ts=times.map(t=>t/1000).sort((a,b)=>a-b); let prev=.2;
   ts.forEach((t,k)=>{
-    for(let x=prev;x<t-.06;x+=.065) noise(x,.05,.04+.09*Math.min(1,(x-prev)/Math.max(.3,t-prev)),1100,800,2);
+    if(!thumps) for(let x=prev;x<t-.06;x+=.065) noise(x,.05,.04+.09*Math.min(1,(x-prev)/Math.max(.3,t-prev)),1100,800,2);
     tone(78,t,.32,"sine",.24,42); noise(t,.16,.16,2400,500,1);
     tone(392*Math.pow(2,k/(ts.length>6?12:7)),t+.02,.16,"triangle",.07);
     prev=t+.12;
   });
-  const end=ts.at(-1)||0; [523,659,784,1047].forEach((f,i)=>tone(f,end+.3+i*.09,.24,"square",.055));
+  const end=ts.at(-1)||0; if(!thumps) [523,659,784,1047].forEach((f,i)=>tone(f,end+.3+i*.09,.24,"square",.055));
 }
 function curseSlam(){const c=$("curse"); if(!c) return; c.classList.remove("slam"); void c.offsetWidth; c.classList.add("slam");
-  if(!MUTE&&audio()){noise(0,.5,.2,3000,600,1); tone(150,0,.4,"square",.08,60);}}
+  if(!MUTE&&!ostOn()&&audio()){noise(0,.5,.2,3000,600,1); tone(150,0,.4,"square",.08,60);}}
 
 /* ---------- Seeds ---------- */
 function canRetake(){return !NET.on&&S.phase==="done"&&!!S.seedCore&&!S.winner&&!rkHasResult();}
@@ -5858,7 +5929,8 @@ function renderStudio(){
   $("stOvNote").textContent=ov.on?L("ลิงก์นี้ส่งชื่อผู้เล่นและทีมของคุณขึ้นเซิร์ฟเวอร์ของเกม เก็บไว้ 30 วัน ปิดเมื่อไม่ใช้","This link sends your player name and team to the game's server and keeps them for 30 days. Turn it off when you're done."):"";
   $("stShH").textContent=L("🎬 คลิป Shorts อัตโนมัติ","🎬 Auto Shorts");
   $("stShP").textContent=L("สร้างวิดีโอแนวตั้ง 9:16 ยาวราว 15 วินาที จากทีมที่สุ่มได้ มีเสียงประกอบ ลง YouTube Shorts หรือ TikTok ได้เลย","Makes a 9:16 video of about 15 seconds from the team you drew, with sound, ready for YouTube Shorts or TikTok.");
-  $("stShorts").textContent=L("🎬 ทำคลิปจากทีมนี้","🎬 Make a Short of this team"); $("stShorts").disabled=!(S.phase==="done"&&shortsData());
+  $("stShorts").textContent=L("🎬 ทำคลิปจากทีมนี้","🎬 Make a Short of this team");
+  const sm=$("stShMus"); sm.options[0].textContent=L("เพลง: ลุ้น + คำสาป + ชนะ","Music: drum roll + curse + win"); sm.options[1].textContent=L("เพลง: Opening","Music: Opening"); sm.options[2].textContent=L("เสียงเอฟเฟกต์อย่างเดียว","Sound effects only"); sm.value=H.shortsMusic||"hype"; $("stShorts").disabled=!(S.phase==="done"&&shortsData());
   $("stClose").textContent=L("ปิด","Close");
 }
 
@@ -5971,8 +6043,9 @@ function shortsPlan(d){
   const lastLand=Math.max(...lands.map(x=>x.t)), tc=lastLand+1, to=tc+(d.curse!=null?3.2:1.2);
   return {two,n,lands,tc,to,end:to+3.8};
 }
-function shortsSound(pl,d){
-  try{audio(); const ts=pl.lands.map(x=>x.t*1000); dramaSound(ts,true);
+function shortsSound(pl,d,mus){
+  try{audio(); const ts=pl.lands.map(x=>x.t*1000); dramaSound(ts,true,!!mus);
+    if(mus) return;
     if(d.curse!=null){noise(pl.tc,.6,.24,3000,500,1); tone(160,pl.tc,.5,"square",.09,55); tone(55,pl.tc+.05,.7,"sawtooth",.05);}
     [392,523,659,784,1047].forEach((f,i)=>tone(f,pl.to+i*.1,.3,"triangle",.06));
   }catch(e){}
@@ -5998,14 +6071,17 @@ async function makeShort(){
   try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:8000000}:{videoBitsPerSecond:8000000});}catch(e){rec=new MediaRecorder(stream);}
   SH.rec=rec; rec.ondataavailable=e=>{if(e.data&&e.data.size) chunks.push(e.data);};
   const finish=()=>new Promise(res=>{rec.onstop=res;});
+  const mode=H.shortsMusic||"hype"; let mus=null;
+  if(mode!=="sfx"){try{const keys=mode==="op"?[LANG==="en"?"op_en":"op_th"]:["draw","curse","win"]; mus={}; for(const k of keys) mus[k]=await ostBuffer(k);}catch(e){mus=null;}}
   drawShort(ctx,W,Hh,0,d,pl,img); rec.start(250);
-  const t0=performance.now(); shortsSound(pl,d);
+  const t0=performance.now(); shortsSound(pl,d,mus); const srcs=mus?shortsMusic(pl,d,mus,mode):[];
   await new Promise(res=>{
     const step=()=>{ if(SH.rec!==rec) return res();
       const t=(performance.now()-t0)/1000; drawShort(ctx,W,Hh,t,d,pl,img); $("shFill").style.width=Math.min(100,t/pl.end*100)+"%";
       if(t>=pl.end) return res(); SH.raf=requestAnimationFrame(step); };
     SH.raf=requestAnimationFrame(step);
   });
+  srcs.forEach(x=>{try{x.stop();}catch(e){}});
   const cancelled=SH.rec!==rec; const stopped=finish(); try{rec.stop();}catch(e){}
   await stopped; try{dest&&fxOut().disconnect(dest);}catch(e){}
   stream.getTracks().forEach(t=>t.stop());
@@ -6022,6 +6098,19 @@ async function makeShort(){
   $("shShare").hidden=!canShare; $("shShare").textContent=L("📤 แชร์","📤 Share");
   $("shAgain").hidden=false; $("shAgain").textContent=L("🔁 ทำใหม่","🔁 Again");
   $("shClose").textContent=L("ปิด","Close");
+}
+// Music under a Short: "hype" = drum-roll track until the curse, the stinger, then the victory jingle; "op" = the Opening.
+function shortsMusic(pl,d,mus,mode){
+  const ac=AC, out=fxOut(), t0=ac.currentTime+.02, srcs=[];
+  const play=(buf,when,vol,fadeAt,fadeLen)=>{const s=ac.createBufferSource(), g=ac.createGain(); s.buffer=buf; s.connect(g); g.connect(out);
+    g.gain.setValueAtTime(vol,t0); if(fadeAt!=null){g.gain.setValueAtTime(vol,t0+fadeAt); g.gain.linearRampToValueAtTime(0,t0+fadeAt+fadeLen);}
+    s.start(t0+when); if(fadeAt!=null) s.stop(t0+fadeAt+fadeLen+.05); srcs.push(s);};
+  if(mode==="op") play(mus[LANG==="en"?"op_en":"op_th"],0,.75,pl.end-1.2,1.1);
+  else{ const cut=d.curse!=null?pl.tc:pl.to;
+    play(mus.draw,0,.55,cut-.15,.3);
+    if(d.curse!=null) play(mus.curse,pl.tc,.9);
+    play(mus.win,pl.to,.8,pl.end-.6,.5); }
+  return srcs;
 }
 function closeShort(){ if(SH.rec){const r=SH.rec; SH.rec=null; cancelAnimationFrame(SH.raf); try{r.stop();}catch(e){}} const v=$("shVideo"); v.pause&&v.pause(); modal("shortsVeil",false); }
 function drawShort(x,W,Hh,t,d,pl,img){
@@ -6118,6 +6207,7 @@ $("stOvLay").addEventListener("change",e=>{H.ov={...(H.ov||{}),lay:e.target.valu
 $("stOvCopy").addEventListener("click",()=>copyText($("stOvUrl").value));
 $("stOvOpen").addEventListener("click",()=>window.open($("stOvUrl").value,"_blank","noopener"));
 $("stShorts").addEventListener("click",makeShort);
+$("stShMus").addEventListener("change",e=>{H.shortsMusic=e.target.value; store();});
 $("hlShorts").addEventListener("click",makeShort);
 $("hlRetake").addEventListener("click",retake);
 $("seedCopy").addEventListener("click",()=>S.seed&&copyText(S.seed));
