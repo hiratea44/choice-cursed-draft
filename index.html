@@ -966,6 +966,13 @@ body.solo-done .arena{grid-template-columns:minmax(0,1fr);grid-template-areas:"a
 .solo-done .mid>.logd{width:100%;text-align:left}
 .solo-done .mid>.logd summary{min-height:44px}
 
+/* ---------- One-tap reroll ---------- */
+#fabRe{background:#ffdb81;font-size:17px;padding:13px 16px;white-space:nowrap}
+#fabRe small{font-size:12px;opacity:.8;margin-left:4px}
+@media (max-width:480px){#fabRe{padding-inline:10px;font-size:15px} #fabRe small{font-size:11px}}
+@media (max-width:360px){#fabRe .rt{display:none}}
+#reUndo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:31;background:var(--ink);color:#fff;border-color:#ffdb81;box-shadow:0 6px 18px #0006;animation:reIn .25s ease-out}
+@keyframes reIn{from{opacity:0;transform:translate(-50%,10px)}}
 /* ---------- Creator tools: seeds, dramatic reveal, recording mode, OBS overlay, Shorts ---------- */
 .seedline{margin:10px 0 0;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-family:var(--display);font-size:14px}
 .seedline code{font-family:var(--px);font-size:11px;letter-spacing:.08em;background:var(--ink);color:#ffdb81;padding:6px 9px;border-radius:8px}
@@ -1173,7 +1180,8 @@ body.ovmode>*:not(#ovRoot){display:none!important}
     <h2 class="ch2">THE CURSE DECK · <span id="deckH">สำรับคำสาป</span></h2>
     <div id="deck"></div>
   </details>
-  <div class="fab" id="fab"><button id="fabUndo" class="btn" type="button" aria-label="Undo">↶</button><button id="fabMain" class="btn" type="button"></button><button id="fabAlt" class="btn" type="button" hidden></button></div>
+  <div class="fab" id="fab"><button id="fabUndo" class="btn" type="button" aria-label="Undo">↶</button><button id="fabMain" class="btn" type="button"></button><button id="fabAlt" class="btn" type="button" hidden></button><button id="fabRe" class="btn" type="button" hidden></button></div>
+  <button id="reUndo" class="btn" type="button" hidden></button>
   <p class="fan">กติกาแฟนเมดสำหรับเล่นกับเพื่อน ไม่เกี่ยวข้องกับเจ้าของลิขสิทธิ์เกม</p>
 </div>
 <div class="cambox" id="camBox" aria-hidden="true">CAM</div>
@@ -1983,7 +1991,7 @@ function applyLang(){ renderBbBtn(); renderGuideBtn();
 }
 
 // Seeds: while a draw runs, pick() reads a generator seeded by the round's team code, so the same code draws the same team.
-let RNG=null, NEXTSEED=null, RETAKE=false;
+let RNG=null, NEXTSEED=null, RETAKE=false, REROLL=false, UNDOCOUNT=null;
 const SEED_ABC="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const SEED_PFX={cursed:"CU",double:"DC",shadow:"SH",chaos:"WF",box:"GS",color:"CO",gym:"GY"};
 function seedRng(core){let h=2166136261; for(const ch of String(core)){h^=ch.charCodeAt(0); h=Math.imul(h,16777619);} let a=h>>>0;
@@ -3237,6 +3245,9 @@ function fabSet(main,act,alt,altAct){
 }
 function renderFab(){
   if(typeof S==="undefined") return;
+  const re=$("fabRe");
+  if(re){const ok=!!window.__ct&&canReroll(); re.hidden=!ok; if(ok){re.innerHTML=""; re.append("🎲"); const t=document.createElement("span"); t.className="rt"; t.textContent=L(" สุ่มใหม่"," Reroll"); re.append(t);
+    if(S.rerolls){const c=document.createElement("small"); c.textContent="×"+S.rerolls; re.append(c);} re.onclick=reroll; re.setAttribute("aria-label",L("สุ่มทีมใหม่","Reroll the team"));}}
   if(NET.on&&netFab()) return;
   $("fabUndo").disabled=!U||S.phase==="rolling"||(rkReady&&SOLO()&&!!rkSeriesFor(String(S.id)));
   const ph=S.phase;
@@ -3261,7 +3272,7 @@ function renderFab(){
   if(ph==="cmd") return fabSet(L("🎴 สั่งการ: "+pname(S.picker)+" ("+S.cmdN+"/"+S.maxCmd+")","🎴 Command: "+pname(S.picker)+" ("+S.cmdN+"/"+S.maxCmd+")"),()=>openPick(S.picker));
   if(SOLO()&&S.phase==="done"&&rkReady&&!S.conceded){
     const r=rkFind(String(S.id));
-    if(r&&rkStatus(r)==="active") return fabSet(L("🏆 บันทึกผล Ranked","🏆 Record Ranked result"),()=>rkOpen(r.id),L("สุ่มใหม่","New draw"),NOFS()||QUICK()?roll:openFS);
+    if(r&&rkStatus(r)==="active") return fabSet(L("🏆 บันทึกผล Ranked","🏆 Record Ranked result"),()=>rkOpen(r.id));
   }
   if(S.winner) return fabSet(L("🎲 รอบต่อไป","🎲 Next round"),NOFS()||QUICK()?roll:openFS);
   if(T.id) return fabSet("⏱ "+$("clock").textContent+L(" · ยกเลิก"," · Cancel"),()=>$("tbtn").click());
@@ -3641,7 +3652,17 @@ const SFX_UI={
   boxGive:()=>{noise(0,.3,.18,600,3500,1.5); tone(988,.22,.1,"triangle",.06,494)},
   copy:()=>{tone(784,0,.07,"square",.05); tone(784,.1,.07,"square",.04); tone(1175,.2,.14,"triangle",.06)},
   fore:()=>{vib(880,0,.6,"sine",.06,1320,7,30); tone(1760,.35,.3,"sine",.04)},
-  shieldUp:()=>{[523,784,1047].forEach((f,i)=>tone(f,i*.05,.3,"triangle",.06)); noise(0,.5,.1,4000,1200,2)}
+  shieldUp:()=>{[523,784,1047].forEach((f,i)=>tone(f,i*.05,.3,"triangle",.06)); noise(0,.5,.1,4000,1200,2)},
+  // one-tap reroll: a whoosh up, rattling dice, a bright landing
+  reroll:()=>{noise(0,.22,.12,600,4200,1.2); for(let i=0;i<4;i++) noise(.12+i*.045,.035,.13,2600,1900,3); tone(784,.32,.08,"square",.05); tone(1175,.38,.12,"triangle",.06)},
+  // not allowed: two low blips
+  deny:()=>{tone(220,0,.08,"square",.06); tone(185,.1,.12,"square",.06)},
+  // Future Sight: a sparkle when a guess lands, a sad slide when it misses
+  fsHit:()=>{[1047,1319,1568,2093].forEach((f,i)=>tone(f,i*.05,.16,"sine",.05)); noise(.05,.35,.06,6000,9000,2)},
+  fsMiss:()=>{tone(392,0,.16,"triangle",.06,330); tone(330,.16,.28,"triangle",.05,247)},
+  // a Ranked challenge ends
+  seriesWin:()=>{[523,659,784,1047,784,1047,1319].forEach((f,i)=>{tone(f,i*.11,.16,"square",.05); tone(f/2,i*.11,.16,"triangle",.06);}); tone(1568,.8,.6,"triangle",.06)},
+  seriesLose:()=>{[392,370,349,330].forEach((f,i)=>tone(f,i*.22,.24,"square",.05)); tone(165,.9,.7,"triangle",.07,110)}
 };
 // The sound each card makes when its scene plays in the reveal.
 const CARDSND={roar:"roar",trick:"trick",present:"present",tera:"teraOn",mirror:"mirror",sub:"sub",conv:"conv",copycat:"copy",fore:"fore",perish:null,
@@ -3702,7 +3723,13 @@ function sceneFx(box,ev,tiles,hitKey){
   else if(ev.via==="conf"){["💫","😵"].forEach((t,k)=>{const e=big(t,"fxspin"); e.style.animationDelay=(k*.15)+"s";});}
   else if(ev.refl){const bm=document.createElement("i"); bm.className="fxbeam"; l.appendChild(bm);}
 }
-function sfx(n){if(MUTE||!audio()) return; const f=SFX[n]||SFX_EXTRA[n]||SFX_UI[n]; f&&f();}
+function sfx(n){if(MUTE||!audio()) return; sfxLoad(); if(SFXBUF[n]) return sfxPlay(SFXBUF[n]); const f=SFX[n]||SFX_EXTRA[n]||SFX_UI[n]; f&&f();}
+// Recorded effects: a name listed here plays /sfx/<name>.mp3 instead of its synth sound once decoded.
+const SFX_SAMPLES=[];
+const SFXBUF={};
+function sfxLoad(){ if(sfxLoad.done||!AC) return; sfxLoad.done=true;
+  SFX_SAMPLES.forEach(async n=>{try{const r=await fetch("/sfx/"+n+".mp3"); if(r.ok) SFXBUF[n]=await AC.decodeAudioData(await r.arrayBuffer());}catch(e){}}); }
+function sfxPlay(buf){const s=AC.createBufferSource(), g=AC.createGain(); s.buffer=buf; g.gain.value=.8; s.connect(g); g.connect(OUTN||fxOut()); s.start();}
 function tick(){
   const left=T.end-Date.now();
   if(left<=0){
@@ -3790,6 +3817,7 @@ function settle(bets){
   if(hasF("swap")){const keep=q=>S.hand[q].filter(c=>c==="tera"), rest=q=>S.hand[q].filter(c=>c!=="tera"), a=rest("A"), b=rest("B");
     S.hand.A=b.concat(keep("A")); S.hand.B=a.concat(keep("B")); P.forEach(q=>addLog(q,L("แลกมือ: ได้ไพ่ของอีกฝ่ายมาทั้งมือ","Swap Meet: you got the other side's hand")));}
   if(S.hex&&(S.hex.A||S.hex.B)) for(const p of P) if(S.hex[p]) addLog(p,L("🎯 โดนสาป: ","🎯 Hexed: ")+hexName(S.hex[p])+" — "+L(HEXES[S.hex[p]][2][0],HEXES[S.hex[p]][2][1]));
+  if(!NOFS()&&!QUICK()) setTimeout(()=>sfx(P.some(p=>S.betHit[p])?"fsHit":"fsMiss"),650);
   if(QUICK()){ finishCmds(); S.flash=L("🎲 สุ่มเสร็จ! จัดทีมตามธาตุที่ได้ แล้วไปแข่ง Ranked หรือออนไลน์ จบแล้วกลับมากด ฉันชนะ หรือ ฉันแพ้","🎲 Drawn! Build from these types, battle in Ranked or online, then come back and press I won or I lost"); render(); return; }
   S.flash=hexLine()+L("Knock Off รอบนี้คือธาตุ"+tn(S.curse)+" ","This round's Knock Off is "+tn(S.curse)+". ")+CT("ko")+(S.fields.length?" · "+L("สนามรอบนี้: ","Fields: ")+S.fields.map(k=>fName(k)+" ("+fDesc(k)+")").join(" + "):"");
   startCmd();
@@ -3800,9 +3828,11 @@ function roll(){
   if(NEXTSEED){core=NEXTSEED; NEXTSEED=null;}
   if(!SAFARI()){S.nextSeed=core; S.nextKO=koOf(core);}
   const id0=S.id, code=seedCode(core);
+  // Rerolls on this team: +1 for a reroll, kept for a retake (or set back by an undo), 0 for a new round.
+  const carry=REROLL?(S.rerolls||0)+1:RETAKE?(UNDOCOUNT!=null?UNDOCOUNT:(S.rerolls||0)):0;
   RNG=seedRng(core);
-  try{rollCore();} finally{RNG=null; RETAKE=false;}
-  if(S.id!==id0){S.seed=code; S.seedCore=core; if(window.__ct) renderCreator();}
+  try{rollCore();} finally{RNG=null; RETAKE=false; REROLL=false; UNDOCOUNT=null;}
+  if(S.id!==id0){S.seed=code; S.seedCore=core; S.rerolls=carry; if(S.phase!=="rolling") render(); else if(window.__ct) renderCreator();}
 }
 function rollCore(){
   const RR=RNG;
@@ -3823,10 +3853,10 @@ function rollCore(){
     setDialog(L("ยังสุ่มไม่ได้! "+who+" ต้องใช้ Future Sight ทายธาตุก่อน","Can't draw yet! "+who+" must make a Future Sight guess first."));
     $("bet"+missing[0]).focus(); return;
   }
-  stopTimer(); if(!RETAKE){archive(); countDraw(modeKey());} U=null; sfx("catch");
+  stopTimer(); if(!RETAKE&&!REROLL) archive(); if(!RETAKE) countDraw(modeKey()); U=null; sfx("catch");
   const under=seriesStart()||H.surrUnder||null; H.surrUnder=null; if(H.koth) H.koth.next=null;
   const preKO=SAFARI()?null:S.nextKO;
-  S=fresh(S.round+(RETAKE?0:1)); S.id=Date.now(); S.under=under; S.bets=bets;
+  S=fresh(S.round+(RETAKE||REROLL?0:1)); S.id=Date.now(); S.under=under; S.bets=bets;
   if(SOLO()) S.ranked=rkDB.goal==="rotate"
     ?{style:quick?"quick":"jinx",goal:"single",series:rotation?.id||String(S.id)}
     :{style:quick?"quick":"jinx",goal:rkDB.goal};
@@ -5365,7 +5395,7 @@ function rkSnapshot(){
   if(S.mono.A==null&&monoType("A")!=null) return null;
   // Snapshot only the player's final public team and applicable restrictions.
   const slots=COLOR()?[]:S.team.A.map((type,i)=>({type,item:itemAt("A",i)||null,backup:S.megaSlot.A===i?S.backup.A:null,knock:!!koAt("A",i),protect:S.lock.A===i,tera:S.teraMark.A.includes(i)}));
-  return {id:String(S.id),created:S.id,mode:H.mode,style:S.ranked.style,name:pname("A"),slots,color:COLOR()?S.col.A:null,curse:COLOR()?null:S.curse,mono:S.mono.A,fields:S.fields.map(fName),goal:S.ranked.goal,results:[],abandoned:false};
+  return {id:String(S.id),created:S.id,mode:H.mode,style:S.ranked.style,name:pname("A"),slots,color:COLOR()?S.col.A:null,curse:COLOR()?null:S.curse,mono:S.mono.A,fields:S.fields.map(fName),goal:S.ranked.goal,rerolls:S.rerolls||0,results:[],abandoned:false};
 }
 function rkCapture(){
   const d=rkSnapshot(); if(!d) return null;
@@ -5471,7 +5501,7 @@ function rkRender(){
     const status=rkStatus(r),st=rkEl("span","rk-status",status==="complete"?L("จบ Challenge","Completed"):status==="abandoned"?L("ยุติแล้ว","Abandoned"):L("กำลังเล่น","In progress"));st.dataset.status=status;
     head.append(title,st);card.append(head);
     const counts=rkCounts(r);
-    card.append(rkEl("p",null,new Date(r.created).toLocaleString(LANG==="en"?"en-US":"th-TH")+" · "+(r.style==="quick"?L("สุ่มแล้วเล่นเลย","Draw and go"):"Madame Jinx")+" · "+counts.w+"W / "+counts.l+"L"));
+    card.append(rkEl("p",null,new Date(r.created).toLocaleString(LANG==="en"?"en-US":"th-TH")+" · "+(r.style==="quick"?L("สุ่มแล้วเล่นเลย","Draw and go"):"Madame Jinx")+" · "+counts.w+"W / "+counts.l+"L"+(r.rerolls?" · 🎲×"+r.rerolls:"")));
     const team=rkEl("div","rk-team");
     if(r.color!=null&&COLORS[r.color]){const c=rkEl("span","pill",cn(r.color));c.style.background=COLORS[r.color][2];c.style.color=COLORS[r.color][3]?"#fff":"#1f2638";team.append(c);}
     else for(const slot of r.slots){const p=pill(slot.type);if(slot.knock)p.textContent+=" · KO";p.title=[slot.item,slot.backup,slot.protect?"Protect":null,slot.tera?"Terastal":null].filter(Boolean).join(" · ");team.append(p);}
@@ -5608,7 +5638,7 @@ async function drawRankedCard(entry,format,before){
   const matchLabel=before?L("ก่อนแข่ง · แมตช์ ","PRE-MATCH · MATCH ")+before.number:"RANKED CHALLENGE";
   text(matchLabel,margin,header+107,24,muted,textWidth);
   text(MODES[record.mode]||record.mode,margin,header+162,43,cream,textWidth);
-  text(record.name+"  ·  "+rkGoalName(before?.goal||record.goal),margin,header+210,25,muted,textWidth,"left",400);
+  text(record.name+"  ·  "+rkGoalName(before?.goal||record.goal)+(record.rerolls?L("  ·  🎲 สุ่มใหม่ "+record.rerolls+" ครั้ง","  ·  🎲 rerolled ×"+record.rerolls):""),margin,header+210,25,muted,textWidth,"left",400);
 
   // The result reads across the ticket, with a label for each count.
   const {w,l}=before||rkCounts(record), ticketY=header+24;
@@ -5846,6 +5876,39 @@ function playSeed(str){
 }
 async function copyText(t){try{await navigator.clipboard.writeText(t); toast(L("คัดลอกแล้ว: ","Copied: ")+t);}catch(e){prompt(L("คัดลอกข้อความนี้","Copy this"),t);}}
 
+/* ---------- One-tap reroll (with a short undo) ---------- */
+let REUNDO=null;
+function canReroll(){return !NET.on&&!SAFARI()&&!!S.seedCore&&["done","cmd","ccmd"].includes(S.phase)&&!S.winner&&!S.conceded&&!rkHasResult();}
+function rerollRestore(u){ if(!QUICK()&&!NOFS()){$("betA").value=u.bets.A; $("betB").value=u.bets.B;} if(u.ban) BAN={A:u.ban.A,B:u.ban.B}; if(u.hex&&!QUICK()) HEX={A:u.hex.A,B:u.hex.B}; }
+function reroll(){
+  if(!canReroll()){sfx("deny"); if(S.winner||rkHasResult()) toast(L("บันทึกผลแล้ว สุ่มใหม่ไม่ได้","A result is recorded, so this team can't be rerolled")); return;}
+  const prev={core:S.seedCore,bets:S.bets||{A:"",B:""},ban:S.banUsed,hex:S.hex,n:S.rerolls||0};
+  rkDropCurrent(); rerollRestore(prev); sfx("reroll");
+  REROLL=true; roll(); REUNDO={...prev,at:0};
+}
+function rerollUndo(){
+  const u=REUNDO; REUNDO=null; $("reUndo").hidden=true;
+  if(!u||S.phase==="rolling"||S.winner||rkHasResult()) return;
+  rkDropCurrent(); rerollRestore(u); sfx("undo");
+  NEXTSEED=u.core; RETAKE=true; UNDOCOUNT=u.n; roll();
+}
+function renderReUndo(){
+  const b=$("reUndo"); if(!b) return;
+  if(REUNDO&&S.phase!=="rolling"&&!S.winner){
+    if(!REUNDO.at){REUNDO.at=Date.now(); const u=REUNDO; setTimeout(()=>{if(REUNDO===u){REUNDO=null; renderReUndo();}},6000);}
+    b.hidden=false; b.textContent=L("↶ เอาทีมเดิมคืน","↶ Bring the last team back"); b.onclick=rerollUndo;
+  } else b.hidden=true;
+}
+const rerollTxt=n=>n?L("🎲 สุ่มใหม่ "+n+" ครั้ง","🎲 rerolled ×"+n):"";
+// Ranked challenge finished (not a single battle): a bigger fanfare than the battle jingle.
+let RKLAST=null;
+function rkWatch(){
+  const {ser,r}=rkCurrent(), box=ser||r; if(!box){RKLAST=null; return;}
+  const st=rkStatus(box), id=box.id;
+  if(RKLAST&&RKLAST.id===id&&RKLAST.st==="active"&&st==="complete"&&box.goal!=="single"){const c=rkCounts(box); setTimeout(()=>sfx(c.w>c.l&&box.goal!=="streak"?"seriesWin":"seriesLose"),1400);}
+  RKLAST={id,st};
+}
+
 /* ---------- Recording mode ---------- */
 function setStream(on){
   document.body.classList.toggle("stream",on); H.stream=on; store();
@@ -5863,6 +5926,7 @@ document.addEventListener("keydown",e=>{
   else if(k==="w"&&S.phase==="done") setWinner("A");
   else if(k==="l"&&S.phase==="done") setWinner("B");
   else if(k==="r") retake();
+  else if(k==="n") reroll();
   else if(k==="c"){H.cam=!H.cam; store(); renderCreator();}
   else if(k==="g"){H.greencam=!H.greencam; store(); renderCreator();}
   else if(k==="escape") setStream(false);
@@ -5886,7 +5950,7 @@ function renderCreator(){
   $("bcMid").innerHTML="";
   const mid=document.createElement("span"), sub=document.createElement("small");
   mid.textContent=sc.kind==="rk"?pname("A")+" · RANKED CHALLENGE":pname("A")+" vs "+pname("B");
-  sub.textContent=sc.kind==="rk"?L("แมตช์ ","Match ")+sc.match+" · "+sc.goal:L("รอบที่ ","Round ")+(S.round||0);
+  sub.textContent=(sc.kind==="rk"?L("แมตช์ ","Match ")+sc.match+" · "+sc.goal:L("รอบที่ ","Round ")+(S.round||0))+(S.rerolls?" · "+rerollTxt(S.rerolls):"");
   $("bcMid").append(mid,sub);
   $("bcScore").innerHTML=sc.kind==="rk"
     ?'<span><b>'+sc.w+'</b><small>'+L("ชนะ","WIN")+'</small></span><span>:</span><span><b>'+sc.l+'</b><small>'+L("แพ้","LOSS")+'</small></span>'
@@ -5896,7 +5960,8 @@ function renderCreator(){
   // seed line under the field
   const sl=$("seedLine"), show=!!S.seed&&S.phase!=="rolling"&&S.phase!=="idle";
   sl.hidden=!show;
-  if(show){ $("seedLbl").textContent=L("🎲 รหัสทีม","🎲 Team code"); $("seedCode").textContent=S.seed; $("seedCopy").textContent=L("คัดลอก","Copy"); }
+  if(show){ $("seedLbl").textContent=L("🎲 รหัสทีม","🎲 Team code"); $("seedCode").textContent=S.seed+(S.rerolls?" · "+rerollTxt(S.rerolls):""); $("seedCopy").textContent=L("คัดลอก","Copy"); }
+  renderReUndo(); rkWatch();
   const done=S.phase==="done"&&!NET.on;
   $("hlShorts").hidden=!done; $("hlShorts").textContent=L("🎬 ทำคลิป Shorts","🎬 Make a Short");
   $("hlRetake").hidden=!done||!S.seedCore; $("hlRetake").disabled=!canRetake(); $("hlRetake").textContent=L("🎲 เทคใหม่ (ทีมเดิม)","🎲 Retake (same team)");
@@ -5912,7 +5977,7 @@ function renderStudio(){
   on("stCam",!!H.cam,"ช่องกล้อง","Camera box");
   on("stGreen",!!H.greencam,"พื้นเขียว (คีย์กล้อง)","Green camera box");
   on("stDrama",!!H.drama,"สุ่มแบบลุ้น","Dramatic reveal");
-  $("stKeys").innerHTML=L("คีย์ลัด (ในโหมดอัดคลิป): ","Shortcuts (recording mode): ")+"<kbd>Space</kbd> "+L("สุ่ม/ทำต่อ","draw/next")+" · <kbd>W</kbd> "+L("ชนะ","win")+" · <kbd>L</kbd> "+L("แพ้","lose")+" · <kbd>R</kbd> "+L("เทคใหม่","retake")+" · <kbd>C</kbd> "+L("กล้อง","camera")+" · <kbd>Esc</kbd> "+L("ออก","exit");
+  $("stKeys").innerHTML=L("คีย์ลัด (ในโหมดอัดคลิป): ","Shortcuts (recording mode): ")+"<kbd>Space</kbd> "+L("สุ่ม/ทำต่อ","draw/next")+" · <kbd>W</kbd> "+L("ชนะ","win")+" · <kbd>L</kbd> "+L("แพ้","lose")+" · <kbd>R</kbd> "+L("เทคใหม่","retake")+" · <kbd>N</kbd> "+L("สุ่มใหม่","reroll")+" · <kbd>C</kbd> "+L("กล้อง","camera")+" · <kbd>Esc</kbd> "+L("ออก","exit");
   $("stSeedH").textContent=L("🎲 รหัสทีม (Seed)","🎲 Team code (seed)");
   $("stSeedP").textContent=L("ทุกครั้งที่สุ่มจะได้รหัส ใส่รหัสเดิมแล้วได้ทีมเดิม ใช้ถ่ายซ้ำเมื่อถ่ายพลาด หรือแจกรหัสให้คนดูลองทีมเดียวกัน","Every draw gets a code. The same code draws the same team: retake a botched shot, or give viewers the code to try the same team.");
   $("stSeedNow").textContent=S.seed||L("ยังไม่มี","none yet");
@@ -5942,7 +6007,7 @@ function ovSnap(){
   const col=COLOR(), sides=(QUICK()?["A"]:P).map(p=>({p,name:pname(p),mono:S.mono[p],
     color:col&&S.col?S.col[p]:null,
     slots:col?[]:S.team[p].map((t,i)=>t==null?{t:null}:isHid(p,i)?{t:-1}:{t,ko:!!koAt(p,i),tera:(S.teraMark&&S.teraMark[p]||[]).includes(i),prot:S.lock&&S.lock[p]===i})}));
-  return {v:1,lang:LANG,mode:H.mode,modeName:MODES[H.mode],phase:S.phase,round:S.round,id:S.id||0,seed:S.seed||"",
+  return {v:1,lang:LANG,mode:H.mode,modeName:MODES[H.mode],phase:S.phase,round:S.round,id:S.id||0,seed:S.seed||"",rerolls:S.rerolls||0,
     curse:col?null:S.curse,curse2:S.curse2!=null?S.curse2:null,fields:(S.fields||[]).map(fName),sides,score:streamScore(),solo:SOLO(),quick:QUICK()};
 }
 function ovTick(){
@@ -5981,7 +6046,7 @@ function ovDraw(root,d,prev,lay){
   const info=document.createElement("div"); info.className="ovinfo";
   info.innerHTML='<div class="lg">CHOICE</div><div class="md"></div><div class="nm"></div>';
   info.querySelector(".md").textContent=d.modeName;
-  info.querySelector(".nm").textContent=d.score.kind==="rk"?d.sides[0].name+" · "+L("แมตช์ ","Match ")+d.score.match:L("รอบที่ ","Round ")+d.round;
+  info.querySelector(".nm").textContent=(d.score.kind==="rk"?d.sides[0].name+" · "+L("แมตช์ ","Match ")+d.score.match:L("รอบที่ ","Round ")+d.round)+(d.rerolls?" · 🎲×"+d.rerolls:"");
   const sides=document.createElement("div"); sides.className="ovsides";
   const rolling=d.phase==="rolling"||d.phase==="idle";
   d.sides.forEach(s=>{
@@ -6127,7 +6192,7 @@ function drawShort(x,W,Hh,t,d,pl,img){
   x.save(); x.globalAlpha=hi; x.translate(0,(1-hi)*-80);
   txt("CHOICE",W/2,170,120,"#ffdb81",400,"center",W-120,"Press Start 2P");
   txt(d.modeName,W/2,290,64,"#fff3d6");
-  const sub=d.score.kind==="rk"?d.sides[0].name+" · RANKED · "+L("แมตช์ ","MATCH ")+d.score.match:d.sides.map(s=>s.name).join("  VS  ");
+  const sub=(d.score.kind==="rk"?d.sides[0].name+" · RANKED · "+L("แมตช์ ","MATCH ")+d.score.match:d.sides.map(s=>s.name).join("  VS  "))+(d.rerolls?"  ·  🎲×"+d.rerolls:"");
   txt(sub,W/2,370,40,"#c9d3f2",500);
   x.restore();
   // tiles
