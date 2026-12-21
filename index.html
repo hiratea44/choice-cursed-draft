@@ -931,6 +931,8 @@ body:not(.playing) .ball-bot .note{font-size:13px!important}
 .rk-head{justify-content:space-between;margin-bottom:10px}
 .rk-card{padding:14px;border:2px solid var(--edge);border-radius:12px;background:#fffdf4;margin:8px 0;overflow-wrap:anywhere}
 .rk-card strong{font-family:var(--display)}
+.rk-match{border-top:1px solid var(--edge);padding:10px 0}
+.rk-match .rk-head{margin-bottom:0}
 .rk-team{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
 .rk-team .pill{font-size:13px;padding:6px 10px}
 .rk-actions .btn{font-size:13px;padding:7px 10px;min-height:44px}
@@ -942,6 +944,7 @@ body:not(.playing) .ball-bot .note{font-size:13px!important}
 .rk-panel select{max-width:100%;min-height:44px;font-size:14px}
 .rk-choice label{font-weight:600;font-size:14px}
 #soloStyle .btn,#rkStart,#rkExport,#rkModeGoal{min-height:44px}
+#rkModeGoal{max-width:100%}
 #rkWarn{color:#9b2329;font-weight:600}
 @media(max-width:719px){body.playing:not(.over) #rkStart,body.online #rkStart{display:none}}
 @media(max-width:600px){.wrap{padding-inline:8px;gap:10px}.rk-panel{padding:12px}.rk-actions .btn{flex:1;min-width:110px}.rk-head{align-items:flex-start}.rk-card{padding:10px}.rk-summary b{font-size:18px}}
@@ -2054,7 +2057,10 @@ function gymResult(p){
 function setWinner(p){
   const wasWin=!!S.winner;
   if(S.phase!=="done"||S.winner===p) return;
-  if(rkReady&&SOLO()&&!S.conceded) rkFirstResult(p);
+  if(rkReady&&SOLO()&&!S.conceded){
+    const recorded=rkFirstResult(p);
+    if(S.ranked?.series&&!recorded) return;
+  }
   if(S.winner){H.score[S.winner]=Math.max(0,H.score[S.winner]-1); if(H.series==="bo3") H.ser[S.winner]=Math.max(0,H.ser[S.winner]-1);}
   S.winner=p; H.score[p]++; winPop(p);
   if(H.series==="bo3"){H.ser[p]++; H.ser.last=other(p); H.ser.champ=H.ser[p]>=2?p:null;}
@@ -2084,6 +2090,7 @@ function setWinner(p){
   setDialog(L(pname(p)+" ชนะแบทเทิลรอบที่ "+S.round+"! คะแนนตอนนี้ ",pname(p)+" won the round "+S.round+" battle! Score: ")+pname("A")+" "+H.score.A+" : "+H.score.B+" "+pname("B"));
 }
 function undo(){
+  if(rkReady&&SOLO()&&rkSeriesFor(String(S.id))) return;
   if(!U||S.phase==="rolling") return;
   if(S.winner&&U.S.winner!==S.winner&&H.series==="koth"&&S.kothPrev){H.koth=JSON.parse(S.kothPrev);}
   if(S.winner&&U.S.winner!==S.winner&&S.gymPrev) Object.assign(H,JSON.parse(S.gymPrev));
@@ -2172,10 +2179,10 @@ async function drawCard(){
 async function saveImage(){
   if(S.phase!=="done") return;
   const round=S;
-  const ranked=SOLO()?rkFind(String(round.id)):null;
+  const ranked=SOLO()?(rkSeriesFor(String(round.id))||rkFind(String(round.id))):null;
   try{await document.fonts.ready}catch(e){}
   if(S!==round) return;
-  const c=ranked?await drawRankedCard(ranked,RK_DEFAULT_FORMAT):await drawCard();
+  const c=ranked?await drawRankedExport(ranked,RK_DEFAULT_FORMAT):await drawCard();
   if(S!==round) return;
   const filename=ranked?rkCardFilename(ranked,RK_DEFAULT_FORMAT):"choice-cursed-draft-round-"+round.round+".png";
   if(DL&&!ranked){
@@ -2189,9 +2196,9 @@ async function saveImage(){
   $("imFormatRow").hidden=!ranked;
   $("imgVeil").classList.toggle("ranked-image",!!ranked);
   if(ranked){
-    $("imTitle").textContent=L("การ์ดทีม Ranked","Ranked team card");
+    $("imTitle").textContent=ranked.teams?L("การ์ดสรุปซีรีส์ Ranked","Ranked series recap"):L("การ์ดทีม Ranked","Ranked team card");
     $("imFormatLabel").textContent=L("ขนาดรูป","Image size");
-    rkFormatOptions($("imFormat"));
+    rkFormatOptions($("imFormat"),!!ranked.teams);
   }else $("imTitle").textContent=L("รูปสรุปผลรอบนี้","Result card for this round");
   showImagePreview(c,filename);
   modal("imgVeil",true); $("imClose").focus();
@@ -3069,9 +3076,19 @@ function fabSet(main,act,alt,altAct){
 function renderFab(){
   if(typeof S==="undefined") return;
   if(NET.on&&netFab()) return;
-  $("fabUndo").disabled=!U||S.phase==="rolling";
+  $("fabUndo").disabled=!U||S.phase==="rolling"||(rkReady&&SOLO()&&!!rkSeriesFor(String(S.id)));
   const ph=S.phase;
   if(ph==="rolling") return fabSet(L("กำลังสุ่ม…","Drawing…"));
+  if(rkReady&&SOLO()&&(ph==="idle"||ph==="done")){
+    const saved=ph==="done"?rkSeriesFor(String(S.id)):null;
+    const series=saved||(rkDB.goal==="rotate"?rkActiveRotation():null);
+    if(series){
+      if(rkStatus(series)==="active") return !series.teams.at(-1).results.length
+        ?fabSet(L("🏆 บันทึกผล Ranked","🏆 Record Ranked result"),()=>rkOpen(series.id))
+        :fabSet(L("🎲 สุ่มทีมแมตช์ถัดไป","🎲 Draw next match team"),()=>rkContinue(series),L("ดูซีรีส์","View series"),()=>rkOpen(series.id));
+      if(saved) return fabSet(L("🏆 ดูผลซีรีส์","🏆 View series"),()=>rkOpen(series.id),L("สุ่มใหม่","New draw"),QUICK()?roll:openFS);
+    }
+  }
   if(ph==="idle") return SAFARI()?fabSet(L("🌿 เปิด Safari","🌿 Open the Safari"),roll):NOFS()||QUICK()?fabSet(L("🎲 สุ่มทีม","🎲 Draw"),roll):fabSet(L("🔮 Future Sight แล้วสุ่ม","🔮 Future Sight & draw"),openFS);
   if(ph==="box"){ if(S.bopen!=null){const o=boxOpts(); return fabSet(o[0][0],()=>boxPick(0),o[1]?o[1][0]:null,o[1]?()=>boxPick(1):null);} return fabSet(L("🎁 "+pname(S.bturn)+": แตะกล่อง","🎁 "+pname(S.bturn)+": tap a box"),()=>$("pool").scrollIntoView({behavior:"smooth",block:"center"})); }
   if(ph==="gymPick") return fabSet(L("🏟 "+pname(S.gym.L)+": เลือกธาตุยิม (ลับ)","🏟 "+pname(S.gym.L)+": pick the gym type"),()=>$("pool").scrollIntoView({behavior:"smooth",block:"center"}));
@@ -3545,6 +3562,11 @@ function roll(){
   if(NET.on&&NET.role==="host"&&!NET.applying){ const w=netWaitText(); if(w&&(netNoGuest()||!NOFS())){toast(w); if(netNoGuest()) openLobby(); return;} }
   if(S.phase==="rolling"||DRAFTPH.includes(S.phase)) return;
   const quick=QUICK();
+  const rotation=SOLO()&&rkDB.goal==="rotate"?rkActiveRotation():null;
+  if(rotation&&(!rotation.teams.at(-1).results.length||rotation.mode!==H.mode||rotation.style!==(quick?"quick":"jinx"))){
+    rkOpen(rotation.id);
+    return;
+  }
   if(!quick) soloPrep(false);
   renderFS.soloDone=false;
   const bets=quick?{A:"",B:""}:{A:$("betA").value,B:$("betB").value};
@@ -3558,7 +3580,9 @@ function roll(){
   const under=seriesStart()||H.surrUnder||null; H.surrUnder=null; if(H.koth) H.koth.next=null;
   const preKO=SAFARI()?null:S.nextKO;
   S=fresh(S.round+1); S.id=Date.now(); S.under=under; S.bets=bets;
-  if(SOLO()) S.ranked={style:quick?"quick":"jinx",goal:rkDB.goal};
+  if(SOLO()) S.ranked=rkDB.goal==="rotate"
+    ?{style:quick?"quick":"jinx",goal:"single",series:rotation?.id||String(S.id)}
+    :{style:quick?"quick":"jinx",goal:rkDB.goal};
   S.wild={A:pick(6)===0,B:pick(6)===0};
   S.hex=!quick&&hexOn()?{A:HEX.A,B:HEX.B}:{A:null,B:null}; HEX={A:null,B:null};
   P.forEach(p=>{$("log"+p).textContent=""; say(p,""); els[p].forEach(el=>el.className="slot")});
@@ -4351,7 +4375,7 @@ const SHARE={c:null,ranked:null,version:0};
 $("imFormat").addEventListener("change",async e=>{
   const ranked=SHARE.ranked, format=e.target.value, version=++SHARE.version;
   $("imDownload").hidden=$("imShare").hidden=true;
-  const card=await drawRankedCard(ranked,format);
+  const card=await drawRankedExport(ranked,format);
   if(SHARE.version===version&&!$("imgVeil").hidden) showImagePreview(card,rkCardFilename(ranked,format));
 });
 $("imShare").addEventListener("click",async()=>{
@@ -5066,13 +5090,16 @@ function rkSave(){
   catch(e){rkError=L("บันทึกในเครื่องไม่สำเร็จ กรุณาส่งออก JSON ก่อนปิดหน้า","Local save failed. Export JSON before closing."); return false;}
 }
 function rkFind(id){return rkDB.entries.find(r=>r.id===id);}
-function rkCounts(r){const w=r.results.filter(x=>x==="W").length; return {w,l:r.results.length-w};}
+function rkSeriesFor(id){return rkDB.entries.find(r=>r.teams?.some(team=>team.id===id));}
+function rkResults(r){return r.teams?r.teams.flatMap(team=>team.results):r.results;}
+function rkCounts(r){const results=rkResults(r), w=results.filter(x=>x==="W").length; return {w,l:results.length-w};}
 function rkStatus(r){
   if(r.abandoned) return "abandoned";
   const {w,l}=rkCounts(r);
-  return (r.goal==="bo3"?(w>=2||l>=2):r.goal==="five"?w+l>=5:r.goal==="streak"?l>=1:w+l>=1)?"complete":"active";
+  return (r.goal==="bo3"||r.goal==="rotate"?(w>=2||l>=2):r.goal==="five"?w+l>=5:r.goal==="streak"?l>=1:w+l>=1)?"complete":"active";
 }
-function rkGoalName(g){return {single:L("แมตช์เดียว","Single battle"),bo3:"Best of 3",five:L("5 แมตช์","Five battles"),streak:"Win Streak"}[g]||"Single battle";}
+function rkActiveRotation(){return rkDB.entries.find(r=>r.teams&&rkStatus(r)==="active");}
+function rkGoalName(g){return {single:L("แมตช์เดียว","Single battle"),bo3:L("Best of 3 · ทีมเดิม","Best of 3 · Same team"),rotate:L("Best of 3 · ทีมใหม่ทุกแมตช์","Best of 3 · New team each match"),five:L("5 แมตช์","Five battles"),streak:"Win Streak"}[g]||"Single battle";}
 function rkSnapshot(){
   if(!S.ranked||S.phase!=="done"||!S.id||S.conceded) return null;
   if(COLOR()?!(S.col&&Number.isInteger(S.col.A)):S.team.A.some(t=>!Number.isInteger(t))) return null;
@@ -5083,6 +5110,19 @@ function rkSnapshot(){
 }
 function rkCapture(){
   const d=rkSnapshot(); if(!d) return null;
+  if(S.ranked.series){
+    let series=rkFind(S.ranked.series);
+    if(!series&&S.ranked.series===d.id){
+      series={id:d.id,created:d.created,mode:d.mode,style:d.style,name:d.name,goal:"rotate",teams:[],abandoned:false};
+      rkDB.entries.unshift(series);
+    }
+    if(!series?.teams) return null;
+    const previous=series.teams.find(team=>team.id===d.id);
+    if(previous) return previous;
+    if(rkStatus(series)!=="active"||series.teams.length>=3||series.teams.some(team=>!team.results.length)) return null;
+    series.teams.push(d); rkSelected=series.id; rkSave();
+    return d;
+  }
   let r=rkFind(d.id);
   if(!r){rkDB.entries.unshift(d); rkSelected=d.id; rkSave(); return d;}
   // A team can still change before the first battle; freeze it after a result.
@@ -5093,11 +5133,28 @@ function rkCapture(){
   return r;
 }
 function rkFirstResult(p){
-  const r=rkCapture(); if(!r||r.abandoned) return;
+  const r=rkCapture();
+  if(!r||r.abandoned) return false;
+  const series=S.ranked?.series?rkFind(S.ranked.series):null;
+  if(series&&(series.abandoned||series.teams.at(-1)!==r)) return false;
   const val=p==="A"?"W":"L";
   if(r.results.length===0) r.results.push(val);
   else r.results[0]=val;
   rkSave();
+  return true;
+}
+function rkRecordTeam(series,team,result){
+  if(rkStatus(series)!=="active"||series.teams.at(-1)!==team||team.results.length) return;
+  if(SOLO()&&S.phase==="done"&&String(S.id)===team.id&&!S.winner) setWinner(result==="W"?"A":"B");
+  else {team.results.push(result); rkSave(); rkRender(); renderFab();}
+}
+function rkContinue(series){
+  if(NET.on||!["idle","done"].includes(S.phase)||rkStatus(series)!=="active"||!series.teams.at(-1).results.length) return;
+  rkDB.goal="rotate"; rkSave();
+  if(!SOLO()) setSolo(true);
+  if(H.mode!==series.mode) setMode(series.mode);
+  if(QUICK()!==(series.style==="quick")) setSoloStyle(series.style==="quick"?"quick":"rival");
+  if(QUICK()) roll(); else openFS();
 }
 function rkAdd(id,result){
   const r=rkFind(id); if(!r||rkStatus(r)!=="active") return;
@@ -5122,7 +5179,7 @@ function renderRankedGoals(){
   for(const id of ["rkGoal","rkModeGoal"]){
     $(id+"Label").textContent=label;
     const select=$(id);
-    select.replaceChildren(...["single","bo3","five","streak"].map(goal=>{
+    select.replaceChildren(...["single","bo3","rotate","five","streak"].map(goal=>{
       const option=rkEl("option",null,rkGoalName(goal)); option.value=goal; return option;
     }));
     select.value=rkDB.goal;
@@ -5130,7 +5187,7 @@ function renderRankedGoals(){
 }
 function rkRender(){
   if(!rkReady) return;
-  const current=rkCapture(); if(current&&!rkSelected)rkSelected=current.id;
+  const current=rkCapture(); if(current&&!rkSelected)rkSelected=S.ranked?.series||current.id;
   if(current)renderFab();
   $("rkIntro").textContent=L("นำทีมไปลงแรงค์จริง แล้วกลับมาบันทึกผล · เก็บในเครื่องนี้ · ผลรายงานโดยผู้เล่น","Play Ranked with your generated team. Results are self-reported and saved on this device.");
   renderRankedGoals();
@@ -5145,6 +5202,7 @@ function rkRender(){
   if(!rkDB.entries.length){list.append(rkEl("p",null,L("ยังไม่มี Challenge · เลือก Ranked Challenge เพื่อสุ่มทีมแรก","No challenges yet. Choose Ranked Challenge to draw your first team.")));return;}
   const ordered=rkDB.entries.slice().sort((a,b)=>(b.id===rkSelected)-(a.id===rkSelected)||(b.created-a.created));
   for(const r of ordered){
+    if(r.teams){list.append(rkRenderRotation(r)); continue;}
     const card=rkEl("article","rk-card");const head=rkEl("div","rk-head");
     const title=rkEl("strong",null,(MODES[r.mode]||r.mode)+" · "+rkGoalName(r.goal));
     const status=rkStatus(r),st=rkEl("span","rk-status",status==="complete"?L("จบ Challenge","Completed"):status==="abandoned"?L("ยุติแล้ว","Abandoned"):L("กำลังเล่น","In progress"));st.dataset.status=status;
@@ -5167,6 +5225,50 @@ function rkRender(){
     card.append(a);list.append(card);
   }
 }
+function rkMatchResult(team){
+  return team.results[0]==="W"?L("ชนะ","Win"):team.results[0]==="L"?L("แพ้","Loss"):L("รอบันทึกผล","Awaiting result");
+}
+function rkRenderRotation(series){
+  const card=rkEl("article","rk-card"), head=rkEl("div","rk-head"), status=rkStatus(series), {w,l}=rkCounts(series);
+  const caption=status==="complete"?L("จบซีรีส์","Completed"):status==="abandoned"?L("ยุติแล้ว","Ended"):L("กำลังเล่น","In progress");
+  const badge=rkEl("span","rk-status",caption); badge.dataset.status=status;
+  head.append(rkEl("strong",null,rkGoalName(series.goal)),badge);
+  card.append(head,rkEl("p",null,(MODES[series.mode]||series.mode)+" · "+series.name+" · "+L("ชนะ "+w+" – แพ้ "+l,w+" wins – "+l+" losses")));
+  const format=rkEl("select"); format.setAttribute("aria-label",L("ขนาดรูปซีรีส์","Series image size")); rkFormatOptions(format,true);
+  series.teams.forEach((team,i)=>{
+    const match=rkEl("div","rk-match"), mh=rkEl("div","rk-head"), types=rkEl("div","rk-team");
+    mh.append(rkEl("strong",null,L("ทีมแมตช์ ","Match team ")+(i+1)),rkEl("span",null,rkMatchResult(team)));
+    if(team.color!=null){
+      const color=rkEl("span","pill",cn(team.color));
+      color.style.background=COLORS[team.color][2]; color.style.color=COLORS[team.color][3]?"#fff":"#1f2638";
+      types.append(color);
+    }else for(const slot of team.slots){
+      const type=pill(slot.type);
+      if(slot.knock) type.textContent+=" · KO";
+      if(slot.item) type.title=slot.item;
+      types.append(type);
+    }
+    const actions=rkEl("div","rk-actions");
+    if(status==="active"&&!team.results.length){
+      actions.append(rkBtn(L("✓ ชนะ","✓ Win"),()=>rkRecordTeam(series,team,"W"),true),rkBtn(L("✕ แพ้","✕ Loss"),()=>rkRecordTeam(series,team,"L")));
+    }
+    actions.append(rkBtn(L("เซฟทีมนี้","Save this team"),()=>rkSaveCard(team,format.value)));
+    match.append(mh,types,actions); card.append(match);
+  });
+  const actions=rkEl("div","rk-actions");
+  if(status==="active"){
+    if(series.teams.at(-1).results.length&&!NET.on&&["idle","done"].includes(S.phase)){
+      actions.append(rkBtn(L("🎲 สุ่มทีมแมตช์ถัดไป","🎲 Draw next match team"),()=>rkContinue(series),true));
+    }
+    actions.append(rkBtn(L("ยุติซีรีส์","End series"),()=>{
+      if(!confirm(L("ยุติซีรีส์นี้? ทีมที่สุ่มไว้จะยังอยู่ในประวัติ","End this series? Drawn teams will remain in history."))) return;
+      series.abandoned=true; rkSave(); render();
+    }));
+  }
+  actions.append(format,rkBtn(L("📸 เซฟภาพรวมซีรีส์","📸 Save series recap"),()=>rkSaveCard(series,format.value)));
+  card.append(actions);
+  return card;
+}
 function rkDownload(blob,name){const url=URL.createObjectURL(blob),a=rkEl("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
 const RK_DEFAULT_FORMAT="4:5";
 const RK_CARD_LAYOUTS={
@@ -5175,16 +5277,17 @@ const RK_CARD_LAYOUTS={
   "1:1":{width:1080,height:1080,margin:62,header:54,grid:305,teamHeight:450,columns:3,footer:1010},
   "16:9":{width:1920,height:1080,margin:112,header:110,grid:402,teamHeight:325,columns:6,footer:974}
 };
-function rkFormatOptions(select){
+function rkFormatOptions(select,series=false){
   const labels={"4:5":L("4:5 · โพสต์","4:5 · Feed"),"9:16":L("9:16 · สตอรี่","9:16 · Story")};
-  select.replaceChildren(...Object.keys(RK_CARD_LAYOUTS).map(size=>{
+  const sizes=series?["4:5","9:16"]:Object.keys(RK_CARD_LAYOUTS);
+  select.replaceChildren(...sizes.map(size=>{
     const option=rkEl("option",null,labels[size]||size);
     option.value=size;
     return option;
   }));
   select.value=RK_DEFAULT_FORMAT;
 }
-function rkCardFilename(r,format){return "CHOICE-"+r.id+"-"+format.replace(":","x")+".png";}
+function rkCardFilename(r,format){return "CHOICE-"+r.id+(r.teams?"-series":"")+"-"+format.replace(":","x")+".png";}
 function drawRankedArena(ctx,width,height,grid,teamHeight){
   const fill=ctx.createLinearGradient(0,0,width,height);
   fill.addColorStop(0,"#101625"); fill.addColorStop(.45,"#202a46"); fill.addColorStop(1,"#0d1527");
@@ -5334,16 +5437,72 @@ async function drawRankedCard(entry,format){
   text(L("ผลรายงานโดยผู้เล่น","Self-reported results"),width-margin,footer,20,muted,inside*.37,"right",400);
   return canvas;
 }
+function drawRankedExport(r,format){
+  return r.teams?drawRankedRecap(r,format):drawRankedCard(r,format);
+}
+async function drawRankedRecap(series,format){
+  const story=format==="9:16", {width,height}=RK_CARD_LAYOUTS[format], margin=68, inside=width-2*margin;
+  const canvas=document.createElement("canvas"); canvas.width=width; canvas.height=height;
+  const ctx=canvas.getContext("2d"), gold="#ffdb81", cream="#fff3d7", muted="#d4daef";
+  const teams=series.teams.map(team=>({...team,results:team.results.slice()}));
+  const {w,l}=rkCounts({teams});
+  await document.fonts?.ready;
+  const badges=await Promise.all(teams.map(team=>Promise.all(team.slots.map(slot=>svgImg(badgeSVG(slot.type))))));
+  const text=(content,x,y,size,color,max,align="left")=>{
+    ctx.font='600 '+size+'px "Mitr","IBM Plex Sans Thai",Tahoma,sans-serif';
+    ctx.textBaseline="middle"; ctx.textAlign=align; ctx.fillStyle=color; ctx.fillText(content,x,y,max);
+  };
+  const box=(x,y,w,h,fill,radius=18)=>{ctx.fillStyle=fill; rr(ctx,x,y,w,h,radius); ctx.fill();};
+  const header=story?230:75, grid=story?542:355, teamHeight=story?870:747, footer=story?1600:1252;
+  drawRankedArena(ctx,width,height,grid,teamHeight);
+  text("CHOICE",margin,header+40,68,gold,inside);
+  text(MODES[series.mode]||series.mode,margin,header+110,37,cream,inside);
+  text(L("Best of 3 · ทีมใหม่ทุกแมตช์","Best of 3 · New team each match"),margin,header+163,31,muted,inside);
+  text(series.name,margin,header+216,24,cream,inside*.55);
+  box(width-margin-280,header+178,280,67,gold,14);
+  text(L("ชนะ "+w+" – แพ้ "+l,w+" wins – "+l+" losses"),width-margin-140,header+213,31,"#172039",250,"center");
+  const gap=20, rowHeight=(teamHeight-gap*(teams.length-1))/teams.length;
+  teams.forEach((team,i)=>{
+    const y=grid+i*(rowHeight+gap), result=team.results[0], resultColor=result==="W"?"#a9ecc7":result==="L"?"#ffc2c9":muted;
+    box(margin,y,inside,rowHeight,"#131d32",22);
+    text(L("แมตช์ ","Match ")+(i+1),margin+25,y+38,29,cream,inside*.45);
+    text(rkMatchResult(team),width-margin-25,y+38,25,resultColor,inside*.45,"right");
+    const top=y+72, usable=rowHeight-90;
+    if(team.color!=null){
+      const color=COLORS[team.color], swatchHeight=Math.min(usable,136), swatchY=top+(usable-swatchHeight)/2;
+      box(margin+20,swatchY,inside-40,swatchHeight,shade(color[2],-.56),16);
+      text(cn(team.color)+" · Pokédex",width/2,swatchY+swatchHeight/2,38,cream,inside-80,"center");
+      return;
+    }
+    const tileGap=10, tileWidth=(inside-40-tileGap*5)/6, tileHeight=Math.min(usable,184);
+    const tileY=top+(usable-tileHeight)/2, icon=Math.min(tileWidth*.6,tileHeight*.54);
+    team.slots.forEach((slot,j)=>{
+      const x=margin+20+j*(tileWidth+tileGap), center=x+tileWidth/2;
+      box(x,tileY,tileWidth,tileHeight,shade(TYPES[slot.type][2],-.66),12);
+      const iconY=tileY+(tileHeight-icon-38)/2;
+      if(badges[i][j]) ctx.drawImage(badges[i][j],center-icon/2,iconY,icon,icon);
+      text(tn(slot.type),center,iconY+icon+19,22,cream,tileWidth-12,"center");
+    });
+  });
+  ctx.strokeStyle="#dfb96c88"; ctx.lineWidth=2; ctx.beginPath();
+  ctx.moveTo(margin,footer-25); ctx.lineTo(width-margin,footer-25); ctx.stroke();
+  text("choice-cursed-draft.vercel.app",margin,footer,23,cream,inside*.61);
+  text(L("ผลรายงานโดยผู้เล่น","Self-reported results"),width-margin,footer,20,muted,inside*.36,"right");
+  return canvas;
+}
 async function rkSaveCard(r,format){
-  const card=await drawRankedCard(r,format);
+  const card=await drawRankedExport(r,format);
   const blob=await new Promise(resolve=>card.toBlob(resolve,"image/png"));
   if(blob) rkDownload(blob,rkCardFilename(r,format));
 }
-$("rkGoal").addEventListener("change",e=>{rkDB.goal=e.target.value;rkSave();rkRender();});
-$("rkModeGoal").addEventListener("change",e=>{rkDB.goal=e.target.value;rkSave();rkRender();});
+function rkSetGoal(e){rkDB.goal=e.target.value; rkSave(); rkRender(); renderFab();}
+$("rkGoal").addEventListener("change",rkSetGoal);
+$("rkModeGoal").addEventListener("change",rkSetGoal);
 $("rkExport").addEventListener("click",()=>rkDownload(new Blob([JSON.stringify(rkDB,null,2)],{type:"application/json"}),"choice-ranked-history.json"));
 $("rkStart").addEventListener("click",()=>{
   if(NET.on||!(S.phase==="idle"||S.phase==="done"))return;
+  const series=rkDB.goal==="rotate"?rkActiveRotation():null;
+  if(series){rkOpen(series.id); return;}
   resetCompletedRound();
   setSolo(true);H.soloStyle="quick";store();render();openModes();
 });
