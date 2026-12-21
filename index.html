@@ -843,8 +843,7 @@ body.playing #roll{width:84px;height:84px;border-width:8px;font-size:22px}
 .solobtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .solobtns .btn{min-height:48px;font-size:15px}
 .solobtns .btn.on{background:var(--yellow);box-shadow:0 0 0 3px var(--ink) inset}
-body.quick #laneB,body.quick #cmpT1{display:none!important}
-body.quick .cmpbar:not([hidden]){grid-template-columns:1fr!important}
+body.quick #laneB{display:none!important}
 .solostyle{margin-top:8px}.solostyle .btn{min-height:44px;font-size:14px}.solostyle .btn.on{background:#e8dcff}
 /* Compare bar (phones only) */
 .cmpbar{display:none}
@@ -944,6 +943,23 @@ body:not(.playing) .ball-bot .note{font-size:13px!important}
 @media(max-width:719px){body.playing:not(.over) #rkStart,body.online #rkStart{display:none}}
 @media(max-width:600px){.wrap{padding-inline:8px;gap:10px}.rk-panel{padding:12px}.rk-actions .btn{flex:1;min-width:110px}.rk-head{align-items:flex-start}.rk-card{padding:10px}.rk-summary b{font-size:18px}}
 
+body.solo-done .arena{grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "mid";align-items:start}
+@media (min-width:720px) and (min-height:601px){
+  body.solo-done:not(.lay-v) .arena{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"a mid"}
+}
+.solo-done #laneA{scroll-margin-top:calc(12px + env(safe-area-inset-top,0px))}
+.solo-done #steps{position:relative}
+.solo-done .lane>.row,.solo-done .lane>.rights,.solo-done .lane>.hand,
+.solo-done .lane>.acts,.solo-done .lane>.hint,.solo-done .lane>.say,
+.solo-done #verdict,.solo-done #autoNote,.solo-done #koTag,.solo-done .mid>.note{display:none}
+#soloTeamRule{margin:0;font-size:14px}
+#soloRivalTeam{width:100%;text-align:left}
+#soloRivalTeam summary{min-height:44px;padding:10px 6px;cursor:pointer;font-weight:600}
+.solo-done .hlbox #hlShot{display:block}
+.solo-done #hlShot,.solo-done .win .btn{min-height:44px}
+.solo-done .mid>.logd{width:100%;text-align:left}
+.solo-done .mid>.logd summary{min-height:44px}
+
 </style>
 
 <div class="wrap" id="wrap">
@@ -978,7 +994,7 @@ body:not(.playing) .ball-bot .note{font-size:13px!important}
 
   <div class="arena">
     <section class="box mid" aria-label="สนาม">
-      <div class="score" aria-label="คะแนน"><span class="sa">A</span><span id="scA">0</span><span>:</span><span id="scB">0</span><span class="sb">B</span></div>
+      <div class="score" id="roundScore" aria-label="คะแนน"><span class="sa">A</span><span id="scA">0</span><span>:</span><span id="scB">0</span><span class="sb">B</span></div>
       <div class="px lbl" id="serLine" hidden></div>
       <div class="pool" id="pool" hidden></div>
       <div class="fields" id="fieldLine" hidden></div>
@@ -986,6 +1002,8 @@ body:not(.playing) .ball-bot .note{font-size:13px!important}
       <span class="plate" id="curse">?</span>
       <div class="note">ช่องที่เป็นธาตุนี้ติดสถานะ Knock Off ห้ามถือไอเทม</div>
       <div class="ctag" id="koTag"></div>
+      <p id="soloTeamRule" hidden></p>
+      <details id="soloRivalTeam" hidden><summary></summary></details>
       <p class="verdict" id="verdict" hidden></p>
       <div class="hlbox" id="hlBox" hidden><p class="hlquip" id="hlQuip"></p><button class="px lbl hltog" id="hlTog" type="button" aria-controls="hlList">HIGHLIGHTS</button><ul id="hlList"></ul><button id="hlShot" class="btn" type="button">📸 บันทึกรูปสรุป</button></div>
       <div class="timer" id="timer" hidden>
@@ -1919,7 +1937,8 @@ function setDialog(t){
   if(t===dlg.t) return;
   dlg.t=t; $("sr").textContent=t; clearInterval(dlg.id);
   const el=$("dtext");
-  if(still()){el.textContent=t; return}
+  // Keep the content above the final Solo team stable while it scrolls into view.
+  if(still()||(SOLO()&&S.phase==="done")){el.textContent=t; return}
   let i=0; el.textContent="";
   dlg.id=setInterval(()=>{i+=2; el.textContent=t.slice(0,i); if(i>=t.length) clearInterval(dlg.id)},20);
 }
@@ -2078,7 +2097,7 @@ const EFF=[
  [[4,17],[7,8,12,13],[16]],[[1,3,7,12,16],[4,11],[9]],[[4,6,11],[3,12,16],[]],[[6,7],[10,16],[15]],
  [[4,10,15],[1,6,7,9,13,16,17],[]],[[1,5,9,11],[6,8,16],[]],[[10,13],[15],[0]],[[14],[16],[17]],
  [[10,13],[6,15,17],[]],[[5,12,17],[1,2,3,16],[]],[[6,14,15],[1,7,16],[]]];
-function modal(id,on){$(id).hidden=!on; $("wrap").inert=on;}
+function modal(id,on){$(id).hidden=!on; $("wrap").inert=on; if(!on&&SOLO()&&S.phase==="done") mobileLay(null);}
 let chartT=null;
 function showChart(t){
   chartT=t;
@@ -2557,6 +2576,7 @@ function draftDone(){
 
 function render(){
   const rolling=S.phase==="rolling", live=S.phase!=="idle"&&!rolling&&!DRAFTPH.includes(S.phase), d=S.draft;
+  const solo=SOLO(), soloDone=solo&&S.phase==="done";
   document.body.classList.toggle("rolling",rolling);
   if((S.phase==="idle"||S.phase==="done")&&S.nextKO==null&&!SAFARI()) S.nextKO=pick();
   const c=$("curse"), kshow=S.curse!=null?S.curse:S.phase==="idle"&&!SAFARI()?S.nextKO:null; if(kshow==null) blank(c); else paint(c,kshow,false);
@@ -2689,7 +2709,7 @@ function render(){
   for(const q of P) document.body.classList.toggle("turn"+q,act===q);
   $("timer").hidden=S.phase!=="done";
   $("hlBox").hidden=S.phase!=="done";
-  if(S.phase==="done"){const lines=hlLines(); $("hlQuip").textContent=quipLine(); $("hlList").innerHTML=lines.map(t=>"<li>"+t.replace(/</g,"&lt;")+"</li>").join(""); $("hlShot").textContent=L("📸 บันทึกรูปสรุป","📸 Save the result card");
+  if(S.phase==="done"){const lines=hlLines(); $("hlQuip").textContent=quipLine(); $("hlList").innerHTML=lines.map(t=>"<li>"+t.replace(/</g,"&lt;")+"</li>").join(""); $("hlShot").textContent=soloDone?L("📸 เซฟภาพทีม","📸 Save team image"):L("📸 บันทึกรูปสรุป","📸 Save the result card");
     // Folded on phones and tablets so the teams stay near the top; open on a computer.
     const hs=render.hl||(render.hl={}); if(hs.r!==S.round){hs.r=S.round; hs.open=!mqCmp().matches;}
     $("hlBox").classList.toggle("shut",!hs.open); $("hlTog").setAttribute("aria-expanded",hs.open?"true":"false");
@@ -2701,13 +2721,45 @@ function render(){
   $("resetTop").hidden=!S.round||(NET.on&&NET.role!=="host"); $("resetTop").disabled=rolling;
   $("undo").disabled=!U||rolling;
   $("win").hidden=S.phase!=="done";
-  $("surr").hidden=!(["cmd","done","ccmd"].includes(S.phase)&&!S.winner); $("surrL").textContent=L("ทีมแย่เกินไป? ยอมแพ้ได้ (อีกฝ่ายได้แต้ม รอบหน้าคุณเป็น Underdog)","Team too rough? Concede (they score, you're the Underdog next round)");
+  $("surr").hidden=solo||!(["cmd","done","ccmd"].includes(S.phase)&&!S.winner); $("surrL").textContent=L("ทีมแย่เกินไป? ยอมแพ้ได้ (อีกฝ่ายได้แต้ม รอบหน้าคุณเป็น Underdog)","Team too rough? Concede (they score, you're the Underdog next round)");
   for(const p of P) $("surr"+p).textContent=L("🏳 "+pname(p)+" ยอมแพ้","🏳 "+pname(p)+" concedes");
   for(const p of P){const b=$("win"+p); b.textContent=SOLO()?(p==="A"?L("✅ ฉันชนะ","✅ I won"):L("❌ ฉันแพ้","❌ I lost")):L(pname(p)+" ชนะ",pname(p)+" won"); b.classList.toggle("on",S.winner===p);}
   $("scA").textContent=H.score.A; $("scB").textContent=H.score.B;
   if(COLOR()) renderColor();
   document.body.classList.toggle("quick",QUICK());
+  renderSoloLayout(soloDone);
   renderSteps(); renderCmp(act); soloTick(); renderWizard(); renderFab(); netBadge(); renderAv(); netDirty(); mobileLay(act); badgeCheck(); if(rkReady) rkRender();
+}
+function renderSoloLayout(done){
+  const body=document.body, wasDone=body.classList.contains("solo-done");
+  if(!done&&!wasDone) return;
+  const lane=$("laneA"), lanes=$("lanes"), rival=$("soloRivalTeam"), timer=$("timer"), mid=timer.parentElement;
+  if(done!==wasDone){
+    body.classList.toggle("solo-done",done);
+    const score=$("roundScore"), series=$("serLine"), highlights=$("hlBox"), log=$("logdA");
+    if(done){
+      mid.before(lanes);
+      rival.append($("laneB"));
+      $("win").before(score,series);
+      mid.append(highlights,log);
+    }else{
+      mid.after(lanes);
+      lanes.append($("laneB"));
+      $("pool").before(score,series);
+      timer.before(highlights);
+      lane.append(log);
+    }
+    rival.open=false;
+  }
+  rival.hidden=!done||QUICK();
+  rival.querySelector("summary").textContent=L("ดูทีมมาดามจิงซ์","View Madame Jinx’s team");
+  lane.querySelector('[data-l="side"]').textContent=done?L("ทีมของคุณ","Your team"):"TRAINER A";
+  const rule=$("soloTeamRule"), type=S.mono.A;
+  rule.hidden=!done||COLOR();
+  if(!rule.hidden){
+    const knock=L("ช่องที่มีป้าย Knock Off ห้ามถือไอเทม","Slots marked Knock Off cannot hold items.");
+    rule.textContent=type==null?knock:L("ทุกตัวต้องมีธาตุ"+tn(type)+" (ธาตุคู่ได้) · ", "Every team member must have the "+tn(type)+" type (dual types allowed). ")+knock;
+  }
 }
 // Compare bar (phones): both teams as two 3×2 grids, side by side and pinned to the top, so the types can be compared at a glance.
 // Your own team is on the left online. Tiles act like the real slots: tap to pick a target, long-press for what the marks mean.
@@ -2728,7 +2780,7 @@ function cmpBuild(){
   return cmpBuild.t=t;
 }
 function renderCmp(act){
-  const bar=$("cmpBar"), show=S.phase!=="idle"&&S.phase!=="rolling"&&!COLOR()&&P.some(p=>S.team[p].some(t=>t!=null));
+  const bar=$("cmpBar"), show=!QUICK()&&!(SOLO()&&S.phase==="done")&&S.phase!=="idle"&&S.phase!=="rolling"&&!COLOR()&&P.some(p=>S.team[p].some(t=>t!=null));
   bar.hidden=!show; document.body.classList.toggle("hascmp",show);
   if(!show){document.documentElement.style.removeProperty("--cmpH"); return;}
   const ord=NET.on&&NET.role!=="spec"&&ME()==="B"?["B","A"]:["A","B"], d=S.draft, CT=cmpBuild();
@@ -2796,6 +2848,7 @@ function mobileLay(act){
   }
   let veil=true; try{veil=anyVeil();}catch(e){} // anyVeil is defined further down; skip until it exists
   if(!mqCmp().matches||S.phase==="rolling"||veil) return;
+  if(SOLO()&&S.phase==="done"){scrollSoloTeam(st); return;}
   let key="", el=null, blk="start";
   if(act){key="cmd"+S.round+"-"+S.cmdN+act; el=$("lane"+act);}
   else if(S.phase==="gymFix"&&S.gym){ // first tap one of your own slots, then pick its new type in the middle box
@@ -2809,6 +2862,31 @@ function mobileLay(act){
   const top0=parseInt(getComputedStyle(document.documentElement).getPropertyValue("--cmpH"))||56;
   if(blk==="nearest"?(r.top>=top0-10&&r.bottom<=fabTop):(r.top>=top0-10&&r.top<innerHeight*.45)) return;
   requestAnimationFrame(()=>el.scrollIntoView({behavior:still()?"auto":"smooth",block:blk}));
+}
+function scrollSoloTeam(st){
+  const id=S.id, lane=$("laneA");
+  if(!id||st.scrolledSolo===id||st.pendingSolo===id) return;
+  st.pendingSolo=id;
+  const afterAnimations=()=>{
+    if(st.pendingSolo!==id) return;
+    if(S.id!==id||S.phase!=="done"||!SOLO()||!mqCmp().matches||anyVeil()){
+      st.pendingSolo=null;
+      return;
+    }
+    const effects=document.querySelectorAll("#laneA .slot, #laneA .tfx, .swipe, .vsx > *");
+    // A pulsing slot marker can run for the whole round. Wait only for the reveal effects that end.
+    const playing=[...effects].flatMap(el=>el.getAnimations?.()||[])
+      .filter(animation=>Number.isFinite(animation.effect.getComputedTiming().endTime)
+        &&(animation.pending||animation.playState==="running"));
+    if(playing.length){
+      Promise.allSettled(playing.map(animation=>animation.finished)).then(()=>requestAnimationFrame(afterAnimations));
+      return;
+    }
+    st.pendingSolo=null;
+    st.scrolledSolo=id;
+    lane.scrollIntoView({behavior:still()?"instant":"smooth",block:"start"});
+  };
+  requestAnimationFrame(afterAnimations);
 }
 for(const p of P) $("more"+p).addEventListener("click",()=>{const st=mobileLay.st; if(!st) return; st.open[p]=!st.open[p]; render(); sfx("click");});
 $("mMode").addEventListener("click",()=>{modal("menuVeil",false); openModes(); sfx("open");});
@@ -3379,7 +3457,7 @@ $("tmin").addEventListener("change",()=>{if(netBlock("host")){$("tmin").value=St
 /* ---------- Surprise Gym: 4+ of one type makes that team a Gym Leader. The badge must be accepted. ---------- */
 function checkChosen(){
   const p=P.find(q=>S.mono[q]==null&&monoType(q)!=null), v=$("veil");
-  if(!p){v.hidden=true; $("wrap").inert=false; if(S.gb&&!S.gbShown){S.gbShown=true; vsSplash();} return}
+  if(!p){v.hidden=true; $("wrap").inert=false; if(S.gb&&!S.gbShown){S.gbShown=true; vsSplash();} if(SOLO()&&S.phase==="done") mobileLay(null); return}
   const t=monoType(p), n=S.team[p].filter(x=>x===t).length, o=pname(other(p));
   v.dataset.p=p; $("chBadge").innerHTML=badgeSVG(t);
   $("chTitle").textContent=L("ได้รับเข็มกลัดยิมธาตุ"+tn(t)+"!","You got the "+tn(t)+" Gym Badge!");
