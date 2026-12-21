@@ -272,6 +272,9 @@ body.mode-gym .steps .st.cur{background:#ffcf9a}
 .tcl{display:flex;flex-wrap:wrap;gap:4px;width:100%;min-height:24px;font-size:13px;color:var(--muted)}
 #tcOut{width:100%;display:flex;flex-direction:column;gap:4px}
 #imgOut{max-width:100%;border:3px solid var(--ink);border-radius:8px}
+#imFormatRow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+#imFormat{min-height:44px;font-size:16px}
+#imgVeil.ranked-image #imgOut{max-height:48vh;max-height:48dvh;object-fit:contain}
 /* Layout choice: landscape puts A | field | B side by side, portrait stacks everything */
 body.lay-h .wrap{max-width:1500px}
 body.lay-h .arena{grid-template-columns:minmax(0,1fr) minmax(190px,240px) minmax(0,1fr);grid-template-areas:"a mid b";align-items:start}
@@ -1319,6 +1322,7 @@ body.solo-done .arena{grid-template-columns:minmax(0,1fr);grid-template-areas:"a
   <div class="box card">
     <div class="px lbl">RESULT CARD</div>
     <h2 id="imTitle">รูปสรุปผลรอบนี้</h2>
+    <label id="imFormatRow" for="imFormat" hidden><span id="imFormatLabel"></span><select id="imFormat"></select></label>
     <img id="imgOut" alt="รูปสรุปผลการสุ่มของรอบนี้">
     <p>กดค้างที่รูป หรือคลิกขวา แล้วเลือกบันทึกรูปภาพ</p>
     <div class="rsbtns"><a id="imDownload" class="btn go" download>⬇ PNG</a><button id="imShare" class="btn go" type="button" hidden>📤 แชร์รูป</button><button id="imClose" class="btn" type="button">ปิด</button></div>
@@ -2168,25 +2172,38 @@ async function drawCard(){
 async function saveImage(){
   if(S.phase!=="done") return;
   const round=S;
+  const ranked=SOLO()?rkFind(String(round.id)):null;
   try{await document.fonts.ready}catch(e){}
   if(S!==round) return;
-  const c=await drawCard();
+  const c=ranked?await drawRankedCard(ranked,RK_DEFAULT_FORMAT):await drawCard();
   if(S!==round) return;
-  SHARE.c=c;
-  const filename="choice-cursed-draft-round-"+round.round+".png";
-  if(DL){
+  const filename=ranked?rkCardFilename(ranked,RK_DEFAULT_FORMAT):"choice-cursed-draft-round-"+round.round+".png";
+  if(DL&&!ranked){
     try{
       const blob=await new Promise(r=>c.toBlob(r,"image/png"));
       await DL.save({filename,data:blob});
       setDialog(L("บันทึกรูปสรุปผลรอบที่ "+S.round+" แล้ว","Saved the result card for round "+S.round+".")); return;
     }catch(e){ if(e&&(e.code==="declined"||e.code==="rate_limited")) return; }
   }
+  SHARE.ranked=ranked;
+  $("imFormatRow").hidden=!ranked;
+  $("imgVeil").classList.toggle("ranked-image",!!ranked);
+  if(ranked){
+    $("imTitle").textContent=L("การ์ดทีม Ranked","Ranked team card");
+    $("imFormatLabel").textContent=L("ขนาดรูป","Image size");
+    rkFormatOptions($("imFormat"));
+  }else $("imTitle").textContent=L("รูปสรุปผลรอบนี้","Result card for this round");
+  showImagePreview(c,filename);
+  modal("imgVeil",true); $("imClose").focus();
+}
+function showImagePreview(c,filename){
+  SHARE.c=c;
   $("imgOut").src=c.toDataURL("image/png");
   $("imDownload").href=$("imgOut").src;
   $("imDownload").download=filename;
+  $("imDownload").hidden=false;
   let canShare=false; try{canShare=!!(navigator.canShare&&navigator.canShare({files:[new File([""],"a.png",{type:"image/png"})]}))}catch(e){}
   $("imShare").hidden=!canShare; $("imShare").textContent=L("📤 แชร์รูป","📤 Share");
-  modal("imgVeil",true); $("imClose").focus();
 }
 
 /* ---------- Calamity Draft: items drawn from the Pokémon Champions item pool ---------- */
@@ -4328,12 +4345,20 @@ $("fsGo").addEventListener("click",()=>{if(!($("betA").value&&$("betB").value)) 
 $("fsClose").addEventListener("click",()=>modal("fsVeil",false));
 $("betA").addEventListener("change",()=>renderSteps()); $("betB").addEventListener("change",()=>renderSteps());
 $("shot").addEventListener("click",()=>{modal("menuVeil",false); saveImage();});
-$("imClose").addEventListener("click",()=>modal("imgVeil",false));
+$("imClose").addEventListener("click",()=>{SHARE.version++; modal("imgVeil",false);});
 // Share the result card straight to a chat app where the phone allows it.
-const SHARE={c:null};
+const SHARE={c:null,ranked:null,version:0};
+$("imFormat").addEventListener("change",async e=>{
+  const ranked=SHARE.ranked, format=e.target.value, version=++SHARE.version;
+  $("imDownload").hidden=$("imShare").hidden=true;
+  const card=await drawRankedCard(ranked,format);
+  if(SHARE.version===version&&!$("imgVeil").hidden) showImagePreview(card,rkCardFilename(ranked,format));
+});
 $("imShare").addEventListener("click",async()=>{
-  try{const blob=await new Promise(r=>SHARE.c.toBlob(r,"image/png")), f=new File([blob],"choice-round-"+S.round+".png",{type:"image/png"});
-    await navigator.share({files:[f],title:"Choice: Cursed Draft",text:L("ผลแบทเทิลรอบที่ "+S.round+" · มาเล่นกัน! ","Battle result, round "+S.round+" · come play! ")+location.origin});}catch(e){}
+  const card=SHARE.c, filename=$("imDownload").download;
+  const message=SHARE.ranked?L("คุณจะชนะด้วยทีมนี้ได้ไหม? ","Can you win with this team? "):L("ผลแบทเทิลรอบที่ "+S.round+" · มาเล่นกัน! ","Battle result, round "+S.round+" · come play! ");
+  try{const blob=await new Promise(r=>card.toBlob(r,"image/png")), f=new File([blob],filename,{type:"image/png"});
+    await navigator.share({files:[f],title:"Choice: Cursed Draft",text:message+location.origin});}catch(e){}
 });
 $("tcGrid").innerHTML=typeBtns();
 $("tcGrid").addEventListener("click",e=>{const b=e.target.closest(".tbtn"); if(b){showChart(+b.dataset.t); sfx("click");}});
@@ -5137,42 +5162,182 @@ function rkRender(){
     if(status==="active"){a.append(rkBtn(L("✓ ชนะ","✓ Win"),()=>rkAdd(r.id,"W"),true),rkBtn(L("✕ แพ้","✕ Loss"),()=>rkAdd(r.id,"L")));
       a.append(rkBtn(L("ยุติ Challenge","End challenge"),()=>{if(confirm(L("ยุติ Challenge นี้? ประวัติจะยังอยู่","End this challenge? History will be kept."))){r.abandoned=true;rkSave();rkRender();renderFab();}}));}
     if(r.results.length)a.append(rkBtn(L("ย้อนผลล่าสุด","Undo last result"),()=>rkUndo(r.id)));
-    const fmt=rkEl("select");fmt.setAttribute("aria-label",L("ขนาดการ์ด","Card size"));for(const size of ["9:16","1:1","16:9"]){const o=rkEl("option",null,size);o.value=size;fmt.append(o);}
+    const fmt=rkEl("select");fmt.setAttribute("aria-label",L("ขนาดการ์ด","Card size"));rkFormatOptions(fmt);
     a.append(fmt,rkBtn(L("📸 เซฟการ์ด","📸 Save card"),()=>rkSaveCard(r,fmt.value)));
     card.append(a);list.append(card);
   }
 }
 function rkDownload(blob,name){const url=URL.createObjectURL(blob),a=rkEl("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-async function rkSaveCard(r,format){
-  const sizes={"9:16":[1080,1920],"1:1":[1080,1080],"16:9":[1920,1080]}, [W,Hh]=sizes[format]||sizes["9:16"];
-  const c=document.createElement("canvas");c.width=W;c.height=Hh;const x=c.getContext("2d");
-  try{await document.fonts.ready}catch(e){}
-  const font=(s,w=600)=>w+" "+s+'px "Mitr","IBM Plex Sans Thai",sans-serif';
-  const text=(t,y,s,color="#f5e6c8",w=600)=>{x.font=font(s,w);x.fillStyle=color;x.textAlign="center";x.fillText(t,W/2,y,W-100);};
-  const rect=(x0,y,w,h,color,radius=18)=>{x.fillStyle=color;rr(x,x0,y,w,h,radius);x.fill();};
-  const grad=x.createLinearGradient(0,0,W,Hh);grad.addColorStop(0,"#101628");grad.addColorStop(1,"#263550");x.fillStyle=grad;x.fillRect(0,0,W,Hh);
-  rect(34,34,W-68,Hh-68,"#1b253d",28);x.strokeStyle="#ffda63";x.lineWidth=5;rr(x,34,34,W-68,Hh-68,28);x.stroke();
-  text("CHOICE",130,80,"#ffda63",700);text("RANKED CHALLENGE",192,31);text(MODES[r.mode]||r.mode,252,42,"#fff");
-  text(r.name+" · #"+r.id.slice(-8),299,25);
-  const n=r.slots.length,wide=W>Hh, tall=Hh>W; const cols=wide?6:3, gap=15, cardW=(W-120-gap*(cols-1))/cols, cardH=tall?235:150, y0=350;
-  const imgs=await Promise.all(r.slots.map(a=>svgImg(badgeSVG(a.type))));
-  if(r.color!=null){rect(60,y0,W-120,tall?530:300,COLORS[r.color][2],24);text(cn(r.color),y0+(tall?270:165),72,COLORS[r.color][3]?"#fff":"#101628");}
-  else for(let i=0;i<n;i++){
-    const a=r.slots[i],t=TYPES[a.type],left=60+(i%cols)*(cardW+gap),top=y0+Math.floor(i/cols)*(cardH+gap);
-    rect(left,top,cardW,cardH,t[2]);x.textAlign="center";x.fillStyle=t[3]?"#fff":"#101628";
-    if(imgs[i])x.drawImage(imgs[i],left+cardW/2-(tall?40:26),top+8,tall?80:52,tall?80:52);
-    x.font=font(tall?35:27);x.fillText(tn(a.type),left+cardW/2,top+(tall?120:82),cardW-18);
-    x.font=font(tall?25:18,400);x.fillText(a.knock?"KNOCK OFF":a.item||"—",left+cardW/2,top+(tall?163:112),cardW-18);
-    if(a.backup||a.protect||a.tera)x.fillText([a.backup,a.protect?"Protect":null,a.tera?"Terastal":null].filter(Boolean).join(" · "),left+cardW/2,top+(tall?203:137),cardW-18);
+const RK_DEFAULT_FORMAT="4:5";
+const RK_CARD_LAYOUTS={
+  "4:5":{width:1080,height:1350,margin:68,header:78,grid:370,teamHeight:610,columns:3,footer:1246},
+  "9:16":{width:1080,height:1920,margin:68,header:228,grid:592,teamHeight:748,columns:3,footer:1638},
+  "1:1":{width:1080,height:1080,margin:62,header:54,grid:305,teamHeight:450,columns:3,footer:1010},
+  "16:9":{width:1920,height:1080,margin:112,header:110,grid:402,teamHeight:325,columns:6,footer:974}
+};
+function rkFormatOptions(select){
+  const labels={"4:5":L("4:5 · โพสต์","4:5 · Feed"),"9:16":L("9:16 · สตอรี่","9:16 · Story")};
+  select.replaceChildren(...Object.keys(RK_CARD_LAYOUTS).map(size=>{
+    const option=rkEl("option",null,labels[size]||size);
+    option.value=size;
+    return option;
+  }));
+  select.value=RK_DEFAULT_FORMAT;
+}
+function rkCardFilename(r,format){return "CHOICE-"+r.id+"-"+format.replace(":","x")+".png";}
+function drawRankedArena(ctx,width,height,grid,teamHeight){
+  const fill=ctx.createLinearGradient(0,0,width,height);
+  fill.addColorStop(0,"#101625"); fill.addColorStop(.45,"#202a46"); fill.addColorStop(1,"#0d1527");
+  ctx.fillStyle=fill; ctx.fillRect(0,0,width,height);
+  const edge=32, middle=grid+teamHeight/2;
+  ctx.save();
+  rr(ctx,edge,edge,width-2*edge,height-2*edge,32); ctx.clip();
+  ctx.strokeStyle="#d9e2ff24"; ctx.lineWidth=3;
+  rr(ctx,edge+16,edge+16,width-2*(edge+16),height-2*(edge+16),22); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(edge,middle); ctx.lineTo(width-edge,middle);
+  ctx.moveTo(width/2,edge); ctx.lineTo(width/2,height-edge);
+  ctx.stroke();
+  for(const scale of [.43,.49]){
+    ctx.beginPath(); ctx.ellipse(width/2,middle,width*scale,teamHeight*scale,0,0,Math.PI*2); ctx.stroke();
   }
-  let y=r.color!=null?y0+(tall?565:335):y0+Math.ceil(n/cols)*(cardH+gap)+30;
-  text(r.curse!=null?"KNOCK OFF: "+tn(r.curse):r.color!=null?L("ทีมสีเดียวตาม Pokédex","Single Pokédex color"):"RANKED",y,32,"#ffda63");
-  if(r.mono!=null)text(L("หัวหน้ายิม: ","Gym Leader: ")+tn(r.mono),y+40,26);
-  if(r.fields.length)text(r.fields.join(" · "),y+78,23);
-  const {w,l}=rkCounts(r);text(r.results.length?w+" WIN  /  "+l+" LOSS":L("คุณจะชนะด้วยทีมนี้ได้หรือไม่?","Can you win with this team?"),Hh-145,36,"#ffda63");
-  text(rkGoalName(r.goal)+" · "+L("ผลรายงานโดยผู้เล่น","Self-reported results"),Hh-100,22);
-  text("choice-cursed-draft.vercel.app",Hh-58,22);
-  const blob=await new Promise(resolve=>c.toBlob(resolve,"image/png"));if(blob)rkDownload(blob,"CHOICE-"+r.id+"-"+format.replace(":","x")+".png");
+  ctx.fillStyle="#ffdf9026";
+  for(let row=0;row<6;row++){
+    for(let col=0;col<12;col++){
+      const radius=2.5-.16*Math.abs(col-row);
+      ctx.beginPath();
+      ctx.arc(width-edge-24-col*14,edge+24+row*14,radius,0,Math.PI*2);
+      ctx.moveTo(edge+24+col*14+radius,height-edge-24-row*14);
+      ctx.arc(edge+24+col*14,height-edge-24-row*14,radius,0,Math.PI*2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+  ctx.strokeStyle="#dfb96c"; ctx.lineWidth=3;
+  rr(ctx,edge,edge,width-2*edge,height-2*edge,32); ctx.stroke();
+}
+async function drawRankedCard(entry,format){
+  const record={...entry,results:entry.results.slice()};
+  const {width,height,margin,header,grid,teamHeight,columns,footer}=RK_CARD_LAYOUTS[format];
+  const canvas=document.createElement("canvas"); canvas.width=width; canvas.height=height;
+  const ctx=canvas.getContext("2d"), inside=width-margin*2, gold="#ffdb81", cream="#fff3d7", muted="#d4daef", ink="#172039";
+  await document.fonts?.ready;
+  const badges=await Promise.all(record.slots.map(slot=>svgImg(badgeSVG(slot.type))));
+  const text=(content,x,y,size,color,max,align="left",weight=600)=>{
+    ctx.font=weight+" "+size+'px "Mitr","IBM Plex Sans Thai",Tahoma,sans-serif';
+    ctx.textAlign=align; ctx.fillStyle=color; ctx.fillText(content,x,y,max);
+  };
+  const box=(x,y,w,h,fill,radius=18)=>{
+    ctx.fillStyle=fill; rr(ctx,x,y,w,h,radius); ctx.fill();
+  };
+  drawRankedArena(ctx,width,height,grid,teamHeight);
+  ctx.textBaseline="middle";
+  const ticketWidth=columns===6?430:310, ticketLeft=width-margin-ticketWidth, textWidth=ticketLeft-margin-22;
+  box(margin,header,44,6,gold,3);
+  text("CHOICE",margin,header+51,70,gold,textWidth);
+  text("RANKED CHALLENGE",margin,header+107,24,muted,textWidth);
+  text(MODES[record.mode]||record.mode,margin,header+162,43,cream,textWidth);
+  text(record.name+"  ·  "+rkGoalName(record.goal),margin,header+210,25,muted,textWidth,"left",400);
+
+  // The result reads across the ticket, with a label for each count.
+  const {w,l}=rkCounts(record), ticketY=header+24, ticket=record.results.length?(w>=l?gold:"#d5c7ff"):"#c3d2f4";
+  box(ticketLeft,ticketY,ticketWidth,178,ticket,22);
+  ctx.save();
+  ctx.setLineDash([7,6]); ctx.lineWidth=2; ctx.strokeStyle="#17203975";
+  ctx.beginPath();
+  ctx.moveTo(ticketLeft+14,ticketY+46); ctx.lineTo(ticketLeft+ticketWidth-14,ticketY+46);
+  ctx.stroke(); ctx.restore();
+  ctx.save();
+  rr(ctx,ticketLeft,ticketY,ticketWidth,178,22); ctx.clip();
+  ctx.fillStyle="#1b243a";
+  for(const edge of [ticketLeft,ticketLeft+ticketWidth]){
+    ctx.beginPath(); ctx.arc(edge,ticketY+46,10,0,Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
+  text(L("ผล RANKED","RANKED RESULT"),ticketLeft+ticketWidth/2,ticketY+25,21,ink,ticketWidth-30,"center");
+  if(record.results.length){
+    const winX=ticketLeft+ticketWidth*.27, lossX=ticketLeft+ticketWidth*.73;
+    text(String(w),winX,ticketY+98,67,ink,ticketWidth*.35,"center");
+    text(":",ticketLeft+ticketWidth/2,ticketY+93,41,ink,30,"center");
+    text(String(l),lossX,ticketY+98,67,ink,ticketWidth*.35,"center");
+    text(L("ชนะ","WINS"),winX,ticketY+147,24,ink,ticketWidth*.38,"center");
+    text(L("แพ้","LOSSES"),lossX,ticketY+147,24,ink,ticketWidth*.38,"center");
+  }else text(record.abandoned?L("ยุติแล้ว","Ended"):L("ยังไม่บันทึกผล","Awaiting result"),ticketLeft+ticketWidth/2,ticketY+109,27,ink,ticketWidth-32,"center");
+
+  const gap=16, tileWidth=(inside-gap*(columns-1))/columns, rows=Math.ceil(record.slots.length/columns)||1;
+  const tileHeight=(teamHeight-gap*(rows-1))/rows, color=record.color!=null?COLORS[record.color]:null;
+  const teamTile=(left,top,w,h,tint)=>{
+    const fill=ctx.createLinearGradient(left,top,left+w*.45,top+h);
+    fill.addColorStop(0,shade(tint,-.20)); fill.addColorStop(.65,shade(tint,-.64)); fill.addColorStop(1,shade(tint,-.76));
+    box(left,top,w,h,fill,24);
+    ctx.save();
+    rr(ctx,left,top,w,h,24); ctx.clip();
+    ctx.strokeStyle="#ffffff24"; ctx.lineWidth=16;
+    ctx.beginPath();
+    ctx.moveTo(left+w*.38,top); ctx.lineTo(left+w,top+h*.62);
+    ctx.moveTo(left+w*.53,top); ctx.lineTo(left+w,top+h*.47);
+    ctx.stroke(); ctx.restore();
+    ctx.strokeStyle=shade(tint,.50); ctx.lineWidth=2;
+    rr(ctx,left+1,top+1,w-2,h-2,24); ctx.stroke();
+  };
+  if(color){
+    teamTile(margin,grid,inside,teamHeight,color[2]);
+    const centerY=grid+teamHeight/2;
+    ctx.strokeStyle="#ffffff36"; ctx.lineWidth=3;
+    rr(ctx,margin+22,grid+22,inside-44,teamHeight-44,16); ctx.stroke();
+    text("POKÉDEX COLOR",width/2,centerY-64,28,cream,inside-60,"center");
+    text(cn(record.color),width/2,centerY+20,92,cream,inside-60,"center");
+  }else record.slots.forEach((slot,index)=>{
+    const left=margin+(index%columns)*(tileWidth+gap), top=grid+Math.floor(index/columns)*(tileHeight+gap), center=left+tileWidth/2;
+    const tint=TYPES[slot.type][2], detail=slot.knock?"KNOCK OFF":slot.item;
+    const flags=[slot.protect?"Protect":null,slot.tera?"Terastal":null].filter(Boolean).join(" · ");
+    const backup=slot.backup?L("สำรอง: ","Backup: ")+slot.backup:null;
+    const lines=[detail,backup,flags].filter(Boolean), lineHeight=24;
+    const icon=Math.min(148,Math.floor(tileHeight*.42));
+    const contentHeight=icon+47+lines.length*lineHeight, y=top+(tileHeight-contentHeight)/2;
+    teamTile(left,top,tileWidth,tileHeight,tint);
+    box(left+12,top+12,35,30,"#12192cd9",8);
+    text(String(index+1),left+30,top+28,17,cream,30,"center");
+    if(badges[index])ctx.drawImage(badges[index],center-icon/2,y,icon,icon);
+    text(tn(slot.type),center,y+icon+23,37,cream,tileWidth-30,"center");
+    lines.forEach((line,i)=>text(line,center,y+icon+53+i*lineHeight,20,slot.knock&&i===0?gold:cream,tileWidth-26,"center",500));
+  });
+
+  const knock=record.slots.flatMap((slot,i)=>slot.knock?[i+1]:[]);
+  const ruleTitle=color?L("เงื่อนไขทีม","TEAM RULE"):record.curse!=null?"KNOCK OFF  ·  "+tn(record.curse):"KNOCK OFF";
+  const ruleText=color?L("โปเกมอนทุกตัวต้องเป็นสี"+cn(record.color)+" ตาม Pokédex","All Pokémon must match this Pokédex color."):
+    knock.length?L("ห้ามถือไอเทมในช่อง "+knock.join(", "),"No held items in slots "+knock.join(", ")):
+    L("ไม่มีช่องที่ติด Knock Off","No slots affected.");
+  if(color||record.curse!=null||knock.length){
+    const ruleY=grid+teamHeight+23;
+    box(margin,ruleY,inside,88,"#141d32");
+    box(margin,ruleY,8,88,color?"#b9caf7":gold,4);
+    if(!color){
+      ctx.save();
+      ctx.beginPath(); ctx.rect(margin+12,ruleY+9,10,70); ctx.clip();
+      ctx.strokeStyle="#ffdb8166"; ctx.lineWidth=3;
+      ctx.beginPath();
+      for(let offset=0;offset<74;offset+=10){
+        ctx.moveTo(margin+12,ruleY+offset);
+        ctx.lineTo(margin+22,ruleY+offset+10);
+      }
+      ctx.stroke(); ctx.restore();
+    }
+    text(ruleTitle,margin+25,ruleY+26,24,color?muted:gold,inside-50);
+    text(ruleText,margin+25,ruleY+62,23,cream,inside-50,"left",400);
+  }
+  const rules=[record.mono!=null?L("หัวหน้ายิมธาตุ","Gym Leader · ")+tn(record.mono):null,...record.fields].filter(Boolean);
+  if(rules.length) text(rules.join("  ·  "),margin,grid+teamHeight+137,22,muted,inside);
+  ctx.strokeStyle="#dfb96c88"; ctx.lineWidth=2; ctx.beginPath();
+  ctx.moveTo(margin,footer-24); ctx.lineTo(width-margin,footer-24); ctx.stroke();
+  text("choice-cursed-draft.vercel.app",margin,footer,22,cream,inside*.61);
+  text(L("ผลรายงานโดยผู้เล่น","Self-reported results"),width-margin,footer,20,muted,inside*.37,"right",400);
+  return canvas;
+}
+async function rkSaveCard(r,format){
+  const card=await drawRankedCard(r,format);
+  const blob=await new Promise(resolve=>card.toBlob(resolve,"image/png"));
+  if(blob) rkDownload(blob,rkCardFilename(r,format));
 }
 $("rkGoal").addEventListener("change",e=>{rkDB.goal=e.target.value;rkSave();rkRender();});
 $("rkModeGoal").addEventListener("change",e=>{rkDB.goal=e.target.value;rkSave();rkRender();});
