@@ -1817,7 +1817,6 @@ function applyLang(){ renderBbBtn(); renderGuideBtn();
   $("mute").textContent=L("เสียง: ","Sound: ")+(MUTE?L("ปิด","off"):L("เปิด","on"));
   $("bgm").textContent=bgmLabel();
   set(".mid > .note","ช่องที่เป็นธาตุนี้ติดสถานะ Knock Off ห้ามถือไอเทม","Slots of this type have Knock Off: no held item");
-  set("#win > span","แบทเทิลจบแล้ว ใครชนะ?","Battle over. Who won?");
   const tl=document.querySelector(".trow"); if(tl) tl.firstChild.nodeValue=L("เวลาจัดทีม ","Team time ");
   [...$("tmin").options].forEach(o=>o.textContent=o.value+L(" นาที"," min"));
   set("#hclear","ล้างคะแนนและประวัติ","Clear score and log");
@@ -1994,13 +1993,17 @@ function drawHist(){
     const k=document.createElement("span"); k.textContent=(r.mode&&MODES[r.mode]?MODES[r.mode]+" · ":"")+(r.solo?L("Solo · ","Solo · "):"")+(r.col?L("สี","Color"):"Knock Off:"); hd.appendChild(k); if(!r.col&&r.curse!=null) hd.appendChild(pill(r.curse));
     if(!r.winner){const w=document.createElement("span"); w.textContent=L("· ยังไม่บันทึกผู้ชนะ","· no winner recorded"); hd.appendChild(w);}
     row.appendChild(hd);
-    for(const p of P){
+    for(const p of (r.solo&&r.style==="quick"?["A"]:P)){
       const t=document.createElement("div"); t.className="hteam";
       const nm=document.createElement("span"); nm.className="nm"; nm.textContent=r.names[p]; t.appendChild(nm);
       if(r.col&&Number.isInteger(r.col[p])&&COLORS[r.col[p]]){const c=document.createElement("span"); c.className="pill"; c.textContent=cn(r.col[p]); c.style.background=COLORS[r.col[p]][2]; c.style.color=COLORS[r.col[p]][3]?"#fff":"#1f2638"; t.appendChild(c);}
       else r.team[p].forEach(x=>{if(x!=null) t.appendChild(pill(x))});
       if(r.mono[p]!=null){const g=document.createElement("span"); g.textContent=L("หัวหน้ายิม","Gym Leader"); t.appendChild(g);}
-      if(r.winner===p){const w=document.createElement("span"); w.className="wtag"; w.textContent="WIN"; t.appendChild(w);}
+      if(r.solo?p==="A"&&r.winner:r.winner===p){
+        const w=document.createElement("span"); w.className="wtag";
+        w.textContent=r.solo?(r.winner==="A"?L("ชนะ Ranked","Ranked win"):L("แพ้ Ranked","Ranked loss")):"WIN";
+        t.appendChild(w);
+      }
       row.appendChild(t);
     }
     box.appendChild(row);
@@ -2054,10 +2057,14 @@ function gymResult(p){
   return p===g.L?L("🛡 "+pname(g.L)+" ป้องกันยิมสำเร็จ "+H.gymStreak+" ครั้งติด! รอบหน้ายังคุมยิมต่อ","🛡 "+pname(g.L)+" defended the gym "+H.gymStreak+" time"+(H.gymStreak>1?"s":"")+" in a row! They keep the gym next round")
     :L("🏅 "+pname(g.C)+" โค่นหัวหน้ายิมได้! รอบหน้าได้เป็นหัวหน้ายิมแทน","🏅 "+pname(g.C)+" beat the Gym Leader! They take over the gym next round");
 }
+function soloRankedResult(p){
+  return p==="A"?L("คุณชนะใน Ranked","You won in Ranked"):L("คุณแพ้ใน Ranked","You lost in Ranked");
+}
 function setWinner(p){
   const wasWin=!!S.winner;
   if(S.phase!=="done"||S.winner===p) return;
-  if(rkReady&&SOLO()&&!S.conceded){
+  const solo=SOLO();
+  if(rkReady&&solo&&!S.conceded){
     const recorded=rkFirstResult(p);
     if(S.ranked?.series&&!recorded) return;
   }
@@ -2065,8 +2072,9 @@ function setWinner(p){
   S.winner=p; H.score[p]++; winPop(p);
   if(H.series==="bo3"){H.ser[p]++; H.ser.last=other(p); H.ser.champ=H.ser[p]>=2?p:null;}
   if(!wasWin) achWin(p);
-  archive(); store(); render(); sfx("win");
+  archive(); store(); render(); sfx(solo&&p==="B"?"fail":"win");
   const gymMsg=gymResult(p);
+  if(solo) return;
   if(H.series==="tour"&&H.tour&&(!H.tour.champ||S.tourPrev)){
     if(S.tourPrev) H.tour=JSON.parse(S.tourPrev); else S.tourPrev=JSON.stringify(H.tour);
     const t=H.tour, mt=t.rounds[t.r][t.m], w=p==="A"?mt.a:mt.b; mt.w=w; t.m++;
@@ -2727,7 +2735,7 @@ function render(){
   else if(S.phase==="cmd"&&NET.on) s=L("คำสั่ง "+S.cmdN+"/"+S.maxCmd+": ทั้งสองฝ่ายเลือกคำสั่งพร้อมกันบนเครื่องตัวเอง แล้วเปิดพร้อมกัน","Command "+S.cmdN+"/"+S.maxCmd+": both sides choose at the same time on their own device, then reveal together");
   else if(S.phase==="cmd") s=L("คำสั่ง "+S.cmdN+"/"+S.maxCmd+": ส่งเครื่องให้ "+pname(S.picker)+" ให้ "+pname(other(S.picker))+" หันหน้าหนี แล้วกด COMMAND","Command "+S.cmdN+"/"+S.maxCmd+": hand the device to "+pname(S.picker)+". "+pname(other(S.picker))+" looks away. Then press COMMAND.");
   else s=L("ใช้คำสั่งครบแล้ว! กดเริ่มจับเวลา Team Preview มีเวลาจัดทีม "+mins()+" นาที จบแบทเทิลแล้วกดบันทึกว่าใครชนะ","All commands done! Start the Team Preview timer: "+mins()+" min to build teams. After the battle, record who won.");
-  setDialog(S.flash||s);
+  setDialog(soloDone&&S.winner?L("บันทึกผลแล้ว · ","Result saved · ")+soloRankedResult(S.winner):S.flash||s);
   document.body.classList.toggle("playing",S.phase!=="idle"); document.body.classList.toggle("over",S.phase==="done");
   const act=actSide();
   for(const q of P) document.body.classList.toggle("turn"+q,act===q);
@@ -2745,6 +2753,7 @@ function render(){
   $("resetTop").hidden=!S.round||(NET.on&&NET.role!=="host"); $("resetTop").disabled=rolling;
   $("undo").disabled=!U||rolling;
   $("win").hidden=S.phase!=="done";
+  $("win").firstElementChild.textContent=solo?L("ผลการเล่น Ranked เป็นอย่างไร?","How did your Ranked match go?"):L("แบทเทิลจบแล้ว ใครชนะ?","Battle over. Who won?");
   $("surr").hidden=solo||!(["cmd","done","ccmd"].includes(S.phase)&&!S.winner); $("surrL").textContent=L("ทีมแย่เกินไป? ยอมแพ้ได้ (อีกฝ่ายได้แต้ม รอบหน้าคุณเป็น Underdog)","Team too rough? Concede (they score, you're the Underdog next round)");
   for(const p of P) $("surr"+p).textContent=L("🏳 "+pname(p)+" ยอมแพ้","🏳 "+pname(p)+" concedes");
   for(const p of P){const b=$("win"+p); b.textContent=SOLO()?(p==="A"?L("✅ ฉันชนะ","✅ I won"):L("❌ ฉันแพ้","❌ I lost")):L(pname(p)+" ชนะ",pname(p)+" won"); b.classList.toggle("on",S.winner===p);}
@@ -3436,9 +3445,13 @@ function vsSplash(){
   v.append(a,b); v.insertAdjacentHTML("beforeend",'<i class="bolt"></i><b class="vt">VS</b>'); document.body.appendChild(v); setTimeout(()=>v.remove(),2200);
 }
 function winPop(p){
-  confetti(p==="A"?["#d92b34","#ff8a8f","#f6c61c","#fff"]:["#2c68d6","#8fb4ff","#f6c61c","#fff"],110); buzz([80,50,160]);
+  const solo=SOLO(), soloLoss=solo&&p==="B";
+  if(!soloLoss){confetti(p==="A"?["#d92b34","#ff8a8f","#f6c61c","#fff"]:["#2c68d6","#8fb4ff","#f6c61c","#fff"],110); buzz([80,50,160]);}
   if(still()) return;
-  const w=document.createElement("div"); w.className="winpop"; w.style.setProperty("--pc",p==="A"?"var(--red)":"var(--blue)"); w.innerHTML='<i class="wav">'+avatarSVG(avOf(p))+'</i>'; w.append("🏆 "+L(pname(p)+" ชนะ!",pname(p)+" wins!")); document.body.appendChild(w); setTimeout(()=>w.remove(),2500);
+  const w=document.createElement("div"); w.className="winpop"; w.style.setProperty("--pc",p==="A"?"var(--red)":"var(--blue)");
+  w.innerHTML='<i class="wav">'+avatarSVG(avOf(solo?"A":p))+'</i>';
+  w.append(solo?(soloLoss?"":"🏆 ")+soloRankedResult(p):"🏆 "+L(pname(p)+" ชนะ!",pname(p)+" wins!"));
+  document.body.appendChild(w); setTimeout(()=>w.remove(),2500);
 }
 // Card animations in the replay scene.
 function sceneFx(box,ev,tiles,hitKey){
