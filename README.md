@@ -16,6 +16,14 @@ Production: https://choice-cursed-draft.vercel.app
 - Save Ranked team PNGs in 4:5 for social feeds, 9:16 for Stories, 1:1 or 16:9. Export history as JSON and continue recording later on the same browser.
 - Completed mode switches archive the original round then reset transient state without erasing cumulative scores.
 
+## Creator Studio (Menu → 🎬 Creator Studio)
+
+- **Recording mode**: hides menus and pop-ups, lays the game out for 16:9 with a top bar (names, score, team code) and an optional camera box. Keys: Space draw/next, W win, L lose, R retake, C camera, G green camera box, Esc exit. `/?stream=1` opens straight into it.
+- **Dramatic reveal**: slots land one at a time with a drum roll; on by default in recording mode.
+- **Team codes (seeds)**: every draw gets a code such as `CUQ-7K3QXA` (mode, solo style, 6 characters). The same code with the same choices draws the same team. Retake redraws the current team until a result is recorded.
+- **OBS overlay**: `/?ov=CODE&lay=bar|side` is a transparent page fed by `api/overlay.js` (Upstash, 30-day feeds). `/?ov=local` reads the same browser without the server.
+- **Auto Shorts**: records a 1080×1920 clip (~15 s) of the finished team on a canvas with its sound (MP4 where the browser can, otherwise WebM).
+
 ## Development checks
 
 ```sh

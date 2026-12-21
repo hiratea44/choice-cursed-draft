@@ -966,9 +966,116 @@ body.solo-done .arena{grid-template-columns:minmax(0,1fr);grid-template-areas:"a
 .solo-done .mid>.logd{width:100%;text-align:left}
 .solo-done .mid>.logd summary{min-height:44px}
 
+/* ---------- Creator tools: seeds, dramatic reveal, recording mode, OBS overlay, Shorts ---------- */
+.seedline{margin:10px 0 0;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-family:var(--display);font-size:14px}
+.seedline code{font-family:var(--px);font-size:11px;letter-spacing:.08em;background:var(--ink);color:#ffdb81;padding:6px 9px;border-radius:8px}
+.seedline .btn{min-height:34px;padding:4px 10px;font-size:13px}
+.hlbox .ctrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+/* Dramatic reveal */
+body.drama.rolling .slot:not(.landed){filter:saturate(.35) brightness(.8)}
+.slot.slam{animation:slam .55s cubic-bezier(.2,1.6,.4,1);z-index:2}
+.slot.slamx{animation:slamx .8s cubic-bezier(.2,1.6,.4,1);z-index:3}
+.slot.slam::after,.slot.slamx::after{content:"";position:absolute;inset:-4px;border-radius:inherit;background:#fff;opacity:0;animation:flash .5s ease-out;pointer-events:none}
+@keyframes slam{0%{transform:scale(1.45) rotate(-3deg)}60%{transform:scale(.94)}100%{transform:none}}
+@keyframes slamx{0%{transform:scale(1.8) rotate(4deg)}35%{transform:scale(.9) rotate(-2deg)}55%{transform:translateX(-6px)}70%{transform:translateX(6px)}100%{transform:none}}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+.plate.slam{animation:slam .6s cubic-bezier(.2,1.6,.4,1)}
+/* Recording mode */
+.bcast,.cambox{display:none}
+body.stream{background:#10142a radial-gradient(#1d2547 1.2px,transparent 1.6px) 0 0/16px 16px}
+body.stream .wrap{max-width:none;width:100%;min-height:100vh;padding:14px 22px 22px;gap:14px}
+body.stream .ball,body.stream #steps,body.stream #cmpBar,body.stream #rankedPanel,body.stream .hist,body.stream #rulesBox,body.stream .fan,body.stream #achPop,body.stream #netToast,body.stream #soloRivalTeam,
+body.stream #timer,body.stream #hlBox,body.stream #win,body.stream #surr,body.stream #seedLine,body.stream.quick #roundScore,body.stream.quick .lane .row:has(>label[for^="bet"]){display:none!important}
+body.stream.quick .slot{min-height:clamp(130px,20vh,215px);font-size:clamp(28px,3.5vh,38px)}
+body.stream.quick .slot small{font-size:17px}
+body.stream .mid{padding-block:18px}
+body.stream .bcast{display:flex;align-items:center;gap:18px;background:linear-gradient(90deg,#d92b34,#a3141f 55%,#1f2638 55.2%);border:4px solid #0b0f1c;border-radius:16px;padding:10px 18px;color:#fff;box-shadow:0 6px 0 #0b0f1c}
+.bc-logo{font-family:var(--px);font-size:26px;line-height:1;text-shadow:3px 3px 0 #1f2638;white-space:nowrap}
+.bc-logo em{display:block;font-style:normal;font-size:10px;letter-spacing:.22em;margin-top:8px;color:#ffdb81}
+.bc-mid{flex:1;min-width:0;font-family:var(--display);font-weight:600;font-size:20px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc-mid small{display:block;font-weight:400;font-size:14px;opacity:.85}
+.bc-score{display:flex;align-items:center;gap:10px;background:#ffdb81;color:#1f2638;border-radius:12px;padding:4px 16px;font-family:var(--display);font-weight:700;font-size:30px;line-height:1.1}
+.bc-score small{display:block;font-size:11px;font-weight:600;text-align:center}
+.bc-score b{font-family:var(--px);font-size:26px}
+.bc-seed{font-family:var(--px);font-size:11px;color:#ffdb81;text-align:right;line-height:1.7;white-space:pre-line}
+.bc-seed:empty{display:none}
+body.stream .dialog{font-size:22px;padding:14px 20px;min-height:0}
+html body.stream.stream .arena{grid-template-columns:minmax(0,1fr) minmax(250px,300px) minmax(0,1fr);grid-template-areas:"a mid b";align-items:start}
+html body.stream.stream.quick .arena{grid-template-columns:minmax(0,1.8fr) minmax(280px,1fr);grid-template-areas:"a mid"}
+body.stream .slots{gap:14px}
+body.stream .slot{min-height:150px;font-size:30px;border-radius:14px}
+body.stream .slot small{font-size:15px}
+body.stream .lane-head{font-size:22px}
+body.stream .fab{opacity:0;transition:opacity .25s}
+body.stream.dock .fab,body.stream .fab:hover,body.stream .fab:focus-within{opacity:1}
+body.stream.cam .cambox{display:flex;position:fixed;right:22px;bottom:22px;width:min(28vw,480px);aspect-ratio:16/9;border:4px dashed #ffdb81;border-radius:16px;background:#0b0f1c99;color:#ffdb81;font-family:var(--px);font-size:12px;align-items:center;justify-content:center;z-index:8;pointer-events:none}
+body.stream.cam.greencam .cambox{background:#00b140;border-style:solid}
+body.stream.cam .wrap{padding-bottom:calc(min(28vw,480px)*9/16 + 40px)}
+/* Creator Studio dialog */
+.studio{max-width:640px;width:100%;text-align:left}
+.studio h2{text-align:center}
+.st-sec{border-top:3px dashed var(--edge);padding:12px 0 4px}
+.st-sec h3{margin:0 0 2px;font-family:var(--display);font-size:18px}
+.st-sec p{margin:0 0 8px;font-size:14px;color:var(--muted)}
+.st-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.st-row input,.st-row select{min-height:42px;border:3px solid var(--ink);border-radius:10px;padding:4px 10px;font:600 15px var(--display);background:#fff;color:var(--ink)}
+.st-row input{flex:1;min-width:160px}
+#stSeedIn{font-family:var(--px);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.st-row code{font-family:var(--px);font-size:12px;background:var(--ink);color:#ffdb81;padding:10px 12px;border-radius:8px}
+.st-keys{font-size:13px!important}
+.st-keys kbd{font-family:var(--px);font-size:10px;background:var(--ink);color:#fff;padding:2px 6px;border-radius:5px;margin:0 2px}
+.btn.on{background:var(--green);color:#fff}
+.shorts{max-width:560px;width:100%;text-align:center}
+.sh-stage{margin:8px auto;width:min(100%,300px);aspect-ratio:9/16;border:4px solid var(--ink);border-radius:14px;overflow:hidden;background:#0b0f1c}
+.sh-stage canvas,.sh-stage video{width:100%;height:100%;display:block;object-fit:contain}
+#shDl{text-decoration:none;display:inline-flex;align-items:center}
+.sh-bar{width:100%;height:12px;border:3px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff;margin:8px 0}
+.sh-bar i{display:block;height:100%;width:0;background:var(--green);transition:width .2s linear}
+/* OBS overlay page (/?ov=CODE) */
+html.ovmode,body.ovmode{background:transparent!important;overflow:hidden}
+body.ovmode>*:not(#ovRoot){display:none!important}
+.ov{position:fixed;inset:0;font-family:var(--display);color:#fff;pointer-events:none}
+.ov-wait{position:absolute;left:24px;bottom:24px;background:#0b0f1ccc;padding:10px 16px;border-radius:12px;font-size:20px}
+.ovp{background:linear-gradient(160deg,#1f2a4dee,#11162cee);border:3px solid #ffdb81;border-radius:18px;box-shadow:0 8px 24px #0008}
+.ov-bar .ovwrap{position:absolute;left:24px;right:24px;bottom:24px;display:flex;gap:16px;align-items:stretch;padding:14px}
+.ov-side .ovwrap{position:absolute;top:24px;right:24px;bottom:24px;width:380px;display:flex;flex-direction:column;gap:12px;padding:16px}
+.ovinfo{display:flex;flex-direction:column;justify-content:center;min-width:220px}
+.ovinfo .lg{font-family:var(--px);font-size:22px;color:#ffdb81;text-shadow:3px 3px 0 #000}
+.ovinfo .md{font-weight:700;font-size:22px;line-height:1.2;margin-top:6px}
+.ovinfo .nm{font-size:16px;opacity:.85}
+.ovsides{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.ovside{display:flex;align-items:center;gap:10px}
+.ovside .who{font-weight:700;font-size:15px;writing-mode:vertical-rl;transform:rotate(180deg);opacity:.8}
+.ovtiles{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.ov-side .ovtiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ov-side .ovside .who{writing-mode:initial;transform:none}
+.ov-side .ovside{flex-direction:column;align-items:stretch}
+.ovt{position:relative;border-radius:14px;padding:8px 6px 10px;text-align:center;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 55%,#000));border:3px solid #0b0f1c;box-shadow:inset 0 0 0 2px #ffffff55}
+.ovt .bd{width:64%;max-width:78px;margin:0 auto;aspect-ratio:1}
+.ovt .bd svg{width:100%;height:100%}
+.ovt b{display:block;font-size:19px;line-height:1.1;margin-top:2px;text-shadow:2px 2px 0 #0008}
+.ovt .tg{position:absolute;top:-8px;right:-6px;font-family:var(--px);font-size:9px;padding:4px 6px;border-radius:7px;background:#e0343c;border:2px solid #0b0f1c}
+.ovt .tg.te{background:#3fb7e8;right:auto;left:-6px}
+.ovt.hid{--c:#2a3150}
+.ovt.hid .q{font-family:var(--px);font-size:34px;line-height:2.1;color:#ffdb81}
+.ovt.spin{animation:ovspin .5s linear infinite}
+.ovt.in{animation:ovin .5s cubic-bezier(.2,1.6,.4,1) both;animation-delay:var(--d,0s)}
+@keyframes ovspin{0%{filter:hue-rotate(0)}100%{filter:hue-rotate(360deg)}}
+@keyframes ovin{0%{transform:scale(1.6);opacity:0}100%{transform:none;opacity:1}}
+.ovcol{grid-column:1/-1;border-radius:14px;padding:18px;text-align:center;font-size:30px;font-weight:700;border:3px solid #0b0f1c}
+.ovko{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:130px;text-align:center}
+.ovko .lb{font-family:var(--px);font-size:10px;color:#ffdb81}
+.ovko .pl{border-radius:12px;padding:6px 12px;font-weight:700;font-size:20px;border:3px solid #0b0f1c}
+.ovko .fl{font-size:13px;opacity:.9;max-width:180px}
+.ovsc{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#ffdb81;color:#1f2638;border-radius:14px;padding:8px 16px;min-width:150px}
+.ovsc .lb{font-size:12px;font-weight:700}
+.ovsc .n{font-family:var(--px);font-size:30px;line-height:1.4}
+.ovsc .sd{font-family:var(--px);font-size:8px;opacity:.8}
+
 </style>
 
 <div class="wrap" id="wrap">
+  <div class="bcast" id="bcast" aria-hidden="true"><div class="bc-logo">CHOICE<em id="bcMode"></em></div><div class="bc-mid" id="bcMid"></div><div class="bc-score" id="bcScore"></div><div class="bc-seed" id="bcSeed"></div></div>
   <header class="ball">
     <div class="ball-top">
       <div class="eyebrow">18 TYPES · 6 SLOTS · 2 TRAINERS</div>
@@ -1011,7 +1118,8 @@ body.solo-done .arena{grid-template-columns:minmax(0,1fr);grid-template-areas:"a
       <p id="soloTeamRule" hidden></p>
       <details id="soloRivalTeam" hidden><summary></summary></details>
       <p class="verdict" id="verdict" hidden></p>
-      <div class="hlbox" id="hlBox" hidden><p class="hlquip" id="hlQuip"></p><button class="px lbl hltog" id="hlTog" type="button" aria-controls="hlList">HIGHLIGHTS</button><ul id="hlList"></ul><button id="hlShot" class="btn" type="button">📸 บันทึกรูปสรุป</button><button id="hlPreMatch" class="btn" type="button" hidden></button></div>
+      <p class="seedline" id="seedLine" hidden><span id="seedLbl"></span><code id="seedCode"></code><button id="seedCopy" class="btn" type="button"></button></p>
+      <div class="hlbox" id="hlBox" hidden><p class="hlquip" id="hlQuip"></p><button class="px lbl hltog" id="hlTog" type="button" aria-controls="hlList">HIGHLIGHTS</button><ul id="hlList"></ul><button id="hlShot" class="btn" type="button">📸 บันทึกรูปสรุป</button><button id="hlPreMatch" class="btn" type="button" hidden></button><div class="ctrow"><button id="hlShorts" class="btn" type="button" hidden></button><button id="hlRetake" class="btn" type="button" hidden></button></div></div>
       <div class="timer" id="timer" hidden>
         <div class="px lbl" data-l="tp">TEAM PREVIEW</div>
         <div class="hp"><b class="px">TIME</b><div class="hpbar"><i id="hpfill"></i></div></div>
@@ -1068,6 +1176,7 @@ body.solo-done .arena{grid-template-columns:minmax(0,1fr);grid-template-areas:"a
   <div class="fab" id="fab"><button id="fabUndo" class="btn" type="button" aria-label="Undo">↶</button><button id="fabMain" class="btn" type="button"></button><button id="fabAlt" class="btn" type="button" hidden></button></div>
   <p class="fan">กติกาแฟนเมดสำหรับเล่นกับเพื่อน ไม่เกี่ยวข้องกับเจ้าของลิขสิทธิ์เกม</p>
 </div>
+<div class="cambox" id="camBox" aria-hidden="true">CAM</div>
 
 <div class="veil" id="veil" hidden role="alertdialog" aria-modal="true" aria-labelledby="chTitle" aria-describedby="chText">
   <div class="box card">
@@ -1136,9 +1245,39 @@ body.solo-done .arena{grid-template-columns:minmax(0,1fr);grid-template-areas:"a
       <button id="bbBtn" class="btn" type="button">🎖 สมุดเข็มกลัด</button>
       <button id="mMode" class="btn cmponly" type="button">🎮 เปลี่ยนโหมด</button>
       <button id="mLink" class="btn cmponly" type="button">🔗 Link Battle</button>
+      <button id="studioBtn" class="btn" type="button">🎬 สตูดิโอครีเอเตอร์</button>
       <button id="reset" class="btn resetbtn" type="button" disabled>🔄 เริ่มใหม่ (รีเซ็ต)</button>
     </div>
     <button id="menuClose" class="btn" type="button">ปิด</button>
+  </div>
+</div>
+
+<div class="veil" id="studioVeil" hidden role="dialog" aria-modal="true" aria-labelledby="stTitle">
+  <div class="box card studio">
+    <div class="px lbl">CREATOR STUDIO</div>
+    <h2 id="stTitle"></h2>
+    <section class="st-sec"><h3 id="stRecH"></h3><p id="stRecP"></p>
+      <div class="st-row"><button id="stStream" class="btn" type="button"></button><button id="stDrama" class="btn" type="button"></button><button id="stCam" class="btn" type="button"></button><button id="stGreen" class="btn" type="button"></button></div>
+      <p class="st-keys" id="stKeys"></p></section>
+    <section class="st-sec"><h3 id="stSeedH"></h3><p id="stSeedP"></p>
+      <div class="st-row"><code id="stSeedNow"></code><button id="stSeedCopy" class="btn" type="button"></button><button id="stRetake" class="btn" type="button"></button></div>
+      <div class="st-row"><input id="stSeedIn" maxlength="12" autocomplete="off" spellcheck="false" aria-label="Team code"><button id="stSeedGo" class="btn" type="button"></button></div></section>
+    <section class="st-sec"><h3 id="stOvH"></h3><p id="stOvP"></p>
+      <div class="st-row"><button id="stOvOn" class="btn" type="button"></button><select id="stOvLay" aria-label="Overlay layout"><option value="bar"></option><option value="side"></option></select></div>
+      <div class="st-row" id="stOvUrlRow" hidden><input id="stOvUrl" readonly aria-label="Overlay link"><button id="stOvCopy" class="btn" type="button"></button><button id="stOvOpen" class="btn" type="button"></button></div>
+      <p id="stOvNote" class="ctag"></p></section>
+    <section class="st-sec"><h3 id="stShH"></h3><p id="stShP"></p>
+      <div class="st-row"><button id="stShorts" class="btn" type="button"></button></div></section>
+    <button id="stClose" class="btn" type="button"></button>
+  </div>
+</div>
+<div class="veil" id="shortsVeil" hidden role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <div class="box card shorts">
+    <div class="px lbl">SHORTS 9:16</div>
+    <h2 id="shTitle"></h2><p id="shText"></p>
+    <div class="sh-stage"><canvas id="shCanvas" width="1080" height="1920"></canvas><video id="shVideo" controls playsinline hidden></video></div>
+    <div class="sh-bar"><i id="shFill"></i></div>
+    <div class="st-row" style="justify-content:center"><a id="shDl" class="btn" hidden></a><button id="shShare" class="btn" type="button" hidden></button><button id="shAgain" class="btn" type="button" hidden></button><button id="shClose" class="btn" type="button"></button></div>
   </div>
 </div>
 
@@ -1333,6 +1472,7 @@ body.solo-done .arena{grid-template-columns:minmax(0,1fr);grid-template-areas:"a
 </div>
 
 <script>
+window.__ovmode=/[?&]ov=/.test(location.search);
 // Safety net: if start-up ever fails (for example on old saved data), say so and offer a clean restart instead of a frozen page.
 window.__booted=false;
 window.addEventListener("error",function(ev){
@@ -1842,8 +1982,20 @@ function applyLang(){ renderBbBtn(); renderGuideBtn();
   [...$("tvGrid").children,...$("tcGrid").children].forEach(b=>b.textContent=tn(+b.dataset.t));
 }
 
+// Seeds: while a draw runs, pick() reads a generator seeded by the round's team code, so the same code draws the same team.
+let RNG=null, NEXTSEED=null, RETAKE=false;
+const SEED_ABC="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const SEED_PFX={cursed:"CU",double:"DC",shadow:"SH",chaos:"WF",box:"GS",color:"CO",gym:"GY"};
+function seedRng(core){let h=2166136261; for(const ch of String(core)){h^=ch.charCodeAt(0); h=Math.imul(h,16777619);} let a=h>>>0;
+  return ()=>{a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296;};}
+function newSeedCore(){const b=new Uint8Array(6); crypto.getRandomValues(b); return [...b].map(x=>SEED_ABC[x&31]).join("");}
+const koOf=core=>Math.floor(seedRng(core+"/ko")()*TYPES.length);
+function seedCode(core){return (SEED_PFX[H.mode]||"XX")+(SOLO()?(QUICK()?"Q":"J"):"")+"-"+core;}
+function parseSeed(v){const m=String(v||"").toUpperCase().replace(/\s/g,"").match(/^([A-Z]{2})([QJ]?)-?([A-Z2-9]{6})$/); if(!m) return null;
+  const mode=Object.keys(SEED_PFX).find(k=>SEED_PFX[k]===m[1]); return mode?{mode,solo:!!m[2],quick:m[2]==="Q",core:m[3]}:null;}
 // Unbiased pick: rejection sampling over crypto bytes.
 function pick(n=TYPES.length){
+  if(RNG) return Math.floor(RNG()*n);
   const lim=256-(256%n), b=new Uint8Array(1);
   do{crypto.getRandomValues(b)}while(b[0]>=lim);
   return b[0]%n;
@@ -1952,7 +2104,7 @@ function setDialog(t){
 /* ---------- Per-viewer memory: score, history, sound, timer and language ---------- */
 let H={score:{A:0,B:0},rounds:[],mute:false,mins:2,lang:"th",series:"bo1",ser:{A:0,B:0,last:null,champ:null},koth:{champ:null,streak:0,best:{name:"",n:0}}};
 try{const j=JSON.parse(localStorage.getItem("choiceCD")||"null"); if(j&&j.score&&Array.isArray(j.rounds)) H=Object.assign(H,j);}catch(e){}
-function store(){if(NET.on&&NET.role!=="host") return; try{localStorage.setItem("choiceCD",JSON.stringify(H))}catch(e){}}
+function store(){if(window.__ovmode||(NET.on&&NET.role!=="host")) return; try{localStorage.setItem("choiceCD",JSON.stringify(H))}catch(e){}}
 LANG=H.lang==="en"?"en":"th";
 let U=null;   // one-step undo snapshot
 function saveUndo(){U={S:JSON.parse(JSON.stringify(S)),log:{A:$("logA").textContent,B:$("logB").textContent},say:{A:$("sayA").textContent,B:$("sayB").textContent}};}
@@ -2610,7 +2762,7 @@ function render(){
   const rolling=S.phase==="rolling", live=S.phase!=="idle"&&!rolling&&!DRAFTPH.includes(S.phase), d=S.draft;
   const solo=SOLO(), soloDone=solo&&S.phase==="done";
   document.body.classList.toggle("rolling",rolling);
-  if((S.phase==="idle"||S.phase==="done")&&S.nextKO==null&&!SAFARI()) S.nextKO=pick();
+  if((S.phase==="idle"||S.phase==="done")&&S.nextKO==null&&!SAFARI()){if(!S.nextSeed) S.nextSeed=newSeedCore(); S.nextKO=koOf(S.nextSeed);}
   const c=$("curse"), kshow=S.curse!=null?S.curse:S.phase==="idle"&&!SAFARI()?S.nextKO:null; if(kshow==null) blank(c); else paint(c,kshow,false);
   $("koTag").textContent=CT("ko");
   $("itemBtn").hidden=true;
@@ -2741,6 +2893,7 @@ function render(){
   for(const q of P) document.body.classList.toggle("turn"+q,act===q);
   $("timer").hidden=S.phase!=="done";
   $("hlBox").hidden=S.phase!=="done";
+  if(window.__ct) renderCreator();
   if(S.phase==="done"){const lines=hlLines(); $("hlQuip").textContent=quipLine(); $("hlList").innerHTML=lines.map(t=>"<li>"+t.replace(/</g,"&lt;")+"</li>").join(""); $("hlShot").textContent=soloDone?L("📸 เซฟภาพทีม","📸 Save team image"):L("📸 บันทึกรูปสรุป","📸 Save the result card");
     // Folded on phones and tablets so the teams stay near the top; open on a computer.
     const hs=render.hl||(render.hl={}); if(hs.r!==S.round){hs.r=S.round; hs.open=!mqCmp().matches;}
@@ -2926,7 +3079,7 @@ $("mMode").addEventListener("click",()=>{modal("menuVeil",false); openModes(); s
 $("mLink").addEventListener("click",()=>{modal("menuVeil",false); openLobby();});
 
 /* ---------- Command wizard: one big step at a time ---------- */
-const anyVeil=()=>["avVeil","achVeil","bbVeil","titleVeil","gymVeil","resetVeil","lobbyVeil","colorVeil","tourVeil2","trophyVeil","tradeVeil","fieldVeil","tourVeil","menuVeil","modeVeil","rvVeil","veil","teraVeil","chartVeil","imgVeil","fsVeil","cmdVeil"].some(id=>$(id)&&!$(id).hidden);
+const anyVeil=()=>["avVeil","achVeil","bbVeil","titleVeil","gymVeil","resetVeil","lobbyVeil","colorVeil","tourVeil2","trophyVeil","tradeVeil","fieldVeil","tourVeil","menuVeil","modeVeil","rvVeil","veil","teraVeil","chartVeil","imgVeil","fsVeil","cmdVeil","studioVeil","shortsVeil"].some(id=>$(id)&&!$(id).hidden);
 function slotBtn(q,i,sel,dis,fn){
   const b=document.createElement("button"); b.type="button"; b.className="sbtn"+(sel?" sel":"");
   const t=S.team[q][i], hid=isHid(q,i);
@@ -3224,7 +3377,7 @@ function tone(f,at,dur,type="square",vol=.07,f2){
     const o=AC.createOscillator(), g=AC.createGain(), t=AC.currentTime+at;
     o.type=type; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+dur);
     g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    o.connect(g); g.connect(OUTN||AC.destination); o.start(t); o.stop(t+dur+.02);
+    o.connect(g); g.connect(OUTN||fxOut()); o.start(t); o.stop(t+dur+.02);
   }catch(e){}
 }
 let NB=null;   // shared white-noise buffer
@@ -3234,7 +3387,7 @@ function noise(at,dur,vol,f1,f2,q=1,type="bandpass"){
     const s=AC.createBufferSource(), f=AC.createBiquadFilter(), g=AC.createGain(), t=AC.currentTime+at;
     s.buffer=NB; f.type=type; f.Q.value=q; f.frequency.setValueAtTime(f1,t); f.frequency.exponentialRampToValueAtTime(f2,t+dur);
     g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+Math.min(.08,dur/3)); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    s.connect(f); f.connect(g); g.connect(OUTN||AC.destination); s.start(t); s.stop(t+dur+.05);
+    s.connect(f); f.connect(g); g.connect(OUTN||fxOut()); s.start(t); s.stop(t+dur+.05);
   }catch(e){}
 }
 function vib(f,at,dur,type,vol,f2,rate,depth){
@@ -3243,7 +3396,7 @@ function vib(f,at,dur,type,vol,f2,rate,depth){
     o.type=type; o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f2,t+dur);
     l.frequency.value=rate; lg.gain.value=depth; l.connect(lg); lg.connect(o.frequency);
     g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.06); g.gain.setValueAtTime(vol,t+dur*.6); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    o.connect(g); g.connect(AC.destination); o.start(t); l.start(t); o.stop(t+dur+.05); l.stop(t+dur+.05);
+    o.connect(g); g.connect(fxOut()); o.start(t); l.start(t); o.stop(t+dur+.05); l.stop(t+dur+.05);
   }catch(e){}
 }
 const SFX_EXTRA={
@@ -3330,7 +3483,7 @@ const SONGKEYS=Object.keys(SONGS);
 // Minor chords: the bars whose chord root sits at these semitones above the key use a minor third.
 const MINOR={meadow:[9,4],bazaar:[9],rival:[0,5],countdown:[0],lounge:[9],champion:[9]};
 for(const k of SONGKEYS){const s=SONGS[k]; s.mel=s.mel.map(b=>b.split(" ")); s.bass=s.bass.split(" "); s.dr=s.dr.split(" ");}
-let MBUS=null, OUTN=null;   // music bus (quieter, separate from effects); OUTN redirects tone()/noise() while music schedules
+let MBUS=null, OUTN=null, FXN=null;   // music bus (quieter, separate from effects); OUTN redirects tone()/noise() while music schedules
 function musicBus(){ if(!MBUS){MBUS=AC.createGain(); MBUS.gain.value=.55; MBUS.connect(AC.destination);} return MBUS; }
 function bgSong(){
   if(typeof S==="undefined") return null;
@@ -3503,7 +3656,7 @@ $("tmin").addEventListener("change",()=>{if(netBlock("host")){$("tmin").value=St
 
 /* ---------- Surprise Gym: 4+ of one type makes that team a Gym Leader. The badge must be accepted. ---------- */
 function checkChosen(){
-  const p=P.find(q=>S.mono[q]==null&&monoType(q)!=null), v=$("veil");
+  const p=(QUICK()?["A"]:P).find(q=>S.mono[q]==null&&monoType(q)!=null), v=$("veil");   // draw-and-go has no rival, so only your own team can turn into a gym
   if(!p){v.hidden=true; $("wrap").inert=false; if(S.gb&&!S.gbShown){S.gbShown=true; vsSplash();} if(SOLO()&&S.phase==="done") mobileLay(null); return}
   const t=monoType(p), n=S.team[p].filter(x=>x===t).length, o=pname(other(p));
   v.dataset.p=p; $("chBadge").innerHTML=badgeSVG(t);
@@ -3572,6 +3725,17 @@ function settle(bets){
   startCmd();
 }
 function roll(){
+  if(S.phase==="rolling"||DRAFTPH.includes(S.phase)) return;
+  let core=S.nextSeed||newSeedCore();
+  if(NEXTSEED){core=NEXTSEED; NEXTSEED=null;}
+  if(!SAFARI()){S.nextSeed=core; S.nextKO=koOf(core);}
+  const id0=S.id, code=seedCode(core);
+  RNG=seedRng(core);
+  try{rollCore();} finally{RNG=null; RETAKE=false;}
+  if(S.id!==id0){S.seed=code; S.seedCore=core; if(window.__ct) renderCreator();}
+}
+function rollCore(){
+  const RR=RNG;
   if(NET.on&&NET.role==="host"&&!NET.applying){ const w=netWaitText(); if(w&&(netNoGuest()||!NOFS())){toast(w); if(netNoGuest()) openLobby(); return;} }
   if(S.phase==="rolling"||DRAFTPH.includes(S.phase)) return;
   const quick=QUICK();
@@ -3589,10 +3753,10 @@ function roll(){
     setDialog(L("ยังสุ่มไม่ได้! "+who+" ต้องใช้ Future Sight ทายธาตุก่อน","Can't draw yet! "+who+" must make a Future Sight guess first."));
     $("bet"+missing[0]).focus(); return;
   }
-  stopTimer(); archive(); U=null; sfx("catch"); countDraw(modeKey());
+  stopTimer(); if(!RETAKE){archive(); countDraw(modeKey());} U=null; sfx("catch");
   const under=seriesStart()||H.surrUnder||null; H.surrUnder=null; if(H.koth) H.koth.next=null;
   const preKO=SAFARI()?null:S.nextKO;
-  S=fresh(S.round+1); S.id=Date.now(); S.under=under; S.bets=bets;
+  S=fresh(S.round+(RETAKE?0:1)); S.id=Date.now(); S.under=under; S.bets=bets;
   if(SOLO()) S.ranked=rkDB.goal==="rotate"
     ?{style:quick?"quick":"jinx",goal:"single",series:rotation?.id||String(S.id)}
     :{style:quick?"quick":"jinx",goal:rkDB.goal};
@@ -3625,7 +3789,7 @@ function roll(){
   S.phase="rolling";
   // Type attraction: each slot after the first has a 15% chance to repeat a type the team already has.
   // Roll how many types the team gets from TYPE_ODDS, pick that many different types, then fill the rest of the slots from them.
-  const ban=NOFS()||quick?{A:null,B:null}:{A:BAN.A,B:BAN.B}; BAN={A:null,B:null};
+  const ban=NOFS()||quick?{A:null,B:null}:{A:BAN.A,B:BAN.B}; BAN={A:null,B:null}; S.banUsed=ban;
   const draw=(no)=>{let r=pick(100), k=0; while(r>=TYPE_ODDS[k]){r-=TYPE_ODDS[k]; k++;} k++;
     const ts=shuffle([...Array(TYPES.length).keys()].filter(t=>!(no||[]).includes(t))).slice(0,k), a=ts.slice(); while(a.length<N) a.push(ts[pick(k)]); return shuffle(a);};
   const tA=draw(MIRROR()?[ban.A,ban.B]:[ban.A]), team={A:tA,B:MIRROR()?tA.slice():draw([ban.B])}, curse=preKO!=null?preKO:pick();
@@ -3636,7 +3800,8 @@ function roll(){
   if(preF&&preF.includes("smoke")) for(const p of P) preHid[p]=shuffle([0,1,2,3,4,5]).slice(0,2);
   if(!(preF&&preF.includes("king"))) for(const p of P) if(S.hex[p]==="smoke"){const c=shuffle([0,1,2,3,4,5].filter(i=>!preHid[p].includes(i))).slice(0,2); preHid[p]=preHid[p].concat(c);}
   render();
-  const done=()=>{
+  const done=()=>{RNG=RR; try{doneCore();} finally{RNG=null;} if(dr) setTimeout(curseSlam,350);};
+  const doneCore=()=>{
     S.team=team; S.curse=curse;
     for(const p of P) if(S.hex[p]==="embargo"){ if(!S.gko) S.gko={A:[],B:[]}; const c=[0,1,2,3,4,5].filter(i=>!koAt(p,i)); if(c.length) S.gko[p].push(c[pick(c.length)]); }
     if(HARD()&&H.mode==="cursed"){S.koX=(H.koStack||[]).filter(t=>t!==curse).slice(0,2); H.koStack=[curse].concat(S.koX).slice(0,2); store();} else if(H.koStack&&H.koStack.length){H.koStack=[]; store();}
@@ -3652,14 +3817,19 @@ function roll(){
     render(); jingle("round"); if(P.some(q=>S.mono[q]==null&&nearGym(q)!=null)) setTimeout(()=>sfx("tension"),350);
     if(CHAOS()) openFields(); else checkChosen();
   };
+  const dr=DRAMA(), qk=QUICK();
   if(still()){done(); return}
   let left=N*2;
+  // Dramatic reveal: one slot at a time (interleaved A/B in two-player), with a longer wait before the last one.
+  const landAt=(p,i)=>!dr?1500+i*220:qk?(p==="B"?1500+i*120:1700+i*780+(i===N-1?700:0)):1700+(2*i+(p==="B"?1:0))*430+(i===N-1?600:0);
+  if(dr) dramaSound((qk?["A"]:P).flatMap(p=>[...Array(N).keys()].map(i=>landAt(p,i))));
   P.forEach(p=>els[p].forEach((el,i)=>{
     const spin=setInterval(()=>paint(el,Math.floor(Math.random()*TYPES.length)),70);
-    setTimeout(()=>{clearInterval(spin); bump(el);
+    if(dr) el.classList.remove("landed");
+    setTimeout(()=>{clearInterval(spin); bump(el); if(dr&&(p==="A"||!qk)) slam(el,i===N-1);
       if(preHid[p].includes(i)){ blank(el); el.classList.add("hid"); el.innerHTML="?<small>HIDDEN</small>"; } else { paint(el,team[p][i]); typeFx(el,team[p][i],p==="B"); }
-      if(!MUTE&&audio()){const rep=!preHid[p].includes(i)&&team[p].slice(0,i).includes(team[p][i]); if(rep) tone(130,0,.18,"square",.07,90); else tone(392*Math.pow(2,(i+(p==="B"?.5:0))/7),0,.12,"triangle",.07);}
-      if(--left===0) done()},1500+i*220);
+      if(!dr&&!MUTE&&audio()){const rep=!preHid[p].includes(i)&&team[p].slice(0,i).includes(team[p][i]); if(rep) tone(130,0,.18,"square",.07,90); else tone(392*Math.pow(2,(i+(p==="B"?.5:0))/7),0,.12,"triangle",.07);}
+      if(--left===0) done()},landAt(p,i));
   }));
 }
 function mirrorDiff(){const a=counts(S.team.A.filter(x=>x!=null)), b=counts(S.team.B.filter(x=>x!=null)); let d=0; for(const k in a) d+=Math.max(0,a[k]-(b[k]||0)); return d;}
@@ -4121,7 +4291,7 @@ function supportCard(p,c,x,out,copy){
   const tag=copy?"Copycat → ":"";
   const redraw=(q,i)=>{ const was=S.team[q][i]; let n; do{n=pick()}while(n===was); S.team[q][i]=n; S.gift[q][i]=null; S.teraMark[q]=S.teraMark[q].filter(y=>y!==i); out.bump.push([q,i]); return [was,n];};
   const top=q=>{const cc=counts(S.team[q].filter(t=>t!=null)), mx=Math.max(...Object.values(cc)), t=Object.keys(cc).filter(k=>cc[k]===mx).map(Number); return {t:t[pick(t.length)],mx,cc};};
-  if(c==="raindance"){ const was=S.curse; let n; do{n=pick()}while(n===was||n===S.curse2); S.curse=n; S.nextKO=null;
+  if(c==="raindance"){ const was=S.curse; let n; do{n=pick()}while(n===was||n===S.curse2); S.curse=n; S.nextKO=null; S.nextSeed=null;
     out.lines.push(L(pname(p)+" "+tag+"ใช้ Rain Dance! Knock Off เปลี่ยนเป็นธาตุ"+tn(n),pname(p)+" "+tag+"used Rain Dance! Knock Off is now "+tn(n))); out.sfx.push("rain");
     P.forEach(q=>addLog(q,L("Rain Dance: Knock Off "+tn(was)+" → "+tn(n),"Rain Dance: Knock Off "+tn(was)+" → "+tn(n))));
     return push(["A","B"],[],L("ฝนตกหนักจนล้างคำสาปเดิม Knock Off เปลี่ยนจากธาตุ"+tn(was)+" เป็นธาตุ"+tn(n)+" มีผลกับทั้งสองทีม","The rain washed the old curse away: Knock Off changed from "+tn(was)+" to "+tn(n)+" for both teams."));}
@@ -5544,10 +5714,425 @@ $("rkStart").addEventListener("click",()=>{
 });
 rkReady=true;
 
+
+/* ================= Creator tools =================
+   Seeds (every draw has a team code), dramatic reveal, recording mode, OBS overlay, Shorts recorder. */
+const STREAM=()=>document.body.classList.contains("stream");
+const DRAMA=()=>!still()&&(!!H.drama||STREAM());
+function slam(el,last){el.classList.remove("slam","slamx"); void el.offsetWidth; el.classList.add(last?"slamx":"slam"); el.classList.add("landed"); setTimeout(()=>el.classList.remove("slam","slamx"),900);}
+// Drum roll between landings, a thump on each landing and a fanfare at the end. times are in ms from now.
+function dramaSound(times,force){
+  if((MUTE&&!force)||!audio()) return;
+  const ts=times.map(t=>t/1000).sort((a,b)=>a-b); let prev=.2;
+  ts.forEach((t,k)=>{
+    for(let x=prev;x<t-.06;x+=.065) noise(x,.05,.04+.09*Math.min(1,(x-prev)/Math.max(.3,t-prev)),1100,800,2);
+    tone(78,t,.32,"sine",.24,42); noise(t,.16,.16,2400,500,1);
+    tone(392*Math.pow(2,k/(ts.length>6?12:7)),t+.02,.16,"triangle",.07);
+    prev=t+.12;
+  });
+  const end=ts.at(-1)||0; [523,659,784,1047].forEach((f,i)=>tone(f,end+.3+i*.09,.24,"square",.055));
+}
+function curseSlam(){const c=$("curse"); if(!c) return; c.classList.remove("slam"); void c.offsetWidth; c.classList.add("slam");
+  if(!MUTE&&audio()){noise(0,.5,.2,3000,600,1); tone(150,0,.4,"square",.08,60);}}
+
+/* ---------- Seeds ---------- */
+function canRetake(){return !NET.on&&S.phase==="done"&&!!S.seedCore&&!S.winner&&!rkHasResult();}
+function rkCurrent(){
+  if(!S.ranked||!S.id) return {ser:null,r:null};
+  const id=String(S.id), ser=S.ranked.series?rkFind(S.ranked.series):null;
+  return {ser,r:ser&&ser.teams?ser.teams.find(t=>t.id===id)||null:rkFind(id)||null};
+}
+function rkHasResult(){const {r}=rkCurrent(); return !!(r&&r.results&&r.results.length);}
+function rkDropCurrent(){
+  const {ser,r}=rkCurrent(); if(!r||r.results.length) return;
+  if(ser&&ser.teams){ser.teams=ser.teams.filter(t=>t!==r); if(!ser.teams.length) rkDB.entries=rkDB.entries.filter(x=>x!==ser);}
+  else rkDB.entries=rkDB.entries.filter(x=>x!==r);
+  rkSelected=null; rkSave();
+}
+function retake(){
+  if(!canRetake()){ if(S.winner||rkHasResult()) toast(L("บันทึกผลแล้ว เทคใหม่ไม่ได้","A result is already recorded, so this team can't be retaken")); return; }
+  const core=S.seedCore, bets=S.bets||{A:"",B:""}, ban=S.banUsed, hex=S.hex;
+  rkDropCurrent();
+  if(!QUICK()&&!NOFS()){$("betA").value=bets.A; $("betB").value=bets.B;}
+  if(ban) BAN={A:ban.A,B:ban.B};
+  if(hex&&!QUICK()) HEX={A:hex.A,B:hex.B};
+  NEXTSEED=core; RETAKE=true; modal("studioVeil",false); roll();
+}
+function playSeed(str){
+  const s=parseSeed(str);
+  if(!s){toast(L("รหัสทีมไม่ถูกต้อง ตัวอย่าง: CUQ-7K3QXA","That team code isn't valid. Example: CUQ-7K3QXA")); return false;}
+  if(NET.on){toast(L("ใช้รหัสทีมระหว่าง Link Battle ไม่ได้","Team codes can't be used during Link Battle")); return false;}
+  if(!(S.phase==="idle"||S.phase==="done")){toast(L("จบรอบนี้ก่อนแล้วค่อยใช้รหัส","Finish this round first")); return false;}
+  if(s.solo&&!SOLOMODES.includes(s.mode)) s.solo=false;
+  if(!!H.solo!==s.solo) setSolo(s.solo);
+  if(s.solo&&H.soloStyle!==(s.quick?"quick":"jinx")){resetCompletedRound(); H.soloStyle=s.quick?"quick":"jinx";}
+  if(H.mode!==s.mode) setMode(s.mode);
+  store(); NEXTSEED=s.core; S.nextSeed=s.core; if(!SAFARI()) S.nextKO=koOf(s.core);
+  modal("studioVeil",false); render();
+  if(QUICK()) roll();
+  else toast(L("โหลดรหัสแล้ว · ทาย Future Sight แล้วกดสุ่ม (เลือกเหมือนต้นฉบับ ทีมจะออกเหมือนกัน)","Code loaded · make your Future Sight guess and draw (same choices, same team)"));
+  return true;
+}
+async function copyText(t){try{await navigator.clipboard.writeText(t); toast(L("คัดลอกแล้ว: ","Copied: ")+t);}catch(e){prompt(L("คัดลอกข้อความนี้","Copy this"),t);}}
+
+/* ---------- Recording mode ---------- */
+function setStream(on){
+  document.body.classList.toggle("stream",on); H.stream=on; store();
+  if(on) toast(L("โหมดอัดคลิป · Space สุ่ม/ทำต่อ · W ชนะ · L แพ้ · R เทคใหม่ · C กล้อง · Esc ออก","Recording mode · Space draw/next · W win · L lose · R retake · C camera · Esc exit"));
+  renderCreator(); render();
+}
+let dockT=null;
+document.addEventListener("mousemove",()=>{if(!STREAM()) return; document.body.classList.add("dock"); clearTimeout(dockT); dockT=setTimeout(()=>document.body.classList.remove("dock"),2500);});
+document.addEventListener("keydown",e=>{
+  if(!STREAM()||e.ctrlKey||e.metaKey||e.altKey) return;
+  const tg=e.target; if(tg&&tg.closest&&tg.closest("input,select,textarea,[contenteditable]")) return;
+  if(anyVeil()) return;
+  const k=e.key.toLowerCase();
+  if(k===" "||k==="enter"){ if(tg&&tg.tagName==="BUTTON") return; e.preventDefault(); const b=$("fabMain"); if(b&&!b.disabled&&!b.hidden) b.click(); }
+  else if(k==="w"&&S.phase==="done") setWinner("A");
+  else if(k==="l"&&S.phase==="done") setWinner("B");
+  else if(k==="r") retake();
+  else if(k==="c"){H.cam=!H.cam; store(); renderCreator();}
+  else if(k==="g"){H.greencam=!H.greencam; store(); renderCreator();}
+  else if(k==="escape") setStream(false);
+});
+function streamScore(){
+  if(SOLO()){
+    const {ser,r}=rkCurrent(), goal=ser?"rotate":r?r.goal:rkDB.goal;
+    const c=ser?rkCounts(ser):r?rkCounts(r):{w:0,l:0};
+    const match=ser?Math.max(1,ser.teams.length):r?Math.max(1,r.results.length+(S.winner?0:1)):1;
+    return {kind:"rk",w:c.w,l:c.l,goal:rkGoalName(goal),match};
+  }
+  return {kind:"2p",a:H.score.A,b:H.score.B,na:pname("A"),nb:pname("B"),round:S.round};
+}
+function renderCreator(){
+  const b=document.body;
+  b.classList.toggle("cam",!!H.cam); b.classList.toggle("greencam",!!H.greencam);
+  b.classList.toggle("drama",DRAMA());
+  // broadcast bar
+  const sc=streamScore();
+  $("bcMode").textContent=MODES[H.mode]+(SOLO()?(QUICK()?" · SOLO":" · VS JINX"):"");
+  $("bcMid").innerHTML="";
+  const mid=document.createElement("span"), sub=document.createElement("small");
+  mid.textContent=sc.kind==="rk"?pname("A")+" · RANKED CHALLENGE":pname("A")+" vs "+pname("B");
+  sub.textContent=sc.kind==="rk"?L("แมตช์ ","Match ")+sc.match+" · "+sc.goal:L("รอบที่ ","Round ")+(S.round||0);
+  $("bcMid").append(mid,sub);
+  $("bcScore").innerHTML=sc.kind==="rk"
+    ?'<span><b>'+sc.w+'</b><small>'+L("ชนะ","WIN")+'</small></span><span>:</span><span><b>'+sc.l+'</b><small>'+L("แพ้","LOSS")+'</small></span>'
+    :'<span><b>'+sc.a+'</b><small>A</small></span><span>:</span><span><b>'+sc.b+'</b><small>B</small></span>';
+  $("bcSeed").textContent=S.seed?"TEAM CODE\n"+S.seed:"";
+  $("camBox").textContent=H.greencam?"":"CAM";
+  // seed line under the field
+  const sl=$("seedLine"), show=!!S.seed&&S.phase!=="rolling"&&S.phase!=="idle";
+  sl.hidden=!show;
+  if(show){ $("seedLbl").textContent=L("🎲 รหัสทีม","🎲 Team code"); $("seedCode").textContent=S.seed; $("seedCopy").textContent=L("คัดลอก","Copy"); }
+  const done=S.phase==="done"&&!NET.on;
+  $("hlShorts").hidden=!done; $("hlShorts").textContent=L("🎬 ทำคลิป Shorts","🎬 Make a Short");
+  $("hlRetake").hidden=!done||!S.seedCore; $("hlRetake").disabled=!canRetake(); $("hlRetake").textContent=L("🎲 เทคใหม่ (ทีมเดิม)","🎲 Retake (same team)");
+  renderStudio();
+  ovTick();
+}
+function renderStudio(){
+  const on=(id,v,th,en)=>{const e=$(id); e.textContent=L(th,en)+(v?" ✓":""); e.classList.toggle("on",!!v); e.setAttribute("aria-pressed",String(!!v));};
+  $("stTitle").textContent=L("สตูดิโอครีเอเตอร์","Creator Studio"); $("studioBtn").textContent=L("🎬 สตูดิโอครีเอเตอร์","🎬 Creator Studio");
+  $("stRecH").textContent=L("🎥 โหมดอัดคลิป","🎥 Recording mode");
+  $("stRecP").textContent=L("ซ่อนเมนูและป้ายต่างๆ จัดจอ 16:9 ตัวใหญ่ มีแถบชื่อ สกอร์ และรหัสทีมด้านบน ปุ่มควบคุมจะโผล่เมื่อขยับเมาส์","Hides menus and pop-ups, lays the game out for 16:9 with big type, and adds a top bar with names, score and team code. Controls appear when you move the mouse.");
+  on("stStream",STREAM(),"โหมดอัดคลิป","Recording mode");
+  on("stCam",!!H.cam,"ช่องกล้อง","Camera box");
+  on("stGreen",!!H.greencam,"พื้นเขียว (คีย์กล้อง)","Green camera box");
+  on("stDrama",!!H.drama,"สุ่มแบบลุ้น","Dramatic reveal");
+  $("stKeys").innerHTML=L("คีย์ลัด (ในโหมดอัดคลิป): ","Shortcuts (recording mode): ")+"<kbd>Space</kbd> "+L("สุ่ม/ทำต่อ","draw/next")+" · <kbd>W</kbd> "+L("ชนะ","win")+" · <kbd>L</kbd> "+L("แพ้","lose")+" · <kbd>R</kbd> "+L("เทคใหม่","retake")+" · <kbd>C</kbd> "+L("กล้อง","camera")+" · <kbd>Esc</kbd> "+L("ออก","exit");
+  $("stSeedH").textContent=L("🎲 รหัสทีม (Seed)","🎲 Team code (seed)");
+  $("stSeedP").textContent=L("ทุกครั้งที่สุ่มจะได้รหัส ใส่รหัสเดิมแล้วได้ทีมเดิม ใช้ถ่ายซ้ำเมื่อถ่ายพลาด หรือแจกรหัสให้คนดูลองทีมเดียวกัน","Every draw gets a code. The same code draws the same team: retake a botched shot, or give viewers the code to try the same team.");
+  $("stSeedNow").textContent=S.seed||L("ยังไม่มี","none yet");
+  $("stSeedCopy").textContent=L("คัดลอก","Copy"); $("stSeedCopy").disabled=!S.seed;
+  $("stRetake").textContent=L("🎲 เทคใหม่","🎲 Retake"); $("stRetake").disabled=!canRetake();
+  $("stSeedIn").placeholder="CUQ-7K3QXA"; $("stSeedGo").textContent=L("สุ่มด้วยรหัสนี้","Draw with this code");
+  $("stOvH").textContent=L("📺 Overlay สำหรับ OBS","📺 OBS overlay");
+  $("stOvP").textContent=L("เพิ่ม Browser Source ใน OBS ด้วยลิงก์นี้ (1920×1080) แล้วทีม คำสาป และสกอร์จะขึ้นทับจอเกมของคุณและอัปเดตเอง","Add a Browser Source in OBS with this link (1920×1080). Your team, curses and score sit over your gameplay and update by themselves.");
+  const ov=H.ov||{};
+  on("stOvOn",!!ov.on,ov.on?"ส่งข้อมูลไป Overlay อยู่":"เปิด Overlay",ov.on?"Overlay is live":"Turn on overlay");
+  const lay=$("stOvLay"); lay.options[0].textContent=L("แถบล่าง","Bottom bar"); lay.options[1].textContent=L("แถบข้างขวา","Right side"); lay.value=ov.lay||"bar";
+  const url=ov.on&&ov.code?location.origin+"/?ov="+ov.code+"&lay="+(ov.lay||"bar"):"";
+  $("stOvUrlRow").hidden=!url; $("stOvUrl").value=url; $("stOvCopy").textContent=L("คัดลอกลิงก์","Copy link"); $("stOvOpen").textContent=L("ดูตัวอย่าง","Preview");
+  $("stOvNote").textContent=ov.on?L("ลิงก์นี้ส่งชื่อผู้เล่นและทีมของคุณขึ้นเซิร์ฟเวอร์ของเกม เก็บไว้ 30 วัน ปิดเมื่อไม่ใช้","This link sends your player name and team to the game's server and keeps them for 30 days. Turn it off when you're done."):"";
+  $("stShH").textContent=L("🎬 คลิป Shorts อัตโนมัติ","🎬 Auto Shorts");
+  $("stShP").textContent=L("สร้างวิดีโอแนวตั้ง 9:16 ยาวราว 15 วินาที จากทีมที่สุ่มได้ มีเสียงประกอบ ลง YouTube Shorts หรือ TikTok ได้เลย","Makes a 9:16 video of about 15 seconds from the team you drew, with sound, ready for YouTube Shorts or TikTok.");
+  $("stShorts").textContent=L("🎬 ทำคลิปจากทีมนี้","🎬 Make a Short of this team"); $("stShorts").disabled=!(S.phase==="done"&&shortsData());
+  $("stClose").textContent=L("ปิด","Close");
+}
+
+/* ---------- OBS overlay ---------- */
+const OVQ=new URLSearchParams(location.search).get("ov");
+const OVCH=("BroadcastChannel" in window)?new BroadcastChannel("choice-ov"):null;
+let OVS={last:"",timer:null};
+function ovSnap(){
+  const col=COLOR(), sides=(QUICK()?["A"]:P).map(p=>({p,name:pname(p),mono:S.mono[p],
+    color:col&&S.col?S.col[p]:null,
+    slots:col?[]:S.team[p].map((t,i)=>t==null?{t:null}:isHid(p,i)?{t:-1}:{t,ko:!!koAt(p,i),tera:(S.teraMark&&S.teraMark[p]||[]).includes(i),prot:S.lock&&S.lock[p]===i})}));
+  return {v:1,lang:LANG,mode:H.mode,modeName:MODES[H.mode],phase:S.phase,round:S.round,id:S.id||0,seed:S.seed||"",
+    curse:col?null:S.curse,curse2:S.curse2!=null?S.curse2:null,fields:(S.fields||[]).map(fName),sides,score:streamScore(),solo:SOLO(),quick:QUICK()};
+}
+function ovTick(){
+  if(OVQ) return;
+  const live=H.ov&&H.ov.on&&H.ov.code; if(!live&&!OVCH) return;
+  let j; try{j=JSON.stringify(ovSnap());}catch(e){return;}
+  if(j===OVS.last) return; OVS.last=j;
+  try{OVCH&&OVCH.postMessage(j); localStorage.setItem("choiceOvLast",j);}catch(e){}
+  if(live){clearTimeout(OVS.timer); OVS.timer=setTimeout(()=>ovPush(j),400);}
+}
+async function ovPush(j){
+  try{const r=await fetch("/api/overlay",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({op:"push",c:H.ov.code,tok:H.ov.tok,d:JSON.parse(j)})});
+    if(r.status===404||r.status===403){H.ov.on=false; store(); renderStudio(); toast(L("ลิงก์ Overlay หมดอายุ กดเปิดใหม่อีกครั้ง","The overlay link expired. Turn it on again."));}}catch(e){}
+}
+async function ovToggle(){
+  const ov=H.ov||{};
+  if(ov.on){H.ov={...ov,on:false}; store(); renderStudio(); return;}
+  if(ov.code&&ov.tok){H.ov={...ov,on:true}; store(); OVS.last=""; renderCreator(); return;}
+  try{const r=await fetch("/api/overlay",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({op:"create"})});
+    if(!r.ok) throw new Error(r.status); const j=await r.json();
+    H.ov={on:true,code:j.code,tok:j.tok,lay:ov.lay||"bar"}; store(); OVS.last=""; renderCreator();
+  }catch(e){toast(L("เปิด Overlay ไม่สำเร็จ ลองใหม่อีกครั้ง","Couldn't start the overlay. Try again."));}
+}
+function ovTile(s,i,anim){
+  const d=document.createElement("div"); d.className="ovt"+(anim?" in":""); d.style.setProperty("--d",(i*.45)+"s");
+  if(s.t==null){d.classList.add("hid","spin"); d.innerHTML='<div class="q">?</div><b>…</b>'; return d;}
+  if(s.t<0){d.classList.add("hid"); d.innerHTML='<div class="q">?</div><b>HIDDEN</b>'; return d;}
+  d.style.setProperty("--c",TYPES[s.t][2]);
+  d.innerHTML='<div class="bd">'+badgeSVG(s.t)+'</div><b></b>'+(s.ko?'<i class="tg">KO</i>':'')+(s.tera?'<i class="tg te">TERA</i>':'');
+  d.querySelector("b").textContent=tn(s.t); return d;
+}
+function ovDraw(root,d,prev,lay){
+  LANG=d.lang==="en"?"en":"th";
+  const fresh=!prev||prev.id!==d.id||(prev.phase==="rolling"&&d.phase!=="rolling");
+  const w=document.createElement("div"); w.className="ovwrap ovp";
+  const info=document.createElement("div"); info.className="ovinfo";
+  info.innerHTML='<div class="lg">CHOICE</div><div class="md"></div><div class="nm"></div>';
+  info.querySelector(".md").textContent=d.modeName;
+  info.querySelector(".nm").textContent=d.score.kind==="rk"?d.sides[0].name+" · "+L("แมตช์ ","Match ")+d.score.match:L("รอบที่ ","Round ")+d.round;
+  const sides=document.createElement("div"); sides.className="ovsides";
+  const rolling=d.phase==="rolling"||d.phase==="idle";
+  d.sides.forEach(s=>{
+    const row=document.createElement("div"); row.className="ovside";
+    if(d.sides.length>1){const who=document.createElement("span"); who.className="who"; who.textContent=s.name; row.appendChild(who);}
+    const tl=document.createElement("div"); tl.className="ovtiles";
+    if(s.color!=null){const c=COLORS[s.color], e=document.createElement("div"); e.className="ovcol"; e.style.background=c[2]; e.style.color=c[3]?"#fff":"#1f2638"; e.textContent=L("ทีมสี","Team color: ")+cn(s.color); tl.appendChild(e);}
+    else (rolling||!s.slots.length?Array(6).fill({t:null}):s.slots).forEach((x,i)=>tl.appendChild(ovTile(x,i,fresh&&!rolling)));
+    row.appendChild(tl); sides.appendChild(row);
+  });
+  const ko=document.createElement("div"); ko.className="ovko";
+  if(d.curse!=null&&!rolling){
+    ko.innerHTML='<span class="lb">KNOCK OFF</span><span class="pl"></span>';
+    const pl=ko.querySelector(".pl"); pl.textContent=tn(d.curse)+(d.curse2!=null?" + "+tn(d.curse2):""); pl.style.background=TYPES[d.curse][2]; pl.style.color=TYPES[d.curse][3]?"#fff":"#1f2638";
+  }
+  if(d.fields&&d.fields.length){const f=document.createElement("span"); f.className="fl"; f.textContent="🌪 "+d.fields.join(" · "); ko.appendChild(f);}
+  const sc=document.createElement("div"); sc.className="ovsc";
+  sc.innerHTML=d.score.kind==="rk"?'<span class="lb">'+L("ชนะ : แพ้","WIN : LOSS")+'</span><span class="n">'+d.score.w+":"+d.score.l+'</span>':'<span class="lb">A : B</span><span class="n">'+d.score.a+":"+d.score.b+'</span>';
+  if(d.seed){const sd=document.createElement("span"); sd.className="sd"; sd.textContent=d.seed; sc.appendChild(sd);}
+  w.append(info,sides); if(ko.childNodes.length) w.appendChild(ko); w.appendChild(sc);
+  root.replaceChildren(w);
+}
+function ovViewer(){
+  document.documentElement.classList.add("ovmode"); document.body.classList.add("ovmode");
+  const lay=(new URLSearchParams(location.search).get("lay")||"bar")==="side"?"side":"bar";
+  const root=document.createElement("div"); root.id="ovRoot"; root.className="ov ov-"+lay; document.body.appendChild(root);
+  root.innerHTML='<div class="ov-wait">CHOICE · waiting for the game…</div>';
+  let last="", ver="";
+  const show=j=>{if(!j||j===last) return; let d,p=null; try{d=JSON.parse(j); if(last) p=JSON.parse(last);}catch(e){return;} last=j; ovDraw(root,d,p,lay);};
+  if(OVQ==="local"){
+    if(OVCH) OVCH.onmessage=e=>show(e.data);
+    try{show(localStorage.getItem("choiceOvLast"));}catch(e){}
+    addEventListener("storage",e=>{if(e.key==="choiceOvLast") show(e.newValue);});
+    return;
+  }
+  const code=OVQ.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);
+  const poll=async()=>{
+    try{const r=await fetch("/api/overlay?c="+code+"&v="+encodeURIComponent(ver),{cache:"no-store"});
+      if(r.ok){const j=await r.json(); if(j.v) ver=j.v; if(j.d) show(JSON.stringify(j.d));}
+      else if(r.status===404) root.innerHTML='<div class="ov-wait">CHOICE · overlay code not found</div>';
+    }catch(e){}
+    setTimeout(poll,document.hidden?6000:2000);
+  };
+  poll();
+}
+
+/* ---------- Shorts recorder: a 9:16 canvas animation of the finished team, recorded with its sound ---------- */
+function fxOut(){if(!FXN){FXN=AC.createGain(); FXN.connect(AC.destination);} return FXN;}
+function shortsData(){
+  if(S.phase!=="done") return null;
+  const d=ovSnap(); if(!d.sides.length) return null;
+  if(d.sides.some(s=>s.color==null&&s.slots.some(x=>x.t==null))) return null;
+  return d;
+}
+const SH={rec:null,raf:0,url:null,blob:null,name:""};
+function shortsPlan(d){
+  const two=d.sides.length>1, n=d.sides[0].color!=null?1:6, lands=[];
+  d.sides.forEach((s,si)=>{const m=s.color!=null?1:6; for(let i=0;i<m;i++) lands.push({si,i,t:two?2+(2*i+si)*.5:2+i*.85+(i===m-1&&m>1?.5:0)});});
+  const lastLand=Math.max(...lands.map(x=>x.t)), tc=lastLand+1, to=tc+(d.curse!=null?3.2:1.2);
+  return {two,n,lands,tc,to,end:to+3.8};
+}
+function shortsSound(pl,d){
+  try{audio(); const ts=pl.lands.map(x=>x.t*1000); dramaSound(ts,true);
+    if(d.curse!=null){noise(pl.tc,.6,.24,3000,500,1); tone(160,pl.tc,.5,"square",.09,55); tone(55,pl.tc+.05,.7,"sawtooth",.05);}
+    [392,523,659,784,1047].forEach((f,i)=>tone(f,pl.to+i*.1,.3,"triangle",.06));
+  }catch(e){}
+}
+async function makeShort(){
+  const d=shortsData(); if(!d){toast(L("สุ่มทีมให้เสร็จก่อนแล้วค่อยทำคลิป","Finish drawing a team first")); return;}
+  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast(L("เบราว์เซอร์นี้อัดวิดีโอไม่ได้ ลองใช้ Chrome","This browser can't record video. Try Chrome.")); return;}
+  modal("studioVeil",false);
+  const cv=$("shCanvas"), ctx=cv.getContext("2d"), W=1080, Hh=1920;
+  $("shTitle").textContent=L("กำลังทำคลิป Shorts…","Making your Short…");
+  $("shText").textContent=L("อย่าสลับแท็บหรือปิดหน้าจอระหว่างอัด (ราว 15 วินาที)","Stay on this tab while it records (about 15 seconds)");
+  $("shVideo").hidden=true; cv.hidden=false; ["shDl","shShare","shAgain"].forEach(id=>$(id).hidden=true); $("shClose").textContent=L("ยกเลิก","Cancel");
+  $("shFill").style.width="0%"; modal("shortsVeil",true);
+  await document.fonts?.ready;
+  const types=new Set(); d.sides.forEach(s=>s.slots.forEach(x=>x.t>=0&&types.add(x.t))); if(d.curse!=null) types.add(d.curse);
+  const img={}; await Promise.all([...types].map(async t=>{img[t]=await svgImg(badgeSVG(t));}));
+  const pl=shortsPlan(d);
+  const mimes=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+  const mime=mimes.find(m=>MediaRecorder.isTypeSupported(m))||"";
+  const stream=cv.captureStream(30), ac=audio(); let dest=null;
+  try{dest=ac.createMediaStreamDestination(); fxOut().connect(dest); dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));}catch(e){dest=null;}
+  const chunks=[]; let rec;
+  try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:8000000}:{videoBitsPerSecond:8000000});}catch(e){rec=new MediaRecorder(stream);}
+  SH.rec=rec; rec.ondataavailable=e=>{if(e.data&&e.data.size) chunks.push(e.data);};
+  const finish=()=>new Promise(res=>{rec.onstop=res;});
+  drawShort(ctx,W,Hh,0,d,pl,img); rec.start(250);
+  const t0=performance.now(); shortsSound(pl,d);
+  await new Promise(res=>{
+    const step=()=>{ if(SH.rec!==rec) return res();
+      const t=(performance.now()-t0)/1000; drawShort(ctx,W,Hh,t,d,pl,img); $("shFill").style.width=Math.min(100,t/pl.end*100)+"%";
+      if(t>=pl.end) return res(); SH.raf=requestAnimationFrame(step); };
+    SH.raf=requestAnimationFrame(step);
+  });
+  const cancelled=SH.rec!==rec; const stopped=finish(); try{rec.stop();}catch(e){}
+  await stopped; try{dest&&fxOut().disconnect(dest);}catch(e){}
+  stream.getTracks().forEach(t=>t.stop());
+  if(cancelled) return;
+  SH.rec=null;
+  const type=(rec.mimeType||mime||"video/webm").split(";")[0], ext=type.includes("mp4")?"mp4":"webm";
+  SH.blob=new Blob(chunks,{type}); if(SH.url) URL.revokeObjectURL(SH.url); SH.url=URL.createObjectURL(SH.blob);
+  SH.name="CHOICE-shorts-"+(d.seed||S.id)+"."+ext;
+  const v=$("shVideo"); v.src=SH.url; v.hidden=false; cv.hidden=true;
+  $("shTitle").textContent=L("คลิป Shorts พร้อมแล้ว!","Your Short is ready!");
+  $("shText").textContent=L("ไฟล์ ","File ")+ext.toUpperCase()+" · 1080×1920 · "+Math.round(pl.end)+L(" วินาที"," seconds")+(ext==="webm"?L(" · ถ้าแอปไหนไม่รับไฟล์ WebM ให้แปลงเป็น MP4 ก่อน"," · if an app won't take WebM, convert it to MP4 first"):"");
+  const a=$("shDl"); a.href=SH.url; a.download=SH.name; a.textContent=L("⬇ ดาวน์โหลด","⬇ Download"); a.hidden=false;
+  const canShare=!!(navigator.canShare&&navigator.canShare({files:[new File([SH.blob],SH.name,{type})]}));
+  $("shShare").hidden=!canShare; $("shShare").textContent=L("📤 แชร์","📤 Share");
+  $("shAgain").hidden=false; $("shAgain").textContent=L("🔁 ทำใหม่","🔁 Again");
+  $("shClose").textContent=L("ปิด","Close");
+}
+function closeShort(){ if(SH.rec){const r=SH.rec; SH.rec=null; cancelAnimationFrame(SH.raf); try{r.stop();}catch(e){}} const v=$("shVideo"); v.pause&&v.pause(); modal("shortsVeil",false); }
+function drawShort(x,W,Hh,t,d,pl,img){
+  const ease=k=>1-Math.pow(1-Math.min(1,Math.max(0,k)),3), pop=k=>{k=Math.min(1,Math.max(0,k)); return k<1?1+.45*Math.sin(k*Math.PI)*(1-k):1;};
+  const F=(w,s,f="Mitr")=>w+" "+s+'px "'+f+'","IBM Plex Sans Thai",Tahoma,sans-serif';
+  const txt=(s,cx,cy,size,col,w=700,al="center",max=W-120,font="Mitr")=>{x.font=F(w,size,font); x.textAlign=al; x.fillStyle=col; x.fillText(s,cx,cy,max);};
+  // background
+  const g=x.createLinearGradient(0,0,W,Hh); g.addColorStop(0,"#1b2550"); g.addColorStop(.55,"#121834"); g.addColorStop(1,"#0a0d1f"); x.fillStyle=g; x.fillRect(0,0,W,Hh);
+  x.save(); x.globalAlpha=.08; x.fillStyle="#fff"; for(let yy=0;yy<Hh;yy+=32) for(let xx=(yy/32)%2?16:0;xx<W;xx+=32){x.beginPath(); x.arc(xx,yy,2,0,7); x.fill();} x.restore();
+  x.save(); x.globalAlpha=.12; x.strokeStyle="#ffdb81"; x.lineWidth=6; x.beginPath(); x.arc(W/2,Hh*.52,420+20*Math.sin(t*2),0,7); x.stroke(); x.restore();
+  x.textBaseline="middle";
+  // header
+  const hi=ease(t/.6);
+  x.save(); x.globalAlpha=hi; x.translate(0,(1-hi)*-80);
+  txt("CHOICE",W/2,170,120,"#ffdb81",400,"center",W-120,"Press Start 2P");
+  txt(d.modeName,W/2,290,64,"#fff3d6");
+  const sub=d.score.kind==="rk"?d.sides[0].name+" · RANKED · "+L("แมตช์ ","MATCH ")+d.score.match:d.sides.map(s=>s.name).join("  VS  ");
+  txt(sub,W/2,370,40,"#c9d3f2",500);
+  x.restore();
+  // tiles
+  const rnd=(i,k)=>Math.floor((Math.sin(i*12.9898+k*78.233)*43758.5453%1+1)%1*TYPES.length);
+  const tile=(s,i,X,Y,w,h,landT)=>{
+    const landed=t>=landT, k=(t-landT)/.35, sc=landed?pop(k):1, appear=ease((t-1.2-i*.08)/.4);
+    if(appear<=0) return;
+    let tp=s.t; if(!landed) tp=rnd(i,Math.floor(t*12));
+    const col=TYPES[tp][2];
+    x.save(); x.globalAlpha=appear; x.translate(X+w/2,Y+h/2); x.scale(sc,sc); x.translate(-w/2,-h/2);
+    const fill=x.createLinearGradient(0,0,w*.6,h); fill.addColorStop(0,shade(col,landed?.1:-.35)); fill.addColorStop(1,shade(col,landed?-.55:-.75));
+    x.fillStyle=fill; rr(x,0,0,w,h,28); x.fill(); x.lineWidth=6; x.strokeStyle=landed?"#ffdb81":"#3b4673"; rr(x,3,3,w-6,h-6,26); x.stroke();
+    if(landed){ const b=img[tp], bs=Math.min(w,h)*.5; if(b) x.drawImage(b,w/2-bs/2,h*.1,bs,bs);
+      txt(tn(tp),w/2,h*.78,Math.min(64,h*.2),"#fff",700,"center",w-20);
+      if(k<1){x.globalAlpha=1-k; x.fillStyle="#fff"; rr(x,0,0,w,h,28); x.fill(); x.globalAlpha=1;}
+      if(s.ko&&t>=pl.tc+.3){const a=ease((t-pl.tc-.3)/.3); x.globalAlpha=a; x.fillStyle="#e0343c"; rr(x,w-128,-14,140,52,14); x.fill(); x.lineWidth=4; x.strokeStyle="#0b0f1c"; rr(x,w-128,-14,140,52,14); x.stroke(); txt("KO",w-58,12,30,"#fff",400,"center",120,"Press Start 2P"); x.globalAlpha=1;}
+      if(s.tera){x.fillStyle="#3fb7e8"; rr(x,-12,-14,150,52,14); x.fill(); txt("TERA",63,12,24,"#fff",400,"center",130,"Press Start 2P");}
+    } else txt("?",w/2,h/2,Math.min(120,h*.4),"#ffdb81",400,"center",w,"Press Start 2P");
+    x.restore();
+  };
+  const land=(si,i)=>pl.lands.find(q=>q.si===si&&q.i===i).t;
+  if(!pl.two){
+    const s=d.sides[0];
+    if(s.color!=null){ const c=COLORS[s.color], lt=land(0,0), on=t>=lt, k=(t-lt)/.35;
+      x.save(); x.translate(W/2,960); x.scale(on?pop(k):1,on?pop(k):1);
+      x.fillStyle=on?c[2]:COLORS[Math.floor(t*10)%COLORS.length][2]; rr(x,-430,-330,860,660,40); x.fill(); x.lineWidth=8; x.strokeStyle="#ffdb81"; rr(x,-430,-330,860,660,40); x.stroke();
+      txt(on?L("ทีมสี","TEAM COLOR"):"?",0,-120,56,on&&!c[3]?"#1f2638":"#fff",600); if(on) txt(cn(s.color),0,40,150,c[3]?"#fff":"#1f2638");
+      x.restore();
+    } else { const w=430,h=300,gx=60,gy=30,X0=(W-2*w-gx)/2,Y0=470;
+      s.slots.forEach((q,i)=>tile(q,i,X0+(i%2)*(w+gx),Y0+Math.floor(i/2)*(h+gy),w,h,land(0,i))); }
+  } else {
+    d.sides.forEach((s,si)=>{ const Y0=si?1040:450, w=300,h=210,gx=24,gy=20,X0=(W-3*w-2*gx)/2;
+      txt(s.name,W/2,Y0-34,40,si?"#7cc8ff":"#ff8a94",700);
+      if(s.color!=null){const c=COLORS[s.color], on=t>=land(si,0); x.fillStyle=on?c[2]:"#2a3150"; rr(x,X0,Y0,3*w+2*gx,2*h+gy,30); x.fill(); if(on) txt(cn(s.color),W/2,Y0+h+10,110,c[3]?"#fff":"#1f2638"); return;}
+      s.slots.forEach((q,i)=>tile(q,i,X0+(i%3)*(w+gx),Y0+Math.floor(i/3)*(h+gy),w,h,land(si,i)));
+    });
+    txt("VS",W/2,948,54,"#ffdb81",400,"center",300,"Press Start 2P");
+  }
+  // knock off reveal
+  const ky=pl.two?1600:1580;
+  if(d.curse!=null&&t>=pl.tc&&t<pl.to+.4){
+    const k=(t-pl.tc)/.45, sc=pop(k), a=Math.min(1,k*2); const c=TYPES[d.curse][2];
+    x.save(); x.globalAlpha=Math.min(a,1-Math.max(0,(t-pl.to)/.4)); x.translate(W/2,ky); x.scale(sc,sc);
+    x.fillStyle="#0b0f1cdd"; rr(x,-440,-110,880,220,30); x.fill(); x.lineWidth=6; x.strokeStyle=c; rr(x,-440,-110,880,220,30); x.stroke();
+    if(img[d.curse]) x.drawImage(img[d.curse],-410,-85,170,170);
+    txt("KNOCK OFF",60,-42,40,"#ffdb81",400,"center",560,"Press Start 2P");
+    txt(L("ธาตุ","")+tn(d.curse)+(d.curse2!=null?" + "+tn(d.curse2):"")+L(" ห้ามถือไอเทม"," can't hold items"),60,40,54,"#fff",700,"center",560);
+    x.restore();
+  }
+  // outro
+  if(t>=pl.to){
+    const k=ease((t-pl.to)/.5);
+    x.save(); x.globalAlpha=k; x.translate(0,(1-k)*120);
+    const by=pl.two?1520:1460;
+    x.fillStyle="#d92b34"; rr(x,60,by,W-120,300,34); x.fill(); x.lineWidth=6; x.strokeStyle="#0b0f1c"; rr(x,60,by,W-120,300,34); x.stroke();
+    txt(L("ทีมนี้จะรอดไหม?","Can I win with this team?"),W/2,by+72,68,"#fff",700);
+    const sc=d.score; txt(sc.kind==="rk"?L("สกอร์ ","Score ")+sc.w+" : "+sc.l+"  ·  "+sc.goal:"A "+sc.a+" : "+sc.b+" B",W/2,by+150,40,"#ffe3e5",500);
+    if(d.seed){x.fillStyle="#ffdb81"; rr(x,W/2-330,by+200,660,76,22); x.fill(); txt(L("รหัสทีม  ","TEAM CODE  ")+d.seed,W/2,by+239,36,"#1f2638",700,"center",620);}
+    txt("choice-cursed-draft.vercel.app",W/2,Hh-60,36,"#c9d3f2",500);
+    x.restore();
+  }
+}
+
+/* ---------- Wiring ---------- */
+$("studioBtn").addEventListener("click",()=>{modal("menuVeil",false); renderStudio(); modal("studioVeil",true);});
+$("stClose").addEventListener("click",()=>modal("studioVeil",false));
+$("stStream").addEventListener("click",()=>{setStream(!STREAM()); if(STREAM()) modal("studioVeil",false);});
+$("stCam").addEventListener("click",()=>{H.cam=!H.cam; store(); renderCreator();});
+$("stGreen").addEventListener("click",()=>{H.greencam=!H.greencam; if(H.greencam) H.cam=true; store(); renderCreator();});
+$("stDrama").addEventListener("click",()=>{H.drama=!H.drama; store(); renderCreator();});
+$("stSeedCopy").addEventListener("click",()=>S.seed&&copyText(S.seed));
+$("stRetake").addEventListener("click",retake);
+$("stSeedGo").addEventListener("click",()=>playSeed($("stSeedIn").value));
+$("stSeedIn").addEventListener("keydown",e=>{if(e.key==="Enter") playSeed($("stSeedIn").value);});
+$("stOvOn").addEventListener("click",ovToggle);
+$("stOvLay").addEventListener("change",e=>{H.ov={...(H.ov||{}),lay:e.target.value==="side"?"side":"bar"}; store(); renderStudio();});
+$("stOvCopy").addEventListener("click",()=>copyText($("stOvUrl").value));
+$("stOvOpen").addEventListener("click",()=>window.open($("stOvUrl").value,"_blank","noopener"));
+$("stShorts").addEventListener("click",makeShort);
+$("hlShorts").addEventListener("click",makeShort);
+$("hlRetake").addEventListener("click",retake);
+$("seedCopy").addEventListener("click",()=>S.seed&&copyText(S.seed));
+$("shClose").addEventListener("click",closeShort);
+$("shAgain").addEventListener("click",makeShort);
+$("shShare").addEventListener("click",async()=>{try{await navigator.share({files:[new File([SH.blob],SH.name,{type:SH.blob.type})],text:L("ทีมนี้จะรอดไหม? ","Can I win with this team? ")+"choice-cursed-draft.vercel.app"});}catch(e){}});
+if(new URLSearchParams(location.search).get("stream")==="1") H.stream=true;
+if(H.stream&&!OVQ) document.body.classList.add("stream");
+window.__ct=true;
+if(OVQ) ovViewer();
+
 applyLang(); drawHist(); stopTimer(); render();
 $("ttMedal").innerHTML='<svg viewBox="0 0 100 100"><defs><linearGradient id="tmr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8d6"/><stop offset=".3" stop-color="#f2c94c"/><stop offset=".55" stop-color="#a87a1e"/><stop offset=".72" stop-color="#ffe9a0"/><stop offset="1" stop-color="#7a5612"/></linearGradient><radialGradient id="tmf" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#ff7a80"/><stop offset=".5" stop-color="#d92b34"/><stop offset="1" stop-color="#7d0f17"/></radialGradient></defs><polygon points="'+hexPts(47)+'" fill="url(#tmr)" stroke="#1f2638" stroke-width="3.5" stroke-linejoin="round"/><polygon points="'+hexPts(41.5)+'" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/><polygon points="'+hexPts(36)+'" fill="url(#tmf)" stroke="#1f2638" stroke-width="3" stroke-linejoin="round"/><text x="50" y="66" text-anchor="middle" font-family="Mitr,sans-serif" font-weight="600" font-size="50" fill="#fff" stroke="#1f2638" stroke-width="3" paint-order="stroke">?</text><path d="M78 14C79 19 80 20 85 21C80 22 79 23 78 28C77 23 76 22 71 21C76 20 77 19 78 14Z" fill="#fff" stroke="#1f2638" stroke-width="1.2"/></svg>';
 window.__booted=true;
-showTitle(()=>{const rc=new URLSearchParams(location.search).get("room");
+if(!OVQ) showTitle(()=>{const rc=new URLSearchParams(location.search).get("room");
  if(rc){let sv=null; try{sv=JSON.parse(sessionStorage.getItem("choiceNet")||"null")}catch(e){} netJoin(rc,sv&&sv.code===rc.toUpperCase()?sv:{code:"",role:""});}
  else if(!H.seenModes) openModes();});
 </script>
