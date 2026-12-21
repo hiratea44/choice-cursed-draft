@@ -46,4 +46,9 @@ assert.equal(JSON.parse(saved.choiceRankedV2).entries[0].teams.at(-1).results[0]
 run('S.id=211;S.ranked.series="211";rkCapture();rkFirstResult("B");S.id=212;rkCapture();rkFirstResult("B");S.id=213;rkCapture()');
 assert.equal(run('rkStatus(rkFind("211"))'),'complete');
 assert.equal(run('rkFind("211").teams.length'),2);
+const seriesMatch=i=>JSON.parse(run(`JSON.stringify(rkBeforeMatch(rkFind("201").teams[${i}],rkFind("201")))`));
+assert.deepEqual(seriesMatch(0),{number:1,goal:"rotate",w:0,l:0});
+assert.deepEqual(seriesMatch(1),{number:2,goal:"rotate",w:1,l:0});
+assert.deepEqual(seriesMatch(2),{number:3,goal:"rotate",w:1,l:1});
+assert.deepEqual(JSON.parse(run('JSON.stringify(rkBeforeMatch(rkFind("112")))')),{number:2,goal:"bo3",w:1,l:0});
 console.log("PASS: draw snapshot, de-duplication, single/BO3/five/streak, undo, persistence, incomplete/conceded filter, Color snapshot");

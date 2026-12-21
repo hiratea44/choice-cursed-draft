@@ -962,7 +962,7 @@ body.solo-done .arena{grid-template-columns:minmax(0,1fr);grid-template-areas:"a
 #soloRivalTeam{width:100%;text-align:left}
 #soloRivalTeam summary{min-height:44px;padding:10px 6px;cursor:pointer;font-weight:600}
 .solo-done .hlbox #hlShot{display:block}
-.solo-done #hlShot,.solo-done .win .btn{min-height:44px}
+.solo-done #hlShot,.solo-done #hlPreMatch,.solo-done .win .btn{min-height:44px}
 .solo-done .mid>.logd{width:100%;text-align:left}
 .solo-done .mid>.logd summary{min-height:44px}
 
@@ -1011,7 +1011,7 @@ body.solo-done .arena{grid-template-columns:minmax(0,1fr);grid-template-areas:"a
       <p id="soloTeamRule" hidden></p>
       <details id="soloRivalTeam" hidden><summary></summary></details>
       <p class="verdict" id="verdict" hidden></p>
-      <div class="hlbox" id="hlBox" hidden><p class="hlquip" id="hlQuip"></p><button class="px lbl hltog" id="hlTog" type="button" aria-controls="hlList">HIGHLIGHTS</button><ul id="hlList"></ul><button id="hlShot" class="btn" type="button">📸 บันทึกรูปสรุป</button></div>
+      <div class="hlbox" id="hlBox" hidden><p class="hlquip" id="hlQuip"></p><button class="px lbl hltog" id="hlTog" type="button" aria-controls="hlList">HIGHLIGHTS</button><ul id="hlList"></ul><button id="hlShot" class="btn" type="button">📸 บันทึกรูปสรุป</button><button id="hlPreMatch" class="btn" type="button" hidden></button></div>
       <div class="timer" id="timer" hidden>
         <div class="px lbl" data-l="tp">TEAM PREVIEW</div>
         <div class="hp"><b class="px">TIME</b><div class="hpbar"><i id="hpfill"></i></div></div>
@@ -5106,6 +5106,12 @@ function rkFind(id){return rkDB.entries.find(r=>r.id===id);}
 function rkSeriesFor(id){return rkDB.entries.find(r=>r.teams?.some(team=>team.id===id));}
 function rkResults(r){return r.teams?r.teams.flatMap(team=>team.results):r.results;}
 function rkCounts(r){const results=rkResults(r), w=results.filter(x=>x==="W").length; return {w,l:results.length-w};}
+function rkBeforeMatch(team,series){
+  const index=series?series.teams.findIndex(t=>t.id===team.id)
+    :Math.max(0,team.results.length-(rkStatus(team)==="active"?0:1));
+  const prior=series?{teams:series.teams.slice(0,index)}:{results:team.results.slice(0,index)};
+  return {number:index+1,goal:series?.goal||team.goal,...rkCounts(prior)};
+}
 function rkStatus(r){
   if(r.abandoned) return "abandoned";
   const {w,l}=rkCounts(r);
@@ -5202,6 +5208,10 @@ function rkRender(){
   if(!rkReady) return;
   const current=rkCapture(); if(current&&!rkSelected)rkSelected=S.ranked?.series||current.id;
   if(current)renderFab();
+  const before=$("hlPreMatch");
+  before.hidden=!current||!SOLO();
+  before.textContent=L("🎬 ภาพก่อนแข่ง 16:9","🎬 Pre-match card 16:9");
+  before.onclick=before.hidden?null:()=>rkSaveBeforeMatch(current,rkSeriesFor(current.id));
   $("rkIntro").textContent=L("นำทีมไปลงแรงค์จริง แล้วกลับมาบันทึกผล · เก็บในเครื่องนี้ · ผลรายงานโดยผู้เล่น","Play Ranked with your generated team. Results are self-reported and saved on this device.");
   renderRankedGoals();
   $("rkWarn").textContent=rkError;
@@ -5235,6 +5245,7 @@ function rkRender(){
     if(r.results.length)a.append(rkBtn(L("ย้อนผลล่าสุด","Undo last result"),()=>rkUndo(r.id)));
     const fmt=rkEl("select");fmt.setAttribute("aria-label",L("ขนาดการ์ด","Card size"));rkFormatOptions(fmt);
     a.append(fmt,rkBtn(L("📸 เซฟการ์ด","📸 Save card"),()=>rkSaveCard(r,fmt.value)));
+    if(current?.id!==r.id||!SOLO()) a.append(rkBtn(before.textContent,()=>rkSaveBeforeMatch(r)));
     card.append(a);list.append(card);
   }
 }
@@ -5266,6 +5277,9 @@ function rkRenderRotation(series){
       actions.append(rkBtn(L("✓ ชนะ","✓ Win"),()=>rkRecordTeam(series,team,"W"),true),rkBtn(L("✕ แพ้","✕ Loss"),()=>rkRecordTeam(series,team,"L")));
     }
     actions.append(rkBtn(L("เซฟทีมนี้","Save this team"),()=>rkSaveCard(team,format.value)));
+    if(!SOLO()||S.phase!=="done"||String(S.id)!==team.id){
+      actions.append(rkBtn(L("🎬 ภาพก่อนแข่ง 16:9","🎬 Pre-match card 16:9"),()=>rkSaveBeforeMatch(team,series)));
+    }
     match.append(mh,types,actions); card.append(match);
   });
   const actions=rkEl("div","rk-actions");
@@ -5332,7 +5346,7 @@ function drawRankedArena(ctx,width,height,grid,teamHeight){
   ctx.strokeStyle="#dfb96c"; ctx.lineWidth=3;
   rr(ctx,edge,edge,width-2*edge,height-2*edge,32); ctx.stroke();
 }
-async function drawRankedCard(entry,format){
+async function drawRankedCard(entry,format,before){
   const record={...entry,results:entry.results.slice()};
   const {width,height,margin,header,grid,teamHeight,columns,footer}=RK_CARD_LAYOUTS[format];
   const canvas=document.createElement("canvas"); canvas.width=width; canvas.height=height;
@@ -5351,12 +5365,14 @@ async function drawRankedCard(entry,format){
   const ticketWidth=columns===6?430:310, ticketLeft=width-margin-ticketWidth, textWidth=ticketLeft-margin-22;
   box(margin,header,44,6,gold,3);
   text("CHOICE",margin,header+51,70,gold,textWidth);
-  text("RANKED CHALLENGE",margin,header+107,24,muted,textWidth);
+  const matchLabel=before?L("ก่อนแข่ง · แมตช์ ","PRE-MATCH · MATCH ")+before.number:"RANKED CHALLENGE";
+  text(matchLabel,margin,header+107,24,muted,textWidth);
   text(MODES[record.mode]||record.mode,margin,header+162,43,cream,textWidth);
-  text(record.name+"  ·  "+rkGoalName(record.goal),margin,header+210,25,muted,textWidth,"left",400);
+  text(record.name+"  ·  "+rkGoalName(before?.goal||record.goal),margin,header+210,25,muted,textWidth,"left",400);
 
   // The result reads across the ticket, with a label for each count.
-  const {w,l}=rkCounts(record), ticketY=header+24, ticket=record.results.length?(w>=l?gold:"#d5c7ff"):"#c3d2f4";
+  const {w,l}=before||rkCounts(record), ticketY=header+24;
+  const ticket=before?gold:record.results.length?(w>=l?gold:"#d5c7ff"):"#c3d2f4";
   box(ticketLeft,ticketY,ticketWidth,178,ticket,22);
   ctx.save();
   ctx.setLineDash([7,6]); ctx.lineWidth=2; ctx.strokeStyle="#17203975";
@@ -5370,8 +5386,9 @@ async function drawRankedCard(entry,format){
     ctx.beginPath(); ctx.arc(edge,ticketY+46,10,0,Math.PI*2); ctx.fill();
   }
   ctx.restore();
-  text(L("ผล RANKED","RANKED RESULT"),ticketLeft+ticketWidth/2,ticketY+25,21,ink,ticketWidth-30,"center");
-  if(record.results.length){
+  const scoreLabel=before?L("สกอร์ก่อนแข่ง","SCORE BEFORE MATCH"):L("ผล RANKED","RANKED RESULT");
+  text(scoreLabel,ticketLeft+ticketWidth/2,ticketY+25,21,ink,ticketWidth-30,"center");
+  if(before||record.results.length){
     const winX=ticketLeft+ticketWidth*.27, lossX=ticketLeft+ticketWidth*.73;
     text(String(w),winX,ticketY+98,67,ink,ticketWidth*.35,"center");
     text(":",ticketLeft+ticketWidth/2,ticketY+93,41,ink,30,"center");
@@ -5507,6 +5524,12 @@ async function rkSaveCard(r,format){
   const card=await drawRankedExport(r,format);
   const blob=await new Promise(resolve=>card.toBlob(resolve,"image/png"));
   if(blob) rkDownload(blob,rkCardFilename(r,format));
+}
+async function rkSaveBeforeMatch(team,series){
+  const before=rkBeforeMatch(team,series);
+  const card=await drawRankedCard(team,"16:9",before);
+  const blob=await new Promise(resolve=>card.toBlob(resolve,"image/png"));
+  if(blob) rkDownload(blob,"CHOICE-"+(series?.id||team.id)+"-match-"+before.number+"-pre-match-16x9.png");
 }
 function rkSetGoal(e){rkDB.goal=e.target.value; rkSave(); rkRender(); renderFab();}
 $("rkGoal").addEventListener("change",rkSetGoal);

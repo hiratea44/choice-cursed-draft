@@ -12,6 +12,7 @@ Production: https://choice-cursed-draft.vercel.app
 - Automatically saves a finished Solo team, including color or types and applicable items, in local storage.
 - Choose Single, Best of 3, Five Battles, or Win Streak in the Solo mode picker before drawing. Record each result manually after playing in Pokémon Champions.
 - Choose **Best of 3 · New team each match** to draw a fresh team after each recorded result. The series ends on two wins or two losses. Resume from Ranked history and save a 4:5 or 9:16 recap of up to three teams, or save each team separately.
+- **Pre-match card 16:9** exports a 1920 × 1080 PNG of the team, match number and score going into that match for use in a video.
 - Save Ranked team PNGs in 4:5 for social feeds, 9:16 for Stories, 1:1 or 16:9. Export history as JSON and continue recording later on the same browser.
 - Completed mode switches archive the original round then reset transient state without erasing cumulative scores.
 
