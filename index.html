@@ -1004,6 +1004,7 @@ body.stream .bcast{display:flex;align-items:center;gap:18px;background:linear-gr
 .bc-logo em{display:block;font-style:normal;font-size:10px;letter-spacing:.22em;margin-top:8px;color:#ffdb81}
 .bc-mid{flex:1;min-width:0;font-family:var(--display);font-weight:600;font-size:20px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bc-mid small{display:block;font-weight:400;font-size:14px;opacity:.85}
+.bc-mid{position:relative;padding-left:58px}.bc-av{position:absolute;left:0;top:50%;transform:translateY(-50%);width:48px;height:48px}.bc-av svg{width:100%;height:100%}
 .bc-score{display:flex;align-items:center;gap:10px;background:#ffdb81;color:#1f2638;border-radius:12px;padding:4px 16px;font-family:var(--display);font-weight:700;font-size:30px;line-height:1.1}
 .bc-score small{display:block;font-size:11px;font-weight:600;text-align:center}
 .bc-score b{font-family:var(--px);font-size:26px}
@@ -1022,6 +1023,17 @@ body.stream.cam .cambox{display:flex;position:fixed;right:22px;bottom:22px;width
 body.stream.cam.greencam .cambox{background:#00b140;border-style:solid}
 body.stream.cam .wrap{padding-bottom:calc(min(28vw,480px)*9/16 + 40px)}
 /* Creator Studio dialog */
+.trbox{max-width:620px;width:100%;box-sizing:border-box;text-align:left;overflow-x:hidden}
+.trbox h2{text-align:center}.trsub{text-align:center;color:var(--muted);font-size:14px;margin:0 0 10px}
+.trcard{border:3px solid var(--ink);border-radius:16px;padding:12px;margin:10px 0;background:#fffdf6}
+.trhead{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.trface{width:76px;height:76px;flex:none}.trface svg{width:100%;height:100%}
+.trname{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.trname small{font-size:13px;color:var(--muted)}
+.trname input{width:100%;box-sizing:border-box;min-width:0;min-height:46px;border:3px solid var(--ink);border-radius:12px;padding:4px 12px;font:600 18px var(--display);background:#fff;color:var(--ink)}
+.trgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.trgrid .avpick{padding:2px;aspect-ratio:1;min-width:0;width:100%}.trgrid .avpick svg{width:100%;height:100%}
+.trlink{width:100%;margin:4px 0;font-size:14px;background:transparent;border-style:dashed}
+.trgo{display:flex;gap:8px;justify-content:space-between;margin-top:10px}.trgo .go{flex:1;background:var(--green,#35b565);color:#fff}
 .studio{max-width:640px;width:100%;text-align:left}
 .studio h2{text-align:center}
 .st-sec{border-top:3px dashed var(--edge);padding:12px 0 4px}
@@ -1051,6 +1063,7 @@ body.ovmode>*:not(#ovRoot){display:none!important}
 .ov-side .ovwrap{position:absolute;top:24px;right:24px;bottom:24px;width:380px;display:flex;flex-direction:column;gap:12px;padding:16px}
 .ovinfo{display:flex;flex-direction:column;justify-content:center;min-width:220px}
 .ovinfo .lg{font-family:var(--px);font-size:22px;color:#ffdb81;text-shadow:3px 3px 0 #000}
+.ovav{width:72px;height:72px;margin-bottom:6px}.ovav.sm{width:46px;height:46px;margin:0}.ovav svg{width:100%;height:100%}
 .ovinfo .md{font-weight:700;font-size:22px;line-height:1.2;margin-top:6px}
 .ovinfo .nm{font-size:16px;opacity:.85}
 .ovsides{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -1255,6 +1268,7 @@ body.ovmode>*:not(#ovRoot){display:none!important}
       <button id="bbBtn" class="btn" type="button">🎖 สมุดเข็มกลัด</button>
       <button id="mMode" class="btn cmponly" type="button">🎮 เปลี่ยนโหมด</button>
       <button id="mLink" class="btn cmponly" type="button">🔗 Link Battle</button>
+      <button id="trainerBtn" class="btn" type="button">🪪 การ์ดเทรนเนอร์</button>
       <button id="studioBtn" class="btn" type="button">🎬 สตูดิโอครีเอเตอร์</button>
       <button id="reset" class="btn resetbtn" type="button" disabled>🔄 เริ่มใหม่ (รีเซ็ต)</button>
     </div>
@@ -1301,6 +1315,16 @@ body.ovmode>*:not(#ovRoot){display:none!important}
   </div>
 </div>
 
+<div class="veil" id="trVeil" hidden role="dialog" aria-modal="true" aria-labelledby="trTitle">
+  <div class="box card trbox">
+    <div class="px lbl">TRAINER CARD</div>
+    <h2 id="trTitle"></h2>
+    <p id="trSub" class="trsub"></p>
+    <div id="trCards"></div>
+    <button id="trAddB" class="btn trlink" type="button"></button>
+    <div class="trgo"><button id="trSkip" class="btn" type="button"></button><button id="trGo" class="btn go" type="button"></button></div>
+  </div>
+</div>
 <div class="veil" id="avVeil" hidden role="dialog" aria-modal="true" aria-labelledby="avTitle">
   <div class="box card avbox">
     <div class="px lbl">TRAINER CARD</div>
@@ -3086,7 +3110,7 @@ $("mMode").addEventListener("click",()=>{modal("menuVeil",false); openModes(); s
 $("mLink").addEventListener("click",()=>{modal("menuVeil",false); openLobby();});
 
 /* ---------- Command wizard: one big step at a time ---------- */
-const anyVeil=()=>["avVeil","achVeil","bbVeil","titleVeil","gymVeil","resetVeil","lobbyVeil","colorVeil","tourVeil2","trophyVeil","tradeVeil","fieldVeil","tourVeil","menuVeil","modeVeil","rvVeil","veil","teraVeil","chartVeil","imgVeil","fsVeil","cmdVeil","studioVeil","shortsVeil"].some(id=>$(id)&&!$(id).hidden);
+const anyVeil=()=>["avVeil","achVeil","bbVeil","titleVeil","gymVeil","resetVeil","lobbyVeil","colorVeil","tourVeil2","trophyVeil","tradeVeil","fieldVeil","tourVeil","menuVeil","modeVeil","rvVeil","veil","teraVeil","chartVeil","imgVeil","fsVeil","cmdVeil","studioVeil","shortsVeil","trVeil"].some(id=>$(id)&&!$(id).hidden);
 function slotBtn(q,i,sel,dis,fn){
   const b=document.createElement("button"); b.type="button"; b.className="sbtn"+(sel?" sel":"");
   const t=S.team[q][i], hid=isHid(q,i);
@@ -3323,7 +3347,7 @@ function renderFS(){
   for(const p of P){const r=document.createElement("div"); r.className="fsrow"; const n=document.createElement("input"); n.className="fsname"; n.value=$("name"+p).value; n.maxLength=24;
     n.setAttribute("aria-label",L("ชื่อผู้เล่น ","Player name ")+p); if(H.series==="koth"&&H.koth.next===p) n.classList.add("next");
     const off=(NET.on&&ME()!==p)||(SOLO()&&p==="B"); n.disabled=off; if(SOLO()&&p==="B") n.value=pname("B");
-    n.addEventListener("input",()=>{$("name"+p).value=n.value; renderFab(); netName(p);}); r.appendChild(n);
+    n.addEventListener("input",()=>{$("name"+p).value=n.value; saveName(p); renderFab(); netName(p);}); r.appendChild(n);
     rows.appendChild(r);
     // The guess: 18 type chips. Online the other player's pick stays secret. The type banned from your own team can't be guessed.
     const gv=$("bet"+p).value, gg=document.createElement("div"); gg.className="fsbangrid fsguess";
@@ -4624,7 +4648,7 @@ $("resetGo").addEventListener("click",()=>{
   modal("resetVeil",false);
   if(S.phase==="rolling"||netBlock("host")) return;
   stopTimer(); archive(); U=null; S=fresh(0); H.ser={A:0,B:0,last:null,champ:null}; H.gymChamp=null; H.gymStreak=0; H.gymNext=null; store();
-  P.forEach(p=>{$("log"+p).textContent=""; say(p,""); $("name"+p).value=L("ผู้เล่น ","Player ")+p; $("bet"+p).value=""; els[p].forEach(el=>el.className="slot")});
+  P.forEach(p=>{$("log"+p).textContent=""; say(p,""); $("name"+p).value=(H.names&&H.names[p])||L("ผู้เล่น ","Player ")+p; $("bet"+p).value=""; els[p].forEach(el=>el.className="slot")});
   render();
 });
 $("copy").addEventListener("click",()=>{
@@ -4754,6 +4778,8 @@ function avatarSVG(i,href){
     +'<image href="'+(href||avFile(k))+'" x="2" y="2" width="96" height="96" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+cid+')"/>'
     +'<circle cx="50" cy="50" r="48" fill="none" stroke="'+ink+'" stroke-width="3"/></svg>';
 }
+// A trainer (index) or Madame Jinx ("J") as an image a canvas can draw: the round/rounded portrait frame included.
+async function portraitImg(av){ return av==="J"?svgImg(jinxSVG(await avData("/av/J1.webp"))):svgImg(avatarSVG(+av||0,await avData(avFile(+av||0)))); }
 async function avData(src){ const AVDATA=avData.c||(avData.c={}); if(AVDATA[src]) return AVDATA[src];
   try{const b=await (await fetch(src)).blob(); AVDATA[src]=await new Promise(r=>{const f=new FileReader(); f.onload=()=>r(f.result); f.onerror=()=>r(null); f.readAsDataURL(b);});}catch(e){AVDATA[src]=null;}
   return AVDATA[src]; }
@@ -5389,7 +5415,7 @@ function rkSnapshot(){
   if(S.mono.A==null&&monoType("A")!=null) return null;
   // Snapshot only the player's final public team and applicable restrictions.
   const slots=COLOR()?[]:S.team.A.map((type,i)=>({type,item:itemAt("A",i)||null,backup:S.megaSlot.A===i?S.backup.A:null,knock:!!koAt("A",i),protect:S.lock.A===i,tera:S.teraMark.A.includes(i)}));
-  return {id:String(S.id),created:S.id,mode:H.mode,style:S.ranked.style,name:pname("A"),slots,color:COLOR()?S.col.A:null,curse:COLOR()?null:S.curse,mono:S.mono.A,fields:S.fields.map(fName),goal:S.ranked.goal,rerolls:S.rerolls||0,results:[],abandoned:false};
+  return {id:String(S.id),created:S.id,mode:H.mode,style:S.ranked.style,name:pname("A"),slots,color:COLOR()?S.col.A:null,curse:COLOR()?null:S.curse,mono:S.mono.A,fields:S.fields.map(fName),goal:S.ranked.goal,rerolls:S.rerolls||0,av:typeof avOf==="function"?avOf("A"):0,results:[],abandoned:false};
 }
 function rkCapture(){
   const d=rkSnapshot(); if(!d) return null;
@@ -5618,6 +5644,7 @@ async function drawRankedCard(entry,format,before){
   const ctx=canvas.getContext("2d"), inside=width-margin*2, gold="#ffdb81", cream="#fff3d7", muted="#d4daef", ink="#172039";
   await document.fonts?.ready;
   const badges=await Promise.all(record.slots.map(slot=>svgImg(badgeSVG(slot.type))));
+  const face=await portraitImg(record.av!=null?record.av:avOf("A"));
   const text=(content,x,y,size,color,max,align="left",weight=600)=>{
     ctx.font=weight+" "+size+'px "Mitr","IBM Plex Sans Thai",Tahoma,sans-serif';
     ctx.textAlign=align; ctx.fillStyle=color; ctx.fillText(content,x,y,max);
@@ -5633,7 +5660,8 @@ async function drawRankedCard(entry,format,before){
   const matchLabel=before?L("ก่อนแข่ง · แมตช์ ","PRE-MATCH · MATCH ")+before.number:"RANKED CHALLENGE";
   text(matchLabel,margin,header+107,24,muted,textWidth);
   text(MODES[record.mode]||record.mode,margin,header+162,43,cream,textWidth);
-  text(record.name+"  ·  "+rkGoalName(before?.goal||record.goal)+(record.rerolls?L("  ·  🎲 สุ่มใหม่ "+record.rerolls+" ครั้ง","  ·  🎲 rerolled ×"+record.rerolls):""),margin,header+210,25,muted,textWidth,"left",400);
+  if(face) ctx.drawImage(face,margin,header+184,52,52);
+  text(record.name+"  ·  "+rkGoalName(before?.goal||record.goal)+(record.rerolls?L("  ·  🎲 สุ่มใหม่ "+record.rerolls+" ครั้ง","  ·  🎲 rerolled ×"+record.rerolls):""),margin+(face?64:0),header+210,25,muted,textWidth-(face?64:0),"left",400);
 
   // The result reads across the ticket, with a label for each count.
   const {w,l}=before||rkCounts(record), ticketY=header+24;
@@ -5743,6 +5771,7 @@ async function drawRankedRecap(series,format){
   const {w,l}=rkCounts({teams});
   await document.fonts?.ready;
   const badges=await Promise.all(teams.map(team=>Promise.all(team.slots.map(slot=>svgImg(badgeSVG(slot.type))))));
+  const face=await portraitImg(series.av!=null?series.av:teams[0]&&teams[0].av!=null?teams[0].av:avOf("A"));
   const text=(content,x,y,size,color,max,align="left")=>{
     ctx.font='600 '+size+'px "Mitr","IBM Plex Sans Thai",Tahoma,sans-serif';
     ctx.textBaseline="middle"; ctx.textAlign=align; ctx.fillStyle=color; ctx.fillText(content,x,y,max);
@@ -5753,7 +5782,8 @@ async function drawRankedRecap(series,format){
   text("CHOICE",margin,header+40,68,gold,inside);
   text(MODES[series.mode]||series.mode,margin,header+110,37,cream,inside);
   text(L("Best of 3 · ทีมใหม่ทุกแมตช์","Best of 3 · New team each match"),margin,header+163,31,muted,inside);
-  text(series.name,margin,header+216,24,cream,inside*.55);
+  if(face) ctx.drawImage(face,margin,header+192,48,48);
+  text(series.name,margin+(face?60:0),header+216,24,cream,inside*.55-(face?60:0));
   box(width-margin-280,header+178,280,67,gold,14);
   text(L("ชนะ "+w+" – แพ้ "+l,w+" wins – "+l+" losses"),width-margin-140,header+213,31,"#172039",250,"center");
   const gap=20, rowHeight=(teamHeight-gap*(teams.length-1))/teams.length;
@@ -5936,6 +5966,48 @@ function renderSoloResult(){
   }
 }
 
+/* ---------- Trainer card: name + portrait, remembered on this device ---------- */
+function saveName(p){ H.names=Object.assign({},H.names,{[p]:$("name"+p).value}); store(); }
+for(const p of P){ if(H.names&&H.names[p]) $("name"+p).value=H.names[p]; $("name"+p).addEventListener("input",()=>saveName(p)); }
+let TRC=null;
+function openTrainer(next){
+  TRC={next:next||null,showB:!!(H.names&&H.names.B&&!/^(ผู้เล่น|Player) B$/.test(H.names.B)),av:{A:avOf("A"),B:avOf("B")},name:{A:$("nameA").value,B:$("nameB").value}};
+  $("trTitle").textContent=L("สร้างการ์ดเทรนเนอร์","Make your trainer card");
+  $("trSub").textContent=L("เลือกรูปและตั้งชื่อ จะขึ้นบนการ์ดทีม คลิป และ Overlay · เปลี่ยนทีหลังได้จากเมนู","Pick a portrait and a name. They appear on team cards, clips and the overlay · change them later from the menu");
+  $("trSkip").textContent=L("ข้ามไปก่อน","Skip for now"); $("trGo").textContent=L("เริ่มเลย ▶","Let's go ▶");
+  renderTrainer(); modal("trVeil",true); sfx("open");
+  setTimeout(()=>{const i=$("trName_A"); if(i&&!matchMedia("(pointer:coarse)").matches) i.focus();},250);
+}
+function renderTrainer(){
+  const box=$("trCards"); box.textContent="";
+  for(const p of (TRC.showB?P:["A"])){
+    const c=document.createElement("div"); c.className="trcard";
+    const head=document.createElement("div"); head.className="trhead";
+    const face=document.createElement("div"); face.className="trface"; face.innerHTML=avatarSVG(TRC.av[p]);
+    const lab=document.createElement("label"); lab.className="trname"; lab.htmlFor="trName_"+p;
+    const cap=document.createElement("small"); cap.textContent=p==="A"?L("ผู้เล่น A (คุณ)","Player A (you)"):L("ผู้เล่น B (เพื่อนบนเครื่องเดียวกัน)","Player B (a friend on this device)");
+    const inp=document.createElement("input"); inp.id="trName_"+p; inp.maxLength=16; inp.autocomplete="off"; inp.value=/^(ผู้เล่น|Player) [AB]$/.test(TRC.name[p])?"":TRC.name[p];
+    inp.placeholder=L("ชื่อเทรนเนอร์","Trainer name"); inp.addEventListener("input",()=>{TRC.name[p]=inp.value;});
+    lab.append(cap,inp); head.append(face,lab);
+    const g=document.createElement("div"); g.className="trgrid";
+    AVATARS.forEach((_,i)=>{const b=document.createElement("button"); b.type="button"; b.className="avpick"+(TRC.av[p]===i?" on":""); b.innerHTML=avatarSVG(i);
+      b.setAttribute("aria-label",L("เทรนเนอร์ ","Trainer ")+(i+1)); b.setAttribute("aria-pressed",String(TRC.av[p]===i));
+      b.addEventListener("click",()=>{TRC.av[p]=i; sfx("select"); renderTrainer();}); g.appendChild(b);});
+    c.append(head,g); box.appendChild(c);
+  }
+  $("trAddB").hidden=TRC.showB||NET.on; $("trAddB").textContent=L("+ เล่น 2 คนเครื่องเดียวกัน? ตั้งค่าผู้เล่น B ด้วย","+ Two players on one device? Set up Player B too");
+}
+function closeTrainer(save){
+  if(save){ for(const p of (TRC.showB?P:["A"])){ const v=TRC.name[p].trim().slice(0,16); $("name"+p).value=v||L("ผู้เล่น ","Player ")+p; saveName(p); }
+    H.av=Object.assign({A:avOf("A"),B:avOf("B")},H.av,TRC.showB?{A:TRC.av.A,B:TRC.av.B}:{A:TRC.av.A}); netDirty(); }
+  H.trainer=true; store(); modal("trVeil",false); renderAv(); render(); sfx(save?"go":"close");
+  const n=TRC.next; TRC=null; if(n) n();
+}
+$("trainerBtn").addEventListener("click",()=>{modal("menuVeil",false); openTrainer();});
+$("trAddB").addEventListener("click",()=>{TRC.showB=true; renderTrainer(); sfx("open");});
+$("trGo").addEventListener("click",()=>closeTrainer(true));
+$("trSkip").addEventListener("click",()=>closeTrainer(false));
+
 /* ---------- Recording mode ---------- */
 function setStream(on){
   document.body.classList.toggle("stream",on); H.stream=on; store();
@@ -5977,6 +6049,7 @@ function renderCreator(){
   $("bcMid").innerHTML="";
   const mid=document.createElement("span"), sub=document.createElement("small");
   mid.textContent=sc.kind==="rk"?pname("A")+" · RANKED CHALLENGE":pname("A")+" vs "+pname("B");
+  const bf=document.createElement("i"); bf.className="bc-av"; bf.innerHTML=avatarSVG(avOf("A")); $("bcMid").append(bf);
   sub.textContent=(sc.kind==="rk"?L("แมตช์ ","Match ")+sc.match+" · "+sc.goal:L("รอบที่ ","Round ")+(S.round||0))+(S.rerolls?" · "+rerollTxt(S.rerolls):"");
   $("bcMid").append(mid,sub);
   $("bcScore").innerHTML=sc.kind==="rk"
@@ -6031,7 +6104,7 @@ const OVQ=new URLSearchParams(location.search).get("ov");
 const OVCH=("BroadcastChannel" in window)?new BroadcastChannel("choice-ov"):null;
 let OVS={last:"",timer:null};
 function ovSnap(){
-  const col=COLOR(), sides=(QUICK()?["A"]:P).map(p=>({p,name:pname(p),mono:S.mono[p],
+  const col=COLOR(), sides=(QUICK()?["A"]:P).map(p=>({p,name:pname(p),mono:S.mono[p],av:SOLO()&&p==="B"?"J":avOf(p),
     color:col&&S.col?S.col[p]:null,
     slots:col?[]:S.team[p].map((t,i)=>t==null?{t:null}:isHid(p,i)?{t:-1}:{t,ko:!!koAt(p,i),tera:(S.teraMark&&S.teraMark[p]||[]).includes(i),prot:S.lock&&S.lock[p]===i})}));
   return {v:1,lang:LANG,mode:H.mode,modeName:MODES[H.mode],phase:S.phase,round:S.round,id:S.id||0,seed:S.seed||"",rerolls:S.rerolls||0,
@@ -6072,13 +6145,15 @@ function ovDraw(root,d,prev,lay){
   const w=document.createElement("div"); w.className="ovwrap ovp";
   const info=document.createElement("div"); info.className="ovinfo";
   info.innerHTML='<div class="lg">CHOICE</div><div class="md"></div><div class="nm"></div>';
+  if(d.sides[0]&&d.sides[0].av!=null){const f=document.createElement("div"); f.className="ovav"; f.innerHTML=d.sides[0].av==="J"?jinxSVG():avatarSVG(d.sides[0].av); info.prepend(f);}
   info.querySelector(".md").textContent=d.modeName;
   info.querySelector(".nm").textContent=(d.score.kind==="rk"?d.sides[0].name+" · "+L("แมตช์ ","Match ")+d.score.match:L("รอบที่ ","Round ")+d.round)+(d.rerolls?" · 🎲×"+d.rerolls:"");
   const sides=document.createElement("div"); sides.className="ovsides";
   const rolling=d.phase==="rolling"||d.phase==="idle";
   d.sides.forEach(s=>{
     const row=document.createElement("div"); row.className="ovside";
-    if(d.sides.length>1){const who=document.createElement("span"); who.className="who"; who.textContent=s.name; row.appendChild(who);}
+    if(d.sides.length>1){const who=document.createElement("span"); who.className="who"; who.textContent=s.name; row.appendChild(who);
+      if(s.av!=null){const f=document.createElement("span"); f.className="ovav sm"; f.innerHTML=s.av==="J"?jinxSVG():avatarSVG(s.av); row.appendChild(f);}}
     const tl=document.createElement("div"); tl.className="ovtiles";
     if(s.color!=null){const c=COLORS[s.color], e=document.createElement("div"); e.className="ovcol"; e.style.background=c[2]; e.style.color=c[3]?"#fff":"#1f2638"; e.textContent=L("ทีมสี","Team color: ")+cn(s.color); tl.appendChild(e);}
     else (rolling||!s.slots.length?Array(6).fill({t:null}):s.slots).forEach((x,i)=>tl.appendChild(ovTile(x,i,fresh&&!rolling)));
@@ -6155,6 +6230,7 @@ async function makeShort(){
   await document.fonts?.ready;
   const types=new Set(); d.sides.forEach(s=>s.slots.forEach(x=>x.t>=0&&types.add(x.t))); if(d.curse!=null) types.add(d.curse);
   const img={}; await Promise.all([...types].map(async t=>{img[t]=await svgImg(badgeSVG(t));}));
+  img.av={}; await Promise.all(d.sides.map(async s=>{img.av[s.p]=await portraitImg(s.av);}));
   const pl=shortsPlan(d);
   const mimes=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
   const mime=mimes.find(m=>MediaRecorder.isTypeSupported(m))||"";
@@ -6221,7 +6297,8 @@ function drawShort(x,W,Hh,t,d,pl,img){
   txt("CHOICE",W/2,170,120,"#ffdb81",400,"center",W-120,"Press Start 2P");
   txt(d.modeName,W/2,290,64,"#fff3d6");
   const sub=(d.score.kind==="rk"?d.sides[0].name+" · RANKED · "+L("แมตช์ ","MATCH ")+d.score.match:d.sides.map(s=>s.name).join("  VS  "))+(d.rerolls?"  ·  🎲×"+d.rerolls:"");
-  txt(sub,W/2,370,40,"#c9d3f2",500);
+  if(!pl.two&&img.av&&img.av[d.sides[0].p]){ x.font=F(500,40); const tw=Math.min(W-220,x.measureText(sub).width); x.drawImage(img.av[d.sides[0].p],W/2-tw/2-84,370-36,72,72); txt(sub,W/2+40,370,40,"#c9d3f2",500,"center",W-240); }
+  else txt(sub,W/2,370,40,"#c9d3f2",500);
   x.restore();
   // tiles
   const rnd=(i,k)=>Math.floor((Math.sin(i*12.9898+k*78.233)*43758.5453%1+1)%1*TYPES.length);
@@ -6253,7 +6330,8 @@ function drawShort(x,W,Hh,t,d,pl,img){
       s.slots.forEach((q,i)=>tile(q,i,X0+(i%2)*(w+gx),Y0+Math.floor(i/2)*(h+gy),w,h,land(0,i))); }
   } else {
     d.sides.forEach((s,si)=>{ const Y0=si?1040:450, w=300,h=210,gx=24,gy=20,X0=(W-3*w-2*gx)/2;
-      txt(s.name,W/2,Y0-34,40,si?"#7cc8ff":"#ff8a94",700);
+      if(img.av&&img.av[s.p]){ x.font=F(700,40); const tw=x.measureText(s.name).width; x.drawImage(img.av[s.p],W/2-tw/2-70,Y0-34-28,56,56); txt(s.name,W/2+32,Y0-34,40,si?"#7cc8ff":"#ff8a94",700); }
+      else txt(s.name,W/2,Y0-34,40,si?"#7cc8ff":"#ff8a94",700);
       if(s.color!=null){const c=COLORS[s.color], on=t>=land(si,0); x.fillStyle=on?c[2]:"#2a3150"; rr(x,X0,Y0,3*w+2*gx,2*h+gy,30); x.fill(); if(on) txt(cn(s.color),W/2,Y0+h+10,110,c[3]?"#fff":"#1f2638"); return;}
       s.slots.forEach((q,i)=>tile(q,i,X0+(i%3)*(w+gx),Y0+Math.floor(i/3)*(h+gy),w,h,land(si,i)));
     });
@@ -6317,6 +6395,7 @@ $("ttMedal").innerHTML='<svg viewBox="0 0 100 100"><defs><linearGradient id="tmr
 window.__booted=true;
 if(!OVQ) showTitle(()=>{const rc=new URLSearchParams(location.search).get("room");
  if(rc){let sv=null; try{sv=JSON.parse(sessionStorage.getItem("choiceNet")||"null")}catch(e){} netJoin(rc,sv&&sv.code===rc.toUpperCase()?sv:{code:"",role:""});}
+ else if(!H.trainer&&S.phase==="idle"&&!anyVeil()) openTrainer(()=>{if(!H.seenModes) openModes();});
  else if(!H.seenModes) openModes();});
 </script>
 
