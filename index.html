@@ -3563,16 +3563,16 @@ function bgmNext(){
 }
 
 // Soundtrack (made with Suno, files in /music). In OST mode the track follows the game like the chiptune "auto":
-// home → Mode Select, drawing → the drum-roll track, solo vs Madame Jinx → her theme, Gym/Shadow/Gift Sack modes → their themes,
+// home → Mode Select, drawing → the drum-roll track, solo vs Madame Jinx → her theme, Gym/Shadow/Gift Sack/Color/Wild Field modes → their themes,
 // recording mode and the Union Room → the quiet stream track. One-shots: the curse stinger and the win/lose jingles.
 // Tracks stream from <audio> elements (no big decode in memory) through Web Audio gains for fades and ducking,
 // and loop with a short crossfade between two elements.
 const OSTF={theme_th:"01-main-theme-th",theme_en:"01-main-theme-en",op_th:"02-opening-th",op_en:"02-opening-en",menu:"03-mode-select",draw:"04-draw-drumroll",
-  curse:"05-curse-stinger",jinx:"06-madame-jinx",gym:"07-gym-clash",shadow:"08-shadow-draft",gift:"09-delibird-gift-sack",win:"10-victory",lose:"10-defeat",stream:"11-stream-bgm"};
+  curse:"05-curse-stinger",jinx:"06-madame-jinx",gym:"07-gym-clash",shadow:"08-shadow-draft",gift:"09-delibird-gift-sack",color:"12-color-draft",wild:"13-wild-field",win:"10-victory",lose:"10-defeat",stream:"11-stream-bgm"};
 const OSTEND={jinx:87.5};   // where a track's own fade-out starts; others loop at their end
 const OSTN={theme:["CHOICE: Cursed Draft!","CHOICE: Cursed Draft!"],menu:["Mode Select!","Mode Select!"],draw:["หมุนช่องต้องสาป","Spinning the Cursed Slots!"],
   jinx:["รอยยิ้มมาดามจิงซ์","Madam Jinx's Wicked Grin"],gym:["Gym Clash!","Gym Clash!"],shadow:["Shadow Draft","Shadow Draft"],
-  gift:["ถุงของขวัญฤดูหนาว","Winter Gift Sack"],stream:["ล็อบบี้ต้องสาป","Cursed Lobby Chill"]};
+  gift:["ถุงของขวัญฤดูหนาว","Winter Gift Sack"],color:["Color Draft","Color Draft"],wild:["Wild Field","Wild Field"],stream:["ล็อบบี้ต้องสาป","Cursed Lobby Chill"]};
 const ostSrc=k=>"/music/"+OSTF[k]+".mp3";
 const ostOn=()=>!MUTE&&H.bgm!==false&&(H.bgm===true||H.bgm==null||H.bgm==="theme");
 let OSTB=null; const OSTP={cur:null,v:{}};   // v[key] = {els:[a,b], g:[gainA,gainB], i:active index}
@@ -3589,7 +3589,7 @@ function ostWant(){
   if(S.phase==="rolling") return "draw";
   if(!$("lobbyVeil").hidden||STREAM()) return "stream";
   if(SOLO()&&!QUICK()) return "jinx";
-  return {gym:"gym",shadow:"shadow",box:"gift"}[H.mode]||"menu";
+  return {gym:"gym",shadow:"shadow",box:"gift",color:"color",chaos:"wild"}[H.mode]||"menu";
 }
 function ostTick(){
   if(!AC||AC.state!=="running"){return;}
@@ -3725,7 +3725,7 @@ function sceneFx(box,ev,tiles,hitKey){
 }
 function sfx(n){if(MUTE||!audio()) return; sfxLoad(); if(SFXBUF[n]) return sfxPlay(SFXBUF[n]); const f=SFX[n]||SFX_EXTRA[n]||SFX_UI[n]; f&&f();}
 // Recorded effects: a name listed here plays /sfx/<name>.mp3 instead of its synth sound once decoded.
-const SFX_SAMPLES=[];
+const SFX_SAMPLES=["fsHit"];   // fsHit: the rising chime from the Suno SFX pack
 const SFXBUF={};
 function sfxLoad(){ if(sfxLoad.done||!AC) return; sfxLoad.done=true;
   SFX_SAMPLES.forEach(async n=>{try{const r=await fetch("/sfx/"+n+".mp3"); if(r.ok) SFXBUF[n]=await AC.decodeAudioData(await r.arrayBuffer());}catch(e){}}); }
