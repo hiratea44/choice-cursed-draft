@@ -696,6 +696,8 @@ body.mode-chaos h1 em{color:#fff}
 #fsVeil .fsfoot{position:sticky;bottom:-26px;z-index:3;margin-bottom:-26px;padding:10px 0 26px;background:linear-gradient(transparent,var(--screen) 22%)}
 #fsVeil .fsfoot #fsGo{flex:2}
 #fsVeil .fsfoot .btn{min-height:48px}
+.rkline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-size:14px;margin-top:4px}
+.rkline .rkundo{font-size:13px;min-height:36px;padding:4px 10px}
 .surr{display:flex;flex-direction:column;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
 .surr div{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .surr .btn{font-size:13px;padding:6px 10px}
@@ -969,6 +971,7 @@ body.solo-done .arena{grid-template-columns:minmax(0,1fr);grid-template-areas:"a
 /* ---------- One-tap reroll ---------- */
 #fabRe{background:#ffdb81;font-size:17px;padding:13px 16px;white-space:nowrap}
 #fabRe small{font-size:12px;opacity:.8;margin-left:4px}
+.fab.tight #fabUndo{display:none}
 @media (max-width:480px){#fabRe{padding-inline:10px;font-size:15px} #fabRe small{font-size:11px}}
 @media (max-width:360px){#fabRe .rt{display:none}}
 #reUndo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:31;background:var(--ink);color:#fff;border-color:#ffdb81;box-shadow:0 6px 18px #0006;animation:reIn .25s ease-out}
@@ -1136,10 +1139,9 @@ body.ovmode>*:not(#ovRoot){display:none!important}
         <button id="itemBtn" class="btn" type="button" hidden>สุ่มไอเทม</button>
         <p class="ctag" id="autoNote" style="margin:0;text-align:center"></p>
         <button id="tradeBtn" class="btn" type="button" hidden>🔁 ตลาดแลกของ</button>
-        <button id="tbtn" class="btn" type="button">เริ่มจับเวลา</button>
+        <button id="tbtn" class="btn" type="button" hidden>เริ่มจับเวลา</button>
         <span id="tnote" aria-live="polite"></span>
       </div>
-      <div class="surr" id="surr" hidden><span id="surrL">ทีมแย่เกินไป?</span><div><button id="surrA" class="btn" type="button"></button><button id="surrB" class="btn" type="button"></button></div></div>
       <div class="win" id="win" hidden>
         <span>แบทเทิลจบแล้ว ใครชนะ?</span>
         <div><button id="winA" class="btn" type="button">A ชนะ</button><button id="winB" class="btn" type="button">B ชนะ</button></div>
@@ -1878,7 +1880,6 @@ const RULES={
   ["🎯 สาปใส่กัน (Hex)","เปิดได้ใน ⚙ ตัวเลือกเพิ่มเติม ใช้ได้กับโหมดที่มี Future Sight: ตอนทาย Future Sight แต่ละฝ่ายเลือกคำสาป 1 อย่างใส่อีกฝ่าย เปิดเผยตอนสุ่ม · 🚫 Taunt คำสั่งแรก Protect ไม่ได้ · 😈 Spite จั่วไพ่น้อยลง 1 ใบ · 🎒 Embargo สุ่ม 1 ช่องติด Knock Off เพิ่ม · 🔦 Flash ไพ่ในมือเปิดหงาย · 🌫 Smokescreen 2 ช่องในทีมถูกซ่อนจนจบคำสั่ง"],
   ["🎖 สมุดเข็มกลัด","ได้เข็มกลัดธาตุนั้นเมื่อเป็นหัวหน้ายิมแล้วชนะแบทเทิลจริง (กดบันทึกผล) สะสมให้ครบ 18 ธาตุ ดูได้ในเมนู · เก็บไว้ในเครื่องนี้ · เล่นออนไลน์ เข็มกลัดไปอยู่ที่เครื่องของผู้ชนะ"],
   ["🚫 แบนธาตุ","ในหน้าทาย Future Sight แต่ละคนแบนได้ 1 ธาตุ ธาตุนั้นจะไม่ออกตอนสุ่มทีมของอีกฝ่าย (การ์ดเปลี่ยนธาตุทีหลังยังทำให้ได้ธาตุนั้น)"],
-  ["🏳 ยอมแพ้","ระหว่างสั่งการหรือก่อนบันทึกผล กดยอมแพ้ได้ อีกฝ่ายได้ 1 แต้ม รอบหน้าคนยอมแพ้เป็น Underdog (จั่วเพิ่ม 1 ใบ + Terastal)"],
   ["ถุงของขวัญเดลิเบิร์ด","ของขวัญ 50 ชิ้น ทุกชิ้นมีธาตุ ผลัดกันล้วงจนทั้งสองทีมครบ 6 ช่อง: 🎁 ชิ้นเดียว (เก็บเองหรือยัดให้) · 🎀 แบ่งกัน (2 ธาตุ เก็บ 1 อีกธาตุไปหาอีกฝ่าย) · 🧦 ถุงเท้าคู่ (ธาตุเดียวกัน 2 ช่อง เก็บหรือยัดทั้งคู่) · 🎄 แจกทั้งคู่ (ทั้งสองทีมได้ธาตุนั้นคนละช่อง) · ✨ ห่อใหญ่ (3 ธาตุ ส่ง 1 ให้อีกฝ่าย เก็บ 2) ถ้าทีมไหนเต็มแล้ว ธาตุจะไปอีกทีมแทน"],
   ["Gym Leader","🔄 Gym Rotation: ฝ่ายหนึ่งเป็นหัวหน้ายิม อีกฝ่ายเป็นผู้ท้าชิง สลับกันทุกรอบ หัวหน้ายิมเลือกธาตุยิมแบบลับจาก 3 ธาตุ → สุ่มทีมผู้ท้าชิง แล้วผู้ท้าชิงทายธาตุยิม ทายถูกได้เปลี่ยนธาตุทีมตัวเอง 2 ช่อง · ตอนสั่งการ ธาตุยิมถูกล็อก การ์ดโจมตีของผู้ท้าชิงจะทิ้ง Knock Off แทน · หัวหน้ายิมถือการ์ดเพิ่ม 1 ใบ · ⚔ Gym Clash: ทั้งสองฝ่ายเลือกธาตุยิมแบบลับจาก 3 ธาตุของตัวเอง เปิดพร้อมกัน ทั้งสองทีมเป็นทีมธาตุเดียว แล้วสาปกันตามปกติ (เลือกรูปแบบในหน้าต่างเลือกโหมด)"],
   ["🔗 Link Battle","เล่นคนละเครื่อง: กด 🔗 Link Battle บนหัวเว็บ → สร้างห้อง แล้วส่งรหัส 4 ตัวหรือลิงก์ให้เพื่อน เจ้าของห้องเป็นผู้เล่น A คนแรกที่เข้าเป็นผู้เล่น B คนต่อไปเข้ามาดูได้ ทั้งสองฝ่ายสั่งการพร้อมกันบนเครื่องตัวเอง ซิงก์ทุก 2–3 วินาที เปลี่ยนโหมด ย้อนกลับ และเริ่มใหม่ได้เฉพาะเจ้าของห้อง ห้องปิดเองหลังไม่มีการเล่น 2 ชั่วโมง"],
@@ -1895,7 +1896,7 @@ const RULES={
   ["King of the Hill","เลือกในช่องซีรีส์ เล่นได้หลายคน ผู้ชนะอยู่ต่อ ผู้ท้าชิงคนใหม่ใส่ชื่อแทนคนแพ้ นับสถิติชนะติดต่อกัน"],
   ["Double Cursed (สาปซ้อน)","โหมดที่โหดกว่า จบคำสั่งแล้วทุกช่องได้ไอเทมสุ่มจาก Pokémon Champions ตามธาตุอัตโนมัติ ไม่ซ้ำกันในทีม ช่อง Knock Off ไม่ได้ ไอเทมจาก Present คงอยู่ และทุกทีมได้ Mega Stone 1 ช่อง พร้อมไอเทมสำรอง ห้ามเปลี่ยน"],
   ["ช่องที่ซ่อน","มาจากสนามม่านหมอก ม่านควัน หรือคำสาป Smokescreen: ช่องที่ซ่อนมองไม่เห็นธาตุ มีคำใบ้ 1 ธาตุที่แพ้ทาง การ์ดยังเล็งช่องที่ซ่อนได้ (เสี่ยงดวง) และเปิดเผยทั้งหมดเมื่อจบคำสั่ง"],
-  ["Best of 3 + Underdog","เปิดในช่องซีรีส์ ใครชนะก่อน 2 รอบได้แชมป์ ฝ่ายที่แพ้รอบก่อนเป็น UNDERDOG ได้จั่วการ์ดเพิ่ม 1 ใบ และ Terastal +1"],
+  ["Best of 3","เปิดในช่องซีรีส์ ใครชนะก่อน 2 รอบได้แชมป์"],
   ["Shadow Draft","ทั้งสองทีมถูกซ่อนครบ 6 ช่องตั้งแต่สุ่ม แต่ละช่องใบ้ว่าแพ้ทาง 2 ธาตุ (กติกาโหดเหลือธาตุเดียว) Roar และ Present เลือกได้ทั้ง 18 ธาตุ ต้องอ่านคำใบ้แล้วเดาเอง · มี Foresight 2 ใบไว้แอบดู 1 ช่อง · จบคำสั่งสุดท้ายเปิดเฉลยทั้งหมด"],
   ["🧍 เล่นคนเดียว","เลือก เล่นคนเดียว ในหน้าต่างเลือกโหมด ใช้ได้ใน Cursed, Gym Leader และ Color Draft · 🎲 สุ่มแล้วเล่นเลย: กดสุ่มทีมครั้งเดียว แล้วเอาไปลงแรงค์หรือเล่นออนไลน์เพื่อความท้าทาย ไม่มีทาย ไม่มีคู่แข่ง · 🔮 สู้กับมาดามจิงซ์: หมอดูขี้แกล้งเล่นอีกฝั่ง ทาย Future Sight เอง บางครั้งแบนธาตุจากทีมคุณ และร่ายการ์ดสาปใส่คุณทุกคำสั่ง · จบแล้วไปแข่ง Ranked หรือออนไลน์ แล้วกด ฉันชนะ หรือ ฉันแพ้ (ใช้ตอน Link Battle ไม่ได้)"],
   ["Team Preview","จบคำสั่งแล้ว กดเริ่มจับเวลา จัดทีมตามเวลาที่ตั้งไว้ จบแบทเทิลแล้วกดบันทึกว่าใครชนะ"]],
@@ -1928,7 +1929,6 @@ const RULES={
   ["🎯 Hexes","Turn on under ⚙ More options, in modes with Future Sight: while guessing Future Sight, each side puts 1 hex on the other, revealed at the draw · 🚫 Taunt: no Protect in command 1 · 😈 Spite: draw 1 card fewer · 🎒 Embargo: 1 more random slot gets Knock Off · 🔦 Flash: your hand is face-up · 🌫 Smokescreen: 2 of your slots stay hidden until the commands end"],
   ["🎖 Badge case","Earn a type's badge by winning a real battle as that type's Gym Leader (record the result). Collect all 18 from the menu · Saved on this device · Online, the badge goes to the winner's device"],
   ["🚫 Type ban","In the Future Sight pop-up each player may ban 1 type; it won't appear in the other team's draw (cards can still bring it in later)."],
-  ["🏳 Concede","During commands or before recording a result you can concede: the other side scores, and you are the Underdog next round (+1 card, +Terastal)."],
   ["Delibird's Gift Sack","50 gifts, every one holds types. Take turns until both teams have 6: 🎁 single (keep or give) · 🎀 shared (2 types, keep 1, the other goes to them) · 🧦 twin stockings (2 of a type, keep or give both) · 🎄 for both (each team gets one) · ✨ big bundle (3 types, send 1, keep 2). If a team is full, the type goes to the other."],
   ["Gym Leader","🔄 Gym Rotation: one side is the Gym Leader, the other the Challenger, swapping every round. The leader secretly picks the gym type from 3 → the Challenger's team is drawn and they guess the gym type; a correct guess lets them change 2 of their slots · During commands the gym type is locked: an attack from the Challenger leaves Knock Off instead · The leader holds 1 extra card · ⚔ Gym Clash: both sides secretly pick a gym type from their own 3, revealed together; two mono-type teams, then the usual curses (pick the format in the mode window)."],
   ["🔗 Link Battle","Play on two devices: press 🔗 Link Battle in the header → create a room and send the 4-letter code or link. The host is Trainer A, the first to join is Trainer B, and anyone after that watches. Both sides choose commands at the same time on their own device, syncing every 2–3 seconds. Only the host can change modes, undo or start over. A room closes after 2 hours without play."],
@@ -1945,7 +1945,7 @@ const RULES={
   ["King of the Hill","Pick it under Series. Any number of players: the winner stays, a new challenger takes the loser's seat. Win streaks are tracked."],
   ["Double Cursed","The harsher mode. After the commands every slot automatically gets a type-matched item from the Pokémon Champions pool, no duplicates within a team. Knock Off slots get nothing, Present items stay, and each team gets one Mega Stone slot with a backup item. No swaps."],
   ["Hidden slots","From the Mist Veil or Smokescreen field, or the Smokescreen hex: a hidden slot's type can't be seen and it shows one weakness as a hint. Cards can still target it (a gamble). Everything is revealed when the commands end."],
-  ["Best of 3 + Underdog","Switch it on in Series. First to 2 round wins is champion. The loser of the last round is the UNDERDOG: 1 extra card and +1 Terastal."],
+  ["Best of 3","Switch it on in Series. First to 2 round wins is champion."],
   ["Shadow Draft","Both teams are fully hidden from the draw. Each slot shows two types it is weak to (one under hard rules). Roar and Present can name any of the 18 types, so read the hints and guess · 2 Foresight cards peek at 1 slot · Everything is revealed after the last command."],
   ["🧍 Solo","Pick Solo in the mode window; it works in Cursed, Gym Leader and Color Draft · 🎲 Draw and go: one tap draws your team to take into Ranked or online play as a challenge; no guess, no rival · 🔮 Face Madame Jinx: a mischievous fortune-teller plays side B, makes her own Future Sight guess, sometimes bans a type from your team and casts curse cards every command · Then battle in Ranked or online and press I won or I lost (not during Link Battle)."],
   ["Team Preview","When the commands are done, start the timer and build your team in the set time. After the battle, record who won."]]
@@ -2253,7 +2253,7 @@ function setWinner(p){
     H.koth.next=lo; store(); render(); const cr=$("crown"+p); if(cr){cr.classList.remove("drop"); void cr.offsetWidth; cr.classList.add("drop");}
     setDialog(L("👑 "+w+" ครองบัลลังก์! ชนะติดต่อกัน "+H.koth.streak+" รอบ · ผู้ท้าชิงคนต่อไป ใส่ชื่อแทน "+pname(lo)+" แล้วกดรอบต่อไป","👑 "+w+" holds the throne! "+H.koth.streak+" in a row · Next challenger: replace "+pname(lo)+"'s name, then press Next round.")); return;}
   if(H.series==="bo3"&&H.ser.champ){setDialog(L(pname(p)+" ชนะซีรีส์ Best of 3 ไปด้วยคะแนน "+H.ser[p]+" – "+H.ser[other(p)]+"! สุ่มใหม่เพื่อเริ่มซีรีส์ต่อไป",pname(p)+" wins the Best of 3 series "+H.ser[p]+"–"+H.ser[other(p)]+"! Redraw to start a new series.")); return;}
-  if(H.series==="bo3"){setDialog(L(pname(p)+" ชนะรอบนี้! ซีรีส์ "+H.ser.A+" – "+H.ser.B+" · รอบหน้า "+pname(other(p))+" เป็น UNDERDOG ได้ไพ่เพิ่ม 1 ใบและ Terastal +1",pname(p)+" wins this round! Series "+H.ser.A+"–"+H.ser.B+" · Next round "+pname(other(p))+" is the UNDERDOG: +1 card and +1 Terastal.")); return;}
+  if(H.series==="bo3"){setDialog(L(pname(p)+" ชนะรอบนี้! ซีรีส์ "+H.ser.A+" – "+H.ser.B,pname(p)+" wins this round! Series "+H.ser.A+"–"+H.ser.B)); return;}
   if(gymMsg) return setDialog(gymMsg);
   setDialog(L(pname(p)+" ชนะแบทเทิลรอบที่ "+S.round+"! คะแนนตอนนี้ ",pname(p)+" won the round "+S.round+" battle! Score: ")+pname("A")+" "+H.score.A+" : "+H.score.B+" "+pname("B"));
 }
@@ -2915,9 +2915,8 @@ function render(){
   $("undo").disabled=!U||rolling;
   $("win").hidden=S.phase!=="done";
   $("win").firstElementChild.textContent=solo?L("ผลการเล่น Ranked เป็นอย่างไร?","How did your Ranked match go?"):L("แบทเทิลจบแล้ว ใครชนะ?","Battle over. Who won?");
-  $("surr").hidden=solo||!(["cmd","done","ccmd"].includes(S.phase)&&!S.winner); $("surrL").textContent=L("ทีมแย่เกินไป? ยอมแพ้ได้ (อีกฝ่ายได้แต้ม รอบหน้าคุณเป็น Underdog)","Team too rough? Concede (they score, you're the Underdog next round)");
-  for(const p of P) $("surr"+p).textContent=L("🏳 "+pname(p)+" ยอมแพ้","🏳 "+pname(p)+" concedes");
-  for(const p of P){const b=$("win"+p); b.textContent=SOLO()?(p==="A"?L("✅ ฉันชนะ","✅ I won"):L("❌ ฉันแพ้","❌ I lost")):L(pname(p)+" ชนะ",pname(p)+" won"); b.classList.toggle("on",S.winner===p);}
+  for(const p of P){const b=$("win"+p); b.textContent=SOLO()?(p==="A"?L("✅ ฉันชนะ","✅ I won"):L("❌ ฉันแพ้","❌ I lost")):L(pname(p)+" ชนะ",pname(p)+" won"); b.classList.toggle("on",S.winner===p); b.hidden=false;}
+  if(solo&&rkReady&&window.__ct) renderSoloResult();
   $("scA").textContent=H.score.A; $("scB").textContent=H.score.B;
   if(COLOR()) renderColor();
   document.body.classList.toggle("quick",QUICK());
@@ -3242,6 +3241,8 @@ function fabSet(main,act,alt,altAct){
   const m=$("fabMain"), a=$("fabAlt");
   m.textContent=main; m.disabled=!act; m.onclick=act||null;
   a.hidden=!alt; if(alt){a.textContent=alt; a.onclick=altAct;}
+  // Three buttons at most: with both a second action and Reroll showing, the undo arrow steps aside.
+  $("fab").classList.toggle("tight",!a.hidden&&!!$("fabRe")&&!$("fabRe").hidden);
 }
 function renderFab(){
   if(typeof S==="undefined") return;
@@ -3257,7 +3258,7 @@ function renderFab(){
     const series=saved||(rkDB.goal==="rotate"?rkActiveRotation():null);
     if(series){
       if(rkStatus(series)==="active") return !series.teams.at(-1).results.length
-        ?fabSet(L("🏆 บันทึกผล Ranked","🏆 Record Ranked result"),()=>rkOpen(series.id))
+        ?(ph==="done"&&series.teams.at(-1).id===String(S.id)?fabSet(L("✅ ชนะ","✅ Won"),()=>rkRecord("W"),L("❌ แพ้","❌ Lost"),()=>rkRecord("L")):fabSet(L("🏆 บันทึกผล Ranked","🏆 Record Ranked result"),()=>rkOpen(series.id)))
         :fabSet(L("🎲 สุ่มทีมแมตช์ถัดไป","🎲 Draw next match team"),()=>rkContinue(series),L("ดูซีรีส์","View series"),()=>rkOpen(series.id));
       if(saved) return fabSet(L("🏆 ดูผลซีรีส์","🏆 View series"),()=>rkOpen(series.id),L("สุ่มใหม่","New draw"),QUICK()?roll:openFS);
     }
@@ -3272,13 +3273,13 @@ function renderFab(){
   if(ph==="cmd") return fabSet(L("🎴 สั่งการ: "+pname(S.picker)+" ("+S.cmdN+"/"+S.maxCmd+")","🎴 Command: "+pname(S.picker)+" ("+S.cmdN+"/"+S.maxCmd+")"),()=>openPick(S.picker));
   if(SOLO()&&S.phase==="done"&&rkReady&&!S.conceded){
     const r=rkFind(String(S.id));
-    if(r&&rkStatus(r)==="active") return fabSet(L("🏆 บันทึกผล Ranked","🏆 Record Ranked result"),()=>rkOpen(r.id));
+    if(r&&rkStatus(r)==="active") return fabSet(L("✅ ชนะ","✅ Won"),()=>rkRecord("W"),L("❌ แพ้","❌ Lost"),()=>rkRecord("L"));
   }
   if(S.winner) return fabSet(L("🎲 รอบต่อไป","🎲 Next round"),NOFS()||QUICK()?roll:openFS);
   if(T.id) return fabSet("⏱ "+$("clock").textContent+L(" · ยกเลิก"," · Cancel"),()=>$("tbtn").click());
   if(T.over) return SOLO()?fabSet(L("✅ ฉันชนะ","✅ I won"),()=>setWinner("A"),L("❌ ฉันแพ้","❌ I lost"),()=>setWinner("B"))
     :fabSet(L(pname("A")+" ชนะ",pname("A")+" won"),()=>setWinner("A"),L(pname("B")+" ชนะ",pname("B")+" won"),()=>setWinner("B"));
-  return fabSet(L("⏱ เริ่มจับเวลาจัดทีม","⏱ Start the team timer"),()=>$("tbtn").click(),L("บันทึกผล","Result"),()=>skipToResult());
+  return fabSet(L("⏱ เริ่มจับเวลาจัดทีม","⏱ Start the team timer"),()=>$("tbtn").click());
 }
 function skipToResult(){T.over=true; render();}
 /* ---------- Future Sight pop-up ---------- */
@@ -3788,7 +3789,7 @@ function chosen(p){
 $("chOk").addEventListener("click",()=>{chosen($("veil").dataset.p); if(NET.on&&NET.role!=="host"){$("veil").hidden=true; $("wrap").inert=anyVeil();} else checkChosen();});
 
 const modeKey=()=>SHADOW()?"shadow":BOX()?"box":GYM()?"gym":COLOR()?"color":CAL()?"calamity":SAFARI()?"safari":MIRROR()?"mirror":CHAOS()?"chaos":"cursed";
-// Best of 3: the loser of the last round in a running series is the Underdog.
+// Best of 3: starts a fresh series after a champion (it used to return the last loser for the retired Underdog rule).
 function seriesStart(){
   if(H.series!=="bo3") return null;
   if(H.ser.champ){H.ser={A:0,B:0,last:null,champ:null}; store(); return null;}
@@ -3864,7 +3865,7 @@ function rollCore(){
     $("bet"+missing[0]).focus(); return;
   }
   stopTimer(); if(!RETAKE&&!REROLL) archive(); if(!RETAKE) countDraw(modeKey()); U=null; sfx("catch");
-  const under=seriesStart()||H.surrUnder||null; H.surrUnder=null; if(H.koth) H.koth.next=null;
+  seriesStart(); const under=null; H.surrUnder=null;   // the Underdog rule is retired if(H.koth) H.koth.next=null;
   const preKO=SAFARI()?null:S.nextKO;
   S=fresh(S.round+(RETAKE||REROLL?0:1)); S.id=Date.now(); S.under=under; S.bets=bets;
   if(SOLO()) S.ranked=rkDB.goal==="rotate"
@@ -4681,8 +4682,7 @@ $("tcGrid").innerHTML=typeBtns();
 $("tcGrid").addEventListener("click",e=>{const b=e.target.closest(".tbtn"); if(b){showChart(+b.dataset.t); sfx("click");}});
 $("chart").addEventListener("click",()=>{modal("menuVeil",false); modal("chartVeil",true); $("tcClose").focus();});
 $("tcClose").addEventListener("click",()=>modal("chartVeil",false));
-$("winA").addEventListener("click",()=>setWinner("A"));
-$("surrA").addEventListener("click",()=>surrender("A")); $("surrB").addEventListener("click",()=>surrender("B"));
+$("winA").addEventListener("click",()=>SOLO()?rkRecord("W"):setWinner("A"));
 $("hlShot").addEventListener("click",saveImage);
 $("hlTog").addEventListener("click",()=>{const hs=render.hl; if(!hs) return; hs.open=!hs.open; render(); sfx("click");});
 $("t2Close").addEventListener("click",()=>modal("tourVeil2",false));
@@ -4692,7 +4692,7 @@ $("tradeBtn").addEventListener("click",()=>{openTrade(); sfx("open");});
 $("trophyBtn").addEventListener("click",()=>{modal("menuVeil",false); drawTrophy(); modal("trophyVeil",true); $("trClose").focus(); sfx("open");});
 $("trClose").addEventListener("click",()=>modal("trophyVeil",false));
 $("trClear").addEventListener("click",()=>{H.led=[]; store(); drawTrophy();});
-$("winB").addEventListener("click",()=>setWinner("B"));
+$("winB").addEventListener("click",()=>SOLO()?rkRecord("L"):setWinner("B"));
 $("hclear").addEventListener("click",()=>{if(netBlock("host")) return; H.score={A:0,B:0}; H.rounds=[]; S.winner=null; store(); drawHist(); render();});
 $("bgm").addEventListener("click",()=>{bgmNext(); audio(); BG.song=undefined; applyLang(); sfx(H.bgm===false?"toggleOff":"toggleOn");});
 $("mute").addEventListener("click",()=>{MUTE=!MUTE; H.mute=MUTE; store(); applyLang(); if(!MUTE) sfx("toggleOn");});
@@ -5520,9 +5520,10 @@ function rkRender(){
     if(details.length)card.append(rkEl("p",null,details.join(" · ")));
     if(r.results.length)card.append(rkEl("p",null,L("ผลแต่ละแมตช์: ","Match results: ")+r.results.join(" · ")));
     const a=rkEl("div","rk-actions");
-    if(status==="active"){a.append(rkBtn(L("✓ ชนะ","✓ Win"),()=>rkAdd(r.id,"W"),true),rkBtn(L("✕ แพ้","✕ Loss"),()=>rkAdd(r.id,"L")));
+    const onScreen=SOLO()&&S.phase==="done"&&String(S.id)===r.id;
+    if(status==="active"){ if(!onScreen) a.append(rkBtn(L("✓ ชนะ","✓ Win"),()=>rkAdd(r.id,"W"),true),rkBtn(L("✕ แพ้","✕ Loss"),()=>rkAdd(r.id,"L")));
       a.append(rkBtn(L("ยุติ Challenge","End challenge"),()=>{if(confirm(L("ยุติ Challenge นี้? ประวัติจะยังอยู่","End this challenge? History will be kept."))){r.abandoned=true;rkSave();rkRender();renderFab();}}));}
-    if(r.results.length)a.append(rkBtn(L("ย้อนผลล่าสุด","Undo last result"),()=>rkUndo(r.id)));
+    if(r.results.length&&!onScreen)a.append(rkBtn(L("ย้อนผลล่าสุด","Undo last result"),()=>rkUndo(r.id)));
     const fmt=rkEl("select");fmt.setAttribute("aria-label",L("ขนาดการ์ด","Card size"));rkFormatOptions(fmt);
     a.append(fmt,rkBtn(L("📸 เซฟการ์ด","📸 Save card"),()=>rkSaveCard(r,fmt.value)));
     if(current?.id!==r.id||!SOLO()) a.append(rkBtn(before.textContent,()=>rkSaveBeforeMatch(r)));
@@ -5553,7 +5554,7 @@ function rkRenderRotation(series){
       types.append(type);
     }
     const actions=rkEl("div","rk-actions");
-    if(status==="active"&&!team.results.length){
+    if(status==="active"&&!team.results.length&&!(SOLO()&&S.phase==="done"&&String(S.id)===team.id)){
       actions.append(rkBtn(L("✓ ชนะ","✓ Win"),()=>rkRecordTeam(series,team,"W"),true),rkBtn(L("✕ แพ้","✕ Loss"),()=>rkRecordTeam(series,team,"L")));
     }
     actions.append(rkBtn(L("เซฟทีมนี้","Save this team"),()=>rkSaveCard(team,format.value)));
@@ -5919,6 +5920,38 @@ function rkWatch(){
   RKLAST={id,st};
 }
 
+/* ---------- Ranked results on the play screen ---------- */
+// Every match of a challenge is recorded here (the first through setWinner, which also scores the round),
+// so the Ranked panel is for history, stats and cards.
+function rkRecord(res){
+  const {ser,r}=rkCurrent(), box=ser||r;
+  if(!r||!box||S.phase!=="done") return setWinner(res==="W"?"A":"B");
+  if(rkStatus(box)!=="active") return;
+  if(!r.results.length) return setWinner(res==="W"?"A":"B");
+  if(ser) return;                      // a new-team series plays one match per team
+  rkAdd(r.id,res); if(!ostShot(res==="W"?"win":"lose")) sfx(res==="W"?"win":"fail"); winPop(res==="W"?"A":"B"); render();
+}
+function rkUndoLast(){
+  const {r}=rkCurrent(); if(!r||!r.results.length) return;
+  if(r.results.length>1){ r.results.pop(); rkSave(); sfx("undo"); render(); return; }
+  if(String(S.id)!==r.id) return;
+  const w=S.winner; if(w){H.score[w]=Math.max(0,H.score[w]-1);}
+  S.winner=null; r.results=[]; rkSave(); archive(); store(); sfx("undo"); render();
+}
+function renderSoloResult(){
+  const {ser,r}=rkCurrent(), box=ser||r; if(!r||!box) return;
+  const active=rkStatus(box)==="active", canAdd=active&&(ser?!r.results.length:true);
+  const n=(ser?ser.teams.indexOf(r)+1:r.results.length+1);
+  $("win").firstElementChild.textContent=canAdd?L("แมตช์ "+n+" · ผลเป็นอย่างไร?","Match "+n+" · how did it go?"):L("บันทึกผลแล้ว","Result recorded");
+  for(const p of P){const b=$("win"+p); b.hidden=!canAdd; b.classList.remove("on");}
+  let line=$("rkLine"); if(!line){line=document.createElement("div"); line.id="rkLine"; line.className="rkline"; $("win").appendChild(line);}
+  line.textContent="";
+  if(r.results.length){
+    const t=document.createElement("span"); t.textContent=L("ผล: ","Results: ")+r.results.map(x=>x==="W"?L("✅ ชนะ","✅ W"):L("❌ แพ้","❌ L")).join(" · "); line.append(t);
+    const u=document.createElement("button"); u.type="button"; u.className="btn rkundo"; u.textContent=L("↶ แก้ผลล่าสุด","↶ Undo last result"); u.onclick=rkUndoLast; line.append(u);
+  }
+}
+
 /* ---------- Recording mode ---------- */
 function setStream(on){
   document.body.classList.toggle("stream",on); H.stream=on; store();
@@ -5933,8 +5966,8 @@ document.addEventListener("keydown",e=>{
   if(anyVeil()) return;
   const k=e.key.toLowerCase();
   if(k===" "||k==="enter"){ if(tg&&tg.tagName==="BUTTON") return; e.preventDefault(); const b=$("fabMain"); if(b&&!b.disabled&&!b.hidden) b.click(); }
-  else if(k==="w"&&S.phase==="done") setWinner("A");
-  else if(k==="l"&&S.phase==="done") setWinner("B");
+  else if(k==="w"&&S.phase==="done") SOLO()?rkRecord("W"):setWinner("A");
+  else if(k==="l"&&S.phase==="done") SOLO()?rkRecord("L"):setWinner("B");
   else if(k==="r") retake();
   else if(k==="n") reroll();
   else if(k==="c"){H.cam=!H.cam; store(); renderCreator();}
