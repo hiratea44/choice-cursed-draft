@@ -8,6 +8,7 @@ Production: https://choice-cursed-draft.vercel.app
 
 - Compact retro arena header; existing mode styling and rules remain.
 - Seven main modes: Cursed, Shadow, Gym Leader (Rotation/Clash), Color, Double Cursed, Gift Sack, Wild Field.
+- Double Cursed two-type slots: 25% per slot, at most 2 per team, no repeated pair. Pairs come from `DUAL_SRC` in `index.html` (Pokémon Champions Regulation M-D, base forms). Update that list and `DUAL_REG` when the roster changes.
 - Ranked Challenge uses the existing Solo quick draw / Madame Jinx modes (Cursed, Gym, Color).
 - Automatically saves a finished Solo team, including color or types and applicable items, in local storage.
 - Choose Single, Best of 3, Five Battles, or Win Streak in the Solo mode picker before drawing. Record each result manually after playing in Pokémon Champions.

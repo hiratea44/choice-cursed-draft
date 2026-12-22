@@ -649,6 +649,11 @@ body.mode-chaos h1 em{color:#fff}
 .ilist{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border:3px dashed var(--edge);border-radius:10px;font-size:13px;text-align:left}
 .ilist b{font-family:var(--display);font-weight:600}
 .ilist .cur{color:#8a1f6b}
+.dlist{border-style:solid;border-color:#b79be8;background:#f6f0ff} .dlist small{color:#4b4668;line-height:1.5}
+.dlist .btn.dcy{display:block;margin:6px 0 2px;min-height:40px;font-size:13px;padding:6px 12px} .dlist .btn.dcy.on{background:#6a39c2;color:#fff}
+.dual{text-shadow:0 0 3px #1f2638,0 1px 2px #1f2638,1px 0 2px #1f2638,-1px 0 2px #1f2638}
+.dual .d2{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 .45em;line-height:1.2;max-width:100%} .dual .d2>span+span::before{content:"/";margin-right:.45em;opacity:.9}
+.dual>small{text-align:center} .marks .dcm{background:#6a39c2;color:#fff}
 .slot .item.cursed{background:#2a1530;color:#fff}
 #trdBox[data-p="A"]{--pc:var(--red)} #trdBox[data-p="B"]{--pc:var(--blue)}
 .ibtn{display:flex;flex-direction:column;gap:2px;padding:8px 4px;font-size:13px;min-width:0}
@@ -1728,7 +1733,7 @@ const MODEINFO={
    d:["ทั้งสองทีมถูกซ่อนครบ 6 ช่องตั้งแต่สุ่ม แต่ละช่องมีคำใบ้ว่าแพ้ทางธาตุอะไร (2 ธาตุ) การ์ดที่เลือกธาตุ เช่น Roar และ Present เลือกได้ทั้ง 18 ธาตุ ต้องเดาเองว่าอีกฝ่ายมีธาตุไหน · มี Foresight 2 ใบไว้แอบดู 1 ช่อง · จบคำสั่งสุดท้ายเปิดเฉลยทั้งหมด",
      "Both teams are fully hidden from the draw. Each slot shows a hint: two types it's weak to. Type cards such as Roar and Present can name any of the 18 types, so you guess what the other side holds · 2 Foresight cards in the deck peek at 1 slot · Everything is revealed after the last command."]},
  color:{n:"Color Draft",lv:1,s:["สุ่มสี ทั้งทีมต้องเป็นโปเกมอนสีนั้น","Draw a color; the whole team must match"],d:["ไม่สุ่มธาตุ สุ่มสีให้แต่ละฝ่าย ทั้งทีมต้องเป็นโปเกมอนสีนั้น แล้วสาปกันด้วยการ์ดสี","No types: each side draws a Pokédex color; the whole team must be that color."]},
- double:{n:"Double Cursed",lv:2,s:["จบแล้วทุกช่องโดนยัดไอเทม ห้ามเปลี่ยน","Every slot ends up with a forced item"],d:["สาปซ้อน: จบคำสั่งแล้วทุกช่องถูกยัดไอเทม + Mega Stone ห้ามเปลี่ยน","Every slot is forced to hold an item, plus a Mega Stone. No swaps."]}};
+ double:{n:"Double Cursed",lv:2,s:["สาปธาตุคู่ · บางช่องออก 2 ธาตุ และทุกช่องโดนยัดไอเทม","Some slots demand two types, and every slot gets a forced item"],d:["สาปธาตุคู่: บางช่องออก 2 ธาตุ (ไม่เกิน 2 ช่องต่อทีม) ต้องใช้ตัวที่มีครบทั้งคู่ ไม่มีก็ใส่ตัวหลอกได้แต่ห้ามส่งลงสนาม จบคำสั่งแล้วทุกช่องถูกยัดไอเทม + Mega Stone ห้ามเปลี่ยน","Some slots (up to 2 per team) demand a Pokémon with both types. None? Bring a decoy you may not send out. After the commands every slot gets a forced item, plus a Mega Stone. No swaps."]}};
 const HARDINFO={
  shadow:["เงามืดสนิท: คำใบ้เหลือธาตุเดียว","Pitch dark: each hint shows only one weakness"],
  cursed:["Curse Stack: Knock Off ของรอบก่อนติดค้างต่อ สะสมได้สูงสุด 3 ธาตุ","Curse Stack: past Knock Off types carry over, up to 3 at once"],
@@ -1876,7 +1881,7 @@ function drawCursesOld(){
 /* ---------- Static page text in both languages ---------- */
 const RULES={
  th:[
-  ["โหมด","7 โหมด เลือกที่ปุ่มโหมดบนหัวเว็บ (โปเกบอล 1–3 ลูกบอกระดับ): Cursed Draft สุ่มทีมปกติ · Shadow Draft ทุกช่องถูกซ่อน เดาจากคำใบ้ · Gym Leader หัวหน้ายิมปะทะผู้ท้าชิง หรือ Gym Clash หัวหน้ายิมปะทะกัน · Color Draft ทีมสีเดียว · Delibird's Gift Sack ล้วงของขวัญ · Wild Field สนามพิเศษทุกรอบ · Double Cursed ยัดไอเทมทุกช่อง · ซีรีส์ กติกาโหด และเล่นคนเดียว อยู่ในหน้าต่างเลือกโหมด"],
+  ["โหมด","7 โหมด เลือกที่ปุ่มโหมดบนหัวเว็บ (โปเกบอล 1–3 ลูกบอกระดับ): Cursed Draft สุ่มทีมปกติ · Shadow Draft ทุกช่องถูกซ่อน เดาจากคำใบ้ · Gym Leader หัวหน้ายิมปะทะผู้ท้าชิง หรือ Gym Clash หัวหน้ายิมปะทะกัน · Color Draft ทีมสีเดียว · Delibird's Gift Sack ล้วงของขวัญ · Wild Field สนามพิเศษทุกรอบ · Double Cursed บางช่องออกธาตุคู่และยัดไอเทมทุกช่อง · ซีรีส์ กติกาโหด และเล่นคนเดียว อยู่ในหน้าต่างเลือกโหมด"],
   ["Future Sight (มองอนาคต)","ทุกโหมด: ก่อนสุ่ม ทั้งสองฝ่ายทาย 1 ธาตุที่คิดว่าจะออกในทีมตัวเอง ออก 1 ช่องขึ้นไป (โอกาสราว 24%) ได้การ์ด Terastal ออก 2 ช่องขึ้นไป (ราว 7%) จั่วการ์ดเพิ่มอีก 1 ใบด้วย · หัวหน้ายิมทายถูกถ้าธาตุที่ทายอยู่ใน 3 ตัวเลือกยิมแล้วเลือกธาตุนั้น · Color Draft ทายสีทีมตัวเองแทน (10%) ทายถูกได้กันสีฟรี · เล่นเครื่องเดียวกันจะทายธาตุที่โดนแบนจากทีมตัวเองไม่ได้ · เรทจำนวนธาตุของทีม: 1 ธาตุ 1% · 2 ธาตุ 5% · 3 ธาตุ 15% · 4 ธาตุ 30% · 5 ธาตุ 32% · 6 ธาตุ 17%"],
   ["สุ่มทีม","แต่ละฝ่ายได้ธาตุ 6 ช่องจาก 18 ธาตุ ซ้ำกันได้ ธาตุเดียวกันออกได้สูงสุด 6 ช่อง จำนวนธาตุของทีมสุ่มตามเรทที่กำหนด (ดูใน Future Sight) 1 ช่องคือโปเกมอน 1 ตัวที่มีธาตุนั้น"],
   ["Knock Off","สุ่ม 1 ธาตุกลางต่อรอบ ช่องที่เป็นธาตุนั้นห้ามถือไอเทม"],
@@ -1918,14 +1923,14 @@ const RULES={
   ["🎲 สุ่มคำสั่งให้","ในหน้าสั่งการกดปุ่มนี้ ระบบเลือก Protect การ์ด และเป้าหมายให้ทั้งหมด"],
   ["Wild Field","สนามป่วน: ทุกรอบสุ่มสนามพิเศษ 2 อย่าง (คู่ที่ขัดกันจะไม่ออกพร้อมกัน): ต่อเวลา (3 คำสั่ง) · ดวลนัดเดียว (คำสั่งเดียว) · ไพ่หงาย (เปิดไพ่ในมือให้เห็นกัน) · สนามเปลือย (ไม่มี Protect และ Substitute) · Swap Meet (สลับไพ่ในมือก่อนคำสั่งแรก) · ฤดูเปิดยิม (ธาตุเดียวกัน 3 ช่องก็เป็นหัวหน้ายิมได้ ออกบ่อยกว่าสนามอื่น) · Smokescreen (ซ่อน 2 ช่องพร้อมคำใบ้) · Wonder Trade (แลกช่องกันแบบลับ) · อาฟเตอร์ช็อก (จบคำสั่งแล้วสุ่มธาตุใหม่ 1 ช่อง) · Royal Court (หายาก 1%: ทั้งสองทีมเป็นหัวหน้ายิม)"],
   ["King of the Hill","เลือกในช่องซีรีส์ เล่นได้หลายคน ผู้ชนะอยู่ต่อ ผู้ท้าชิงคนใหม่ใส่ชื่อแทนคนแพ้ นับสถิติชนะติดต่อกัน"],
-  ["Double Cursed (สาปซ้อน)","โหมดที่โหดกว่า จบคำสั่งแล้วทุกช่องได้ไอเทมสุ่มจาก Pokémon Champions ตามธาตุอัตโนมัติ ไม่ซ้ำกันในทีม ช่อง Knock Off ไม่ได้ ไอเทมจาก Present คงอยู่ และทุกทีมได้ Mega Stone 1 ช่อง พร้อมไอเทมสำรอง ห้ามเปลี่ยน"],
+  ["Double Cursed (สาปธาตุคู่)","แต่ละช่องมีโอกาส 25% ออกธาตุคู่ ไม่เกิน 2 ช่องต่อทีม และคู่ไม่ซ้ำกันในทีม ออกเฉพาะคู่ที่มีตัวใช้ได้จริงใน Pokémon Champions ช่องธาตุคู่ต้องใช้ตัวที่มีครบทั้งสองธาตุ (นับร่างปกติ ไม่นับธาตุ Mega) ไม่มีก็ใส่ตัวอื่นมาหลอกได้ แต่ห้ามส่งลงสนาม ถ้าส่งลงถือว่าแพ้แมตช์นั้น และต้องบอกหลังจบแมตช์ · ถ้าธาตุใดธาตุหนึ่งตรงกับ Knock Off ช่องนั้นโดนด้วย · การ์ดที่เปลี่ยนธาตุของช่องจะทำให้เหลือธาตุเดียว ส่วน Trick พาธาตุคู่ย้ายไปด้วย · จบคำสั่งแล้วทุกช่องได้ไอเทมสุ่มจาก Pokémon Champions ตามธาตุอัตโนมัติ ไม่ซ้ำกันในทีม ช่อง Knock Off ไม่ได้ ไอเทมจาก Present คงอยู่ และทุกทีมได้ Mega Stone 1 ช่อง พร้อมไอเทมสำรอง ห้ามเปลี่ยน"],
   ["ช่องที่ซ่อน","มาจากสนามม่านหมอก ม่านควัน หรือคำสาป Smokescreen: ช่องที่ซ่อนมองไม่เห็นธาตุ มีคำใบ้ 1 ธาตุที่แพ้ทาง การ์ดยังเล็งช่องที่ซ่อนได้ (เสี่ยงดวง) และเปิดเผยทั้งหมดเมื่อจบคำสั่ง"],
   ["Best of 3","เปิดในช่องซีรีส์ ใครชนะก่อน 2 รอบได้แชมป์"],
   ["Shadow Draft","ทั้งสองทีมถูกซ่อนครบ 6 ช่องตั้งแต่สุ่ม แต่ละช่องใบ้ว่าแพ้ทาง 2 ธาตุ (กติกาโหดเหลือธาตุเดียว) Roar และ Present เลือกได้ทั้ง 18 ธาตุ ต้องอ่านคำใบ้แล้วเดาเอง · มี Foresight 2 ใบไว้แอบดู 1 ช่อง · จบคำสั่งสุดท้ายเปิดเฉลยทั้งหมด"],
   ["🧍 เล่นคนเดียว","เลือก เล่นคนเดียว ในหน้าต่างเลือกโหมด ใช้ได้ใน Cursed, Gym Leader และ Color Draft · 🎲 สุ่มแล้วเล่นเลย: กดสุ่มทีมครั้งเดียว แล้วเอาไปลงแรงค์หรือเล่นออนไลน์เพื่อความท้าทาย ไม่มีทาย ไม่มีคู่แข่ง · 🔮 สู้กับมาดามจิงซ์: หมอดูขี้แกล้งเล่นอีกฝั่ง ทาย Future Sight เอง บางครั้งแบนธาตุจากทีมคุณ และร่ายการ์ดสาปใส่คุณทุกคำสั่ง · จบแล้วไปแข่ง Ranked หรือออนไลน์ แล้วกด ฉันชนะ หรือ ฉันแพ้ (ใช้ตอน Link Battle ไม่ได้)"],
   ["Team Preview","จบคำสั่งแล้ว กดเริ่มจับเวลา จัดทีมตามเวลาที่ตั้งไว้ จบแบทเทิลแล้วกดบันทึกว่าใครชนะ"]],
  en:[
-  ["Modes","7 modes, picked from the mode button in the header (1–3 Poké Balls show the difficulty): Cursed Draft, the classic draw · Shadow Draft, every slot hidden behind hints · Gym Leader, a Gym Leader against a Challenger, or Gym Clash, leader against leader · Color Draft, one-color teams · Delibird's Gift Sack, dig out gifts · Wild Field, special fields every round · Double Cursed, forced items on every slot · Series, hard rules and Solo are in the mode window."],
+  ["Modes","7 modes, picked from the mode button in the header (1–3 Poké Balls show the difficulty): Cursed Draft, the classic draw · Shadow Draft, every slot hidden behind hints · Gym Leader, a Gym Leader against a Challenger, or Gym Clash, leader against leader · Color Draft, one-color teams · Delibird's Gift Sack, dig out gifts · Wild Field, special fields every round · Double Cursed, two-type slots and forced items · Series, hard rules and Solo are in the mode window."],
   ["Future Sight","Every mode: before the draw, both sides guess one type they think will be in their own team. In 1+ slots (about 24%): a Terastal card; in 2+ slots (about 7%): 1 extra card too. A Gym Leader scores if the guess is one of their 3 gym options and they pick it. In Color Draft you guess your team color instead (10%): a correct guess is a free guard. On one device a type banned from your team can't be guessed. Odds for how many types a team gets: 1 type 1% · 2: 5% · 3: 15% · 4: 30% · 5: 32% · 6: 17%."],
   ["The draw","Each side gets 6 slots drawn from the 18 types. Repeats are allowed, up to all 6 slots of the same type. How many types a team gets follows set odds (see Future Sight). One slot is one Pokémon that has that type."],
   ["Knock Off","One type is drawn for the round. Slots of that type can't hold an item."],
@@ -1967,7 +1972,7 @@ const RULES={
   ["🎲 Randomize","In the command window this button picks your Protect, card and target for you."],
   ["Wild Field","Two random field effects each round (clashing pairs never come together): Overtime (3 commands) · Sudden Death (1 command) · Open Hand (hands face-up) · Bare Field (no Protect, no Substitute) · Swap Meet (hands swap before command 1) · Gym Season (3 slots of one type make a Gym Leader; drawn more often than the others) · Smokescreen (2 hidden slots with hints) · Wonder Trade (secret slot trade) · Aftershock (1 random slot redrawn after the commands) · Royal Court (1% rare: both teams become Gym Leaders)."],
   ["King of the Hill","Pick it under Series. Any number of players: the winner stays, a new challenger takes the loser's seat. Win streaks are tracked."],
-  ["Double Cursed","The harsher mode. After the commands every slot automatically gets a type-matched item from the Pokémon Champions pool, no duplicates within a team. Knock Off slots get nothing, Present items stay, and each team gets one Mega Stone slot with a backup item. No swaps."],
+  ["Double Cursed","Each slot has a 25% chance to demand two types, up to 2 slots per team and never the same pair twice. Only pairs that exist in Pokémon Champions can come up. A two-type slot needs a Pokémon with both types (base form, Mega types don't count). If you have none, bring any Pokémon as a decoy, but you may not send it out: doing so loses the match, and you own up afterwards. If either type is the Knock Off type, the slot is hit. Cards that change a slot's type leave it with one type; Trick moves the pair along. After the commands every slot automatically gets a type-matched item from the Pokémon Champions pool, no duplicates within a team. Knock Off slots get nothing, Present items stay, and each team gets one Mega Stone slot with a backup item. No swaps."],
   ["Hidden slots","From the Mist Veil or Smokescreen field, or the Smokescreen hex: a hidden slot's type can't be seen and it shows one weakness as a hint. Cards can still target it (a gamble). Everything is revealed when the commands end."],
   ["Best of 3","Switch it on in Series. First to 2 round wins is champion."],
   ["Shadow Draft","Both teams are fully hidden from the draw. Each slot shows two types it is weak to (one under hard rules). Roar and Present can name any of the 18 types, so read the hints and guess · 2 Foresight cards peek at 1 slot · Everything is revealed after the last command."],
@@ -2107,17 +2112,21 @@ $("lanes").innerHTML=P.map(p=>`
       <button id="clr${p}" class="btn" type="button" hidden>เลือกใหม่</button>
     </div>
     <p class="hint" id="hint${p}"></p>
+    <div class="ilist dlist" id="dlist${p}" hidden></div>
     <div class="ilist" id="ilist${p}" hidden></div>
     <details class="logd" id="logd${p}" hidden><summary id="logs${p}">📜 บันทึก</summary><p class="log" id="log${p}"></p></details>
   </section>`).join("");
 
 // Original faceted-crystal mark for the Terastal status.
 const GEM='<svg class="gemi" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 21,7 21,17 12,23 3,17 3,7" fill="#7fd6ff"/><polygon points="12,1 21,7 12,11 3,7" fill="#f2fcff"/><polygon points="3,7 12,11 12,23 3,17" fill="#b59cff"/><polygon points="21,7 21,17 12,23 12,11" fill="#ff9fd0"/><polygon points="12,1 21,7 21,17 12,23 3,17 3,7" fill="none" stroke="#1f2638" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 11V23M3 7l9 4 9-4" fill="none" stroke="#1f2638" stroke-width="1" opacity=".55"/></svg>';
-function paint(el,t,small=true){
+function paint(el,t,small=true,u=null){
+  el.classList.toggle("dual",u!=null);
+  if(u!=null){ el.style.background="linear-gradient(120deg,"+TYPES[t][2]+" 49%,"+TYPES[u][2]+" 51%)"; el.style.color="#fff";
+    el.innerHTML='<span class="d2"><span>'+tn(t)+"</span><span>"+tn(u)+"</span></span>"+(small?"<small>"+TYPES[t][LANG==="en"?0:1]+" / "+TYPES[u][LANG==="en"?0:1]+"</small>":""); return; }
   el.style.background=TYPES[t][2]; el.style.color=TYPES[t][3]?"#fff":"#1f2638";
   el.innerHTML=tn(t)+(small?"<small>"+TYPES[t][LANG==="en"?0:1]+"</small>":"");
 }
-function blank(el){el.removeAttribute("style"); el.textContent="?";}
+function blank(el){el.removeAttribute("style"); el.classList.remove("dual"); el.textContent="?";}
 function bump(el){el.classList.remove("land"); void el.offsetWidth; el.classList.add("land");}
 function addLog(p,msg){const l=$("log"+p); l.textContent=(l.textContent?l.textContent+"\n":"")+msg;}
 function say(p,t){const e=$("say"+p); e.hidden=!t; e.textContent=t; if(t){e.style.animation="none"; void e.offsetWidth; e.style.animation="";}}
@@ -2139,13 +2148,48 @@ try{const j=JSON.parse(localStorage.getItem("choiceCD")||"null"); if(j&&j.score&
 function store(){if(window.__ovmode||(NET.on&&NET.role!=="host")) return; try{localStorage.setItem("choiceCD",JSON.stringify(H))}catch(e){}}
 LANG=H.lang==="en"?"en":"th";
 let U=null;   // one-step undo snapshot
+// ---------- Double Cursed: two-type slots ----------
+// Every two-type pair in Pokémon Champions (Regulation M-D, base forms only; Mega types don't count). Update this list when the roster changes.
+const DUAL_REG="M-D", DUAL_SRC="fire/flying Charizard,Talonflame|grass/poison Venusaur,Vileplume,Victreebel,Roserade|bug/poison Beedrill,Ariados,Scolipede|normal/flying Pidgeot,Farfetch'd,Staraptor,Toucannon,Squawkabilly|electric/psychic Raichu (Alola)|ice/fairy Ninetales (Alola)|normal/fairy Wigglytuff|fire/rock Arcanine (Hisui)|water/psychic Slowbro,Slowking,Starmie|poison/psychic Slowbro (Galar),Slowking (Galar)|ghost/poison Gengar|psychic/fairy Mr. Mime,Gardevoir,Hatterene|water/flying Gyarados,Pelipper|rock/flying Aerodactyl|dragon/flying Dragonite,Altaria,Salamence,Noivern|fire/ghost Typhlosion (Hisui),Chandelure,Skeledirge,Ceruledge|water/fairy Azumarill,Primarina|bug/steel Forretress,Scizor|steel/ground Steelix,Excadrill,Stunfisk (Galar)|water/poison Qwilfish,Toxapex|bug/fighting Heracross|steel/flying Skarmory,Corviknight|dark/fire Houndoom,Incineroar|rock/dark Tyranitar|fire/fighting Blaziken,Infernape,Emboar,Tauros (Paldea Blaze)|water/ground Swampert|dark/ghost Sableye,Spiritomb|steel/fairy Mawile,Klefki,Tinkaton|steel/rock Aggron,Bastiodon|fighting/psychic Medicham,Gallade|water/dark Sharpedo,Samurott (Hisui),Greninja|fire/ground Camerupt|ground/dragon Flygon,Garchomp|steel/psychic Metagross|dragon/psychic Latias,Latios|grass/ground Torterra|water/steel Empoleon|fighting/steel Lucario,Cobalion|poison/fighting Toxicroak,Sneasler|grass/ice Abomasnow|dark/ice Weavile|ground/rock Rhyperior|ground/flying Gliscor|ice/ground Mamoswine|ice/ghost Froslass|electric/ghost Rotom|electric/fire Rotom (Heat)|electric/water Rotom (Wash)|electric/ice Rotom (Frost)|electric/flying Emolga,Rotom (Fan)|electric/grass Rotom (Mow)|fire/steel Heatran|grass/fairy Whimsicott|ground/dark Krookodile|dark/fighting Scrafty,Pangoro|normal/ghost Zoroark (Hisui)|ground/electric Stunfisk|ground/ghost Golurk,Runerigus|dark/dragon Hydreigon|bug/fire Volcarona|rock/fighting Terrakion|grass/fighting Virizion,Chesnaught,Decidueye (Hisui)|fire/psychic Delphox,Armarouge|normal/ground Diggersby|bug/flying Vivillon|fire/normal Pyroar|steel/ghost Aegislash,Gholdengo|dark/psychic Malamar|rock/water Barbaracle|poison/dragon Dragalge|electric/normal Heliolisk|rock/dragon Tyrantrum|rock/ice Aurorus,Avalugg (Hisui)|fighting/flying Hawlucha,Flamigo|electric/fairy Dedenne|steel/dragon Goodra (Hisui),Archaludon|ghost/grass Trevenant,Gourgeist,Decidueye,Sinistcha|fighting/ice Crabominable|water/bug Araquanid,Golisopod|poison/fire Salazzle|normal/psychic Oranguru,Indeedee,Farigiraf,Wyrdeer|ghost/fairy Mimikyu|normal/dragon Drampa|dragon/fighting Kommo-o|grass/dragon Flapple,Appletun,Hydrapple|electric/poison Toxtricity|dark/fairy Grimmsnarl|ice/psychic Mr. Rime|electric/dark Morpeko|dragon/ghost Dragapult|bug/rock Kleavor|water/ghost Basculegion|dark/poison Overqwil|grass/dark Meowscarada|water/fighting Quaquaval,Tauros (Paldea Aqua)|electric/fighting Pawmot|grass/normal Arboliva|poison/normal Grafaiai|grass/fire Scovillain|rock/poison Glimmora|dragon/water Tatsugiri|fighting/ghost Annihilape|dark/steel Kingambit|dragon/ice Baxcalibur";
+const DUALS=(()=>{const id={}; TYPES.forEach((t,i)=>id[t[1].toLowerCase()]=i); const o={}; for(const e of DUAL_SRC.split("|")){const k=e.indexOf(" "), [a,b]=e.slice(0,k).split("/").map(x=>id[x]); o[Math.min(a,b)+"-"+Math.max(a,b)]=e.slice(k+1).split(",");} return o;})();
+const dualKey=(a,b)=>Math.min(a,b)+"-"+Math.max(a,b), DUAL_PCT=25, DUAL_MAX=2;
+// The second type of a slot. It belongs to the drawn type, so any card that changes the slot's type also breaks the pair.
+function dualAt(p,i){const d=S.dual&&S.dual[p]&&S.dual[p][i]; return d&&S.team[p][i]===d.t?d.u:null;}
+const slotTypes=(p,i)=>{const u=dualAt(p,i); return tn(S.team[p][i])+(u!=null?"/"+tn(u):"");};
+const dualMons=(p,i)=>{const u=dualAt(p,i); return u==null?[]:DUALS[dualKey(S.team[p][i],u)]||[];};
+// Drawn from its own stream, so older DC- team codes keep their team and items.
+function drawDuals(arr,rnd,ban){
+  const out=Array(arr.length).fill(null), seen=new Set(), order=arr.map((_,i)=>i); for(let i=order.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1)); [order[i],order[j]]=[order[j],order[i]];}
+  let n=0;
+  for(const i of order){ const hit=rnd()*100<DUAL_PCT, k=rnd(); if(!hit||n>=DUAL_MAX) continue;
+    const t=arr[i], us=TYPES.map((_,u)=>u).filter(u=>u!==t&&u!==ban&&DUALS[dualKey(t,u)]&&!seen.has(dualKey(t,u))); if(!us.length) continue;
+    const u=us[Math.floor(k*us.length)]; seen.add(dualKey(t,u)); out[i]={t,u}; n++; }
+  return out;
+}
+// Two slots trade places (Trick, Wonder Trade): the pair moves with the slot. A team can't end up with more than two pairs or the same pair twice.
+function dualSwap(q,i,r,j){
+  if(!S.dual) return; const a=dualAt(q,i)!=null?S.dual[q][i]:null, b=dualAt(r,j)!=null?S.dual[r][j]:null; S.dual[q][i]=b; S.dual[r][j]=a;
+  return ()=>{ for(const [x,k] of [[q,i],[r,j]]){ const u=dualAt(x,k); if(u==null) continue; const own=[0,1,2,3,4,5].filter(m=>dualAt(x,m)!=null), key=dualKey(S.team[x][k],u);
+    if(own.length>DUAL_MAX||own.some(m=>m!==k&&dualKey(S.team[x][m],dualAt(x,m))===key)){ S.dual[x][k]=null; addLog(x,L("ช่อง "+(k+1)+" เหลือธาตุเดียว: "+tn(S.team[x][k])+" (ธาตุคู่เต็มแล้ว)","Slot "+(k+1)+" keeps one type: "+tn(S.team[x][k])+" (two pairs is the limit)")); } } };
+}
+function dualPrune(){ if(S.dual) for(const p of P) S.dual[p].forEach((d,i)=>{if(d&&S.team[p][i]!=null&&S.team[p][i]!==d.t) S.dual[p][i]=null;}); }
+function decoyToggle(p,i){ if(NET.on||!S.winner||dualAt(p,i)==null) return; const a=S.decoy[p]; S.decoy[p]=a.includes(i)?a.filter(x=>x!==i):a.concat(i); sfx("click"); render(); }
+function renderDuals(p){
+  const box=$("dlist"+p), on=CAL()&&S.phase!=="idle"&&S.phase!=="rolling", rows=on?[0,1,2,3,4,5].filter(i=>dualAt(p,i)!=null&&!isHid(p,i)):[];
+  box.hidden=!rows.length; box.textContent=""; if(!rows.length) return;
+  const h=document.createElement("b"); h.className="px"; h.textContent=L("ช่องธาตุคู่","Two-type slots"); box.appendChild(h);
+  for(const i of rows){ const d=document.createElement("div"), b=document.createElement("b"); b.textContent=L("ช่อง ","Slot ")+(i+1)+" · "+slotTypes(p,i); d.append(b," — "+dualMons(p,i).join(", "));
+    if(S.phase==="done"&&S.winner&&!NET.on){ const k=document.createElement("button"), y=S.decoy[p].includes(i); k.type="button"; k.className="btn dcy"+(y?" on":""); k.setAttribute("aria-pressed",y); k.textContent=y?L("🎭 เป็นตัวหลอก","🎭 Decoy"):L("🎭 เปิดเผยว่าเป็นตัวหลอก","🎭 Reveal as a decoy"); k.addEventListener("click",()=>decoyToggle(p,i)); d.appendChild(k); }
+    box.appendChild(d); }
+  const n=document.createElement("small"); n.textContent=L("ต้องใช้ตัวที่มีครบทั้งสองธาตุ ไม่มีก็ใส่ตัวอื่นมาหลอกได้ แต่ห้ามส่งลงสนาม บอกกันหลังจบแมตช์ (รายชื่อ Regulation ","Use a Pokémon with both types. If you have none, bring any Pokémon as a decoy, but never send it out, and own up after the match. (Regulation ")+DUAL_REG+L(" ไม่นับธาตุ Mega)"," list, Mega types don't count.)"); box.appendChild(n);
+}
 function saveUndo(){U={S:JSON.parse(JSON.stringify(S)),log:{A:$("logA").textContent,B:$("logB").textContent},say:{A:$("sayA").textContent,B:$("sayB").textContent}};}
 function entry(){return {id:S.id,round:S.round,curse:S.curse,names:{A:pname("A"),B:pname("B")},team:{A:S.team.A.slice(),B:S.team.B.slice()},mono:{A:S.mono.A,B:S.mono.B},winner:S.winner,mode:H.mode,solo:SOLO(),style:H.soloStyle||null,col:S.col?{...S.col}:null};}
 function archive(){
   if(!S.id||S.phase==="idle"||S.phase==="rolling") return;
   if(!Array.isArray(H.led)) H.led=[];
   {const c={id:S.id,names:{A:pname("A"),B:pname("B")},winner:S.winner,gym:{A:S.mono.A!=null,B:S.mono.B!=null},
-    ko:{A:S.mono.A!=null?0:S.team.A.filter(isKO).length,B:S.mono.B!=null?0:S.team.B.filter(isKO).length},
+    ko:{A:S.mono.A!=null?0:S.team.A.filter((t,i)=>isKO(t)||isKO(dualAt("A",i))).length,B:S.mono.B!=null?0:S.team.B.filter((t,i)=>isKO(t)||isKO(dualAt("B",i))).length},
     champ:H.series==="bo3"&&H.ser.champ&&S.winner===H.ser.champ?S.winner:null};
    const j=H.led.findIndex(r=>r.id===c.id); if(j>=0) H.led[j]=c; else H.led.unshift(c); H.led=H.led.slice(0,400);}
   const e=entry(), k=H.rounds.findIndex(r=>r.id===e.id);
@@ -2350,13 +2394,15 @@ async function drawCard(){
       x.fillText(cn(ci),W/2,y+184);
     } else S.team[p].forEach((t,i)=>{
       const w=170, sx=54+i*(w+14.4), sy=y+84, hh=200;
-      x.fillStyle=TYPES[t][2]; rr(x,sx,sy,w,hh,14); x.fill(); x.lineWidth=5; x.strokeStyle="#1f2638"; x.stroke();
+      const u2=dualAt(p,i); if(u2!=null){const g=x.createLinearGradient(sx,sy,sx+w,sy+hh*.5); g.addColorStop(.49,TYPES[t][2]); g.addColorStop(.51,TYPES[u2][2]); x.fillStyle=g;} else x.fillStyle=TYPES[t][2];
+      rr(x,sx,sy,w,hh,14); x.fill(); x.lineWidth=5; x.strokeStyle="#1f2638"; x.stroke();
       if(IMG.b[t]) x.drawImage(IMG.b[t],sx+w/2-34,sy+8,68,68);
       x.fillStyle=TYPES[t][3]?"#fff":"#1f2638"; x.textAlign="center";
-      x.font=F(600,30); x.fillText(tn(t),sx+w/2,sy+100);
-      if(LANG==="en"){x.font=F(400,17); x.fillText(TYPES[t][0],sx+w/2,sy+130);} else {x.font=PX(10); x.fillText(TYPES[t][1].toUpperCase(),sx+w/2,sy+130);}
-      const m=[]; if(itemAt(p,i)) m.push("@"+itemAt(p,i)+(S.megaSlot&&S.megaSlot[p]===i&&S.backup[p]?" / "+S.backup[p]:"")); if(S.lock[p]===i) m.push(L("ป้องกัน","Protect")); if(S.taken[p].includes(i)) m.push(L("ของกลาง","Stolen")); if(S.teraMark[p].includes(i)) m.push("Terastal"); if(koAt(p,i)) m.push("Knock Off");
-      if(m.length){x.fillStyle="#1f2638"; rr(x,sx+8,sy+150,w-16,40,10); x.fill(); x.fillStyle="#fff"; x.font=F(500,m.length>1?15:19); x.fillText(m.join(" · "),sx+w/2,sy+171);}
+      if(u2!=null){x.fillStyle="#fff"; x.strokeStyle="#1f2638"; x.lineWidth=5; x.lineJoin="round"; x.font=F(600,tn(t).length+tn(u2).length>12?19:23); x.strokeText(slotTypes(p,i),sx+w/2,sy+100,w-12);}
+      else x.font=F(600,30); x.fillText(slotTypes(p,i),sx+w/2,sy+100,w-12);
+      if(LANG==="en"){x.font=F(400,17); x.fillText(TYPES[t][0]+(u2!=null?" / "+TYPES[u2][0]:""),sx+w/2,sy+130,w-14);} else {x.font=PX(10); x.fillText((TYPES[t][1]+(u2!=null?"/"+TYPES[u2][1]:"")).toUpperCase(),sx+w/2,sy+130,w-14);}
+      const m=[]; if(itemAt(p,i)) m.push("@"+itemAt(p,i)+(S.megaSlot&&S.megaSlot[p]===i&&S.backup[p]?" / "+S.backup[p]:"")); if(S.lock[p]===i) m.push(L("ป้องกัน","Protect")); if(S.taken[p].includes(i)) m.push(L("ของกลาง","Stolen")); if(S.teraMark[p].includes(i)) m.push("Terastal"); if(S.decoy&&S.decoy[p].includes(i)&&u2!=null) m.push(L("ตัวหลอก","Decoy")); if(koAt(p,i)) m.push("Knock Off");
+      if(m.length){x.fillStyle="#1f2638"; rr(x,sx+8,sy+150,w-16,40,10); x.fill(); x.fillStyle="#fff"; x.font=F(500,m.length>1?15:19); x.fillText(m.join(" · "),sx+w/2,sy+171,w-28);}
     });
     if(won){x.save(); x.translate(W-130,y+30); x.rotate(-.12); x.fillStyle="#f6c61c"; rr(x,-92,-34,184,68,14); x.fill(); x.lineWidth=5; x.strokeStyle="#1f2638"; x.stroke();
       x.fillStyle="#1f2638"; x.textAlign="center"; x.font=PX(26); x.fillText("WIN!",0,4); x.restore();}
@@ -2555,7 +2601,7 @@ const fresh=round=>({phase:"idle",round,flash:"",koi:pick(KO_TH.length),items:{A
   hand:{A:[],B:[]},used:{A:[],B:[]},cmdN:0,picker:null,plan:{A:null,B:null},draft:null,coin:pick(2),hid:{A:[],B:[]},
   pool:[],poolTaken:[],sOrder:[],spick:0,under:null,pendItems:false,lastLock:{A:null,B:null},gb:false,maxCmd:2,fields:[],curse2:null,doom:{A:0,B:0},conf:{A:0,B:0},bond:{A:false,B:false},
   hl:{A:{read:0,lost:0,refl:0,stole:0},B:{read:0,lost:0,refl:0,stole:0}},koX:[],traded:{A:false,B:false},cursedIt:{A:[],B:[]},
-  sUsed:{A:{rock:false,bait:false},B:{rock:false,bait:false}},sTool:null,gym:null,gko:{A:[],B:[]},bait:null,hint:{A:[0,0,0,0,0,0],B:[0,0,0,0,0,0]},nextKO:null,lastStand:{A:false,B:false}});
+  sUsed:{A:{rock:false,bait:false},B:{rock:false,bait:false}},sTool:null,gym:null,gko:{A:[],B:[]},bait:null,hint:{A:[0,0,0,0,0,0],B:[0,0,0,0,0,0]},nextKO:null,lastStand:{A:false,B:false},dual:{A:[],B:[]},decoy:{A:[],B:[]}});
 let S=fresh(0);
 const els={A:[],B:[]};
 for(const p of P) for(let i=0;i<N;i++){
@@ -2701,7 +2747,7 @@ const canPlay=(p,card)=>{ if(card==="swagger"&&S.cmdN>=S.maxCmd) return false; i
 // The item a slot holds: Double Cursed items once drawn, otherwise a Present gift (Knock Off still strips it).
 // Knock Off on one slot: its type is this round's Knock Off (Gym Leaders are exempt), or the slot was hit on its own (Gym Leader mode, Embargo).
 // A slot received in a Wonder Trade is exempt.
-const koAt=(p,i)=>{const t=S.team[p][i]; if(t==null||(S.wtIn&&S.wtIn[p]===i)) return false; return (isKO(t)&&S.mono[p]==null)||gkoAt(p,i);};
+const koAt=(p,i)=>{const t=S.team[p][i]; if(t==null||(S.wtIn&&S.wtIn[p]===i)) return false; return ((isKO(t)||isKO(dualAt(p,i)))&&S.mono[p]==null)||gkoAt(p,i);};
 const itemAt=(p,i)=>{if(S.items&&S.items[p]) return S.items[p][i]; const g=S.gift&&S.gift[p]?S.gift[p][i]:null; if(!g||koAt(p,i)) return null; return g;};
 const cardHead=c=>{const k=kindOf(c); return "<b>"+(CICON[c]?CICON[c]+" ":"")+CARDS[c].n+"</b>"+'<i class="etag k-'+k+'">'+L(KINDNAME[k][0],KINDNAME[k][1])+"</i>";};
 const cardName=c=>c==="pass"?L("ไม่ใช้การ์ด","No card"):CARDS[c].n;
@@ -2791,6 +2837,7 @@ function draftDone(){
 }
 
 function render(){
+  if(!S.dual){S.dual={A:[],B:[]}; S.decoy={A:[],B:[]};} dualPrune();
   const rolling=S.phase==="rolling", live=S.phase!=="idle"&&!rolling&&!DRAFTPH.includes(S.phase), d=S.draft;
   const solo=SOLO(), soloDone=solo&&S.phase==="done";
   document.body.classList.toggle("rolling",rolling);
@@ -2834,14 +2881,14 @@ function render(){
     const o=other(p), mine=d&&d.p===p&&d.step!=="handoff", need=d&&d.ci!=null&&d.ci!=="pass"?CARDS[S.hand[d.p][d.ci]].need:null;
     if(!rolling) els[p].forEach((el,i)=>{
       const t=S.team[p][i], hid=isHid(p,i)&&t!=null;
-      if(t==null||hid) blank(el); else paint(el,t);
+      if(t==null||hid) blank(el); else paint(el,t,true,dualAt(p,i));
       el.classList.toggle("neargym",!hid&&(S.phase==="cmd"||S.phase==="done")&&S.mono[p]==null&&t!=null&&t===nearGym(p));
       el.classList.toggle("hid",hid); if(hid){el.innerHTML="?<small>HIDDEN</small><small class=\"hint2\">"+L("แพ้: ","weak: ")+hintTypes(p,i,t).map(tn).join("·")+"</small>";}
       el.classList.toggle("guard",(S.phase==="cmd"||S.phase==="done")&&t!=null&&((mine?d.protect===i:S.lock[p]===i)||S.sub[p].includes(i)));
       const taken=S.taken[p].includes(i);
       const prot=mine?d.protect===i:S.lock[p]===i;
       const marks=(prot?'<b class="seal">'+L("ป้องกัน","Protect")+'</b>':"")+(S.sub[p].includes(i)?'<b class="seal">'+L("ตัวแทน","Substitute")+'</b>':"")+(taken?'<b class="stolen">'+L("ของกลาง","Stolen")+'</b>':"")
-        +(!hid&&S.teraMark[p].includes(i)?'<b class="tera">'+GEM+'Terastal</b>':"")+(!hid&&koAt(p,i)?'<b class="curse">Knock Off</b>':"")+(S.wtIn&&S.wtIn[p]===i?'<b class="wt">🔁 '+L("แลกมา","Traded")+'</b>':"");
+        +(!hid&&S.teraMark[p].includes(i)?'<b class="tera">'+GEM+'Terastal</b>':"")+(!hid&&koAt(p,i)?'<b class="curse">Knock Off</b>':"")+(S.decoy&&S.decoy[p].includes(i)&&dualAt(p,i)!=null?'<b class="dcm">🎭 '+L("ตัวหลอก","Decoy")+'</b>':"")+(S.wtIn&&S.wtIn[p]===i?'<b class="wt">🔁 '+L("แลกมา","Traded")+'</b>':"");
       if(!hid&&itemAt(p,i)) {const mg=S.items[p]&&S.megaSlot&&S.megaSlot[p]===i, gf=S.gift[p][i]&&S.gift[p][i]===itemAt(p,i);
         el.insertAdjacentHTML("beforeend",'<span class="item'+(mg?" mega":gf?" gift":S.cursedIt[p].includes(i)&&S.items[p]?" cursed":"")+'">'+(gf?"🎁 ":"@ ")+itemAt(p,i)+"</span>"+(mg&&S.backup[p]?'<span class="item">'+L("สำรอง: ","Backup: ")+S.backup[p]+"</span>":""));}
       if(marks) el.insertAdjacentHTML("beforeend",'<span class="marks">'+marks+"</span>");
@@ -2863,7 +2910,7 @@ function render(){
     if(p==="B"){const tb=$("tradeBtn"); tb.hidden=NET.on||!(CAL()&&S.phase==="done"&&S.items.A&&!S.winner&&!(S.traded.A&&S.traded.B)); tb.textContent=L("🔁 ตลาดแลกของ","🔁 Trade market");}
     {const il=$("ilist"+p), rows=live?S.team[p].map((t,i)=>{const it=isHid(p,i)?null:itemAt(p,i); if(!it) return "";
       const cu=S.cursedIt[p].includes(i)&&S.items[p]; return "<div"+(cu?' class="cur"':"")+"><b>"+L("ช่อง ","Slot ")+(i+1)+" · "+(cu?"💀 ":"")+it+"</b> — "+itemDesc(it)+"</div>";}).join(""):"";
-     il.hidden=!rows; il.innerHTML=rows?"<b class=\"px\">"+L("ไอเทมในทีม","Items")+"</b>"+rows:"";}
+     renderDuals(p); il.hidden=!rows; il.innerHTML=rows?"<b class=\"px\">"+L("ไอเทมในทีม","Items")+"</b>"+rows:"";}
     const nh=S.hid[p].filter(i=>isHid(p,i)).length;
     $("stat"+p).textContent=live?(nh?L("มองเห็น "+visTypes(p).length+" ธาตุ · ซ่อน "+nh+" ช่อง",visTypes(p).length+" types visible · "+nh+" hidden"):summary(S.team[p]).text)+(S.mono[p]!=null?L(" · หัวหน้ายิมธาตุ"+tn(S.mono[p])," · "+tn(S.mono[p])+" Gym Leader"):""):"";
     if(live){const ex=[]; if(S.phase==="cmd"&&S.conf[p]===S.cmdN) ex.push(L("😵 สับสน (Swagger)","😵 Confused (Swagger)")); if(S.doom[other(p)]) ex.push(L("☄️ Doom Desire กำลังตกลงมา","☄️ Doom Desire incoming")); if(ex.length) $("stat"+p).textContent+=" · "+ex.join(" · ");}
@@ -3013,13 +3060,13 @@ function renderCmp(act){
       b.className="cmpc"; b.removeAttribute("style");
       if(t==null){b.textContent="—"; b.classList.add("empty");}
       else if(hid){b.textContent="?"; b.classList.add("hid"); const hs=hintTypes(p,i,t); if(hs.length){const sm=document.createElement("small"); sm.className="ch"; sm.textContent=hs.map(tn).join("·"); b.appendChild(sm);}}
-      else paint(b,t,false);
+      else paint(b,t,false,dualAt(p,i));
       const mine=d&&d.p===p&&d.step!=="handoff", on=S.phase==="cmd"||S.phase==="done";
       const m=(on&&t!=null&&(mine?d.protect===i:S.lock[p]===i)?"🛡":"")+(S.sub[p].includes(i)?"🧸":"")+(!hid&&t!=null&&S.teraMark[p].includes(i)?"💎":"")
         +(!hid&&t!=null&&koAt(p,i)?"🚫":"")+(S.wtIn&&S.wtIn[p]===i?"🔁":"");
       b.insertAdjacentHTML("afterbegin",'<i class="n">'+(i+1)+'</i>'+(m?'<i class="m">'+m+'</i>':""));
       b.classList.toggle("pickable",real.classList.contains("pickable")); b.classList.toggle("picked",real.classList.contains("picked"));
-      b.setAttribute("aria-label",pname(p)+" "+L("ช่อง ","slot ")+(i+1)+": "+(t==null?"—":hid?L("ซ่อนอยู่","hidden"):tn(t)));
+      b.setAttribute("aria-label",pname(p)+" "+L("ช่อง ","slot ")+(i+1)+": "+(t==null?"—":hid?L("ซ่อนอยู่","hidden"):slotTypes(p,i)));
       const key=p+i, was=prev[key]; prev[key]=hid?-1:t;
       if(was!==undefined&&was!==prev[key]&&t!=null&&!still()){b.classList.remove("chg"); void b.offsetWidth; b.classList.add("chg");}
     });
@@ -3122,7 +3169,7 @@ function slotBtn(q,i,sel,dis,fn){
 }
 function grid(cls){const g=document.createElement("div"); g.className=cls; return g;}
 function sub(text){const h=document.createElement("p"); h.className="cwsub"; h.textContent=text; return h;}
-function slotName(q,i){return L("ช่อง "+(i+1),"slot "+(i+1))+(isHid(q,i)?"":" ("+tn(S.team[q][i])+")");}
+function slotName(q,i){return L("ช่อง "+(i+1),"slot "+(i+1))+(isHid(q,i)?"":" ("+slotTypes(q,i)+")");}
 function describeDraft(d){
   const o=other(d.p), a=d.protect>=0?["Protect "+slotName(d.p,d.protect)]:[];
   if(d.trade!=null) a.unshift("🔁 "+L("ส่ง","Send")+" "+slotName(d.p,d.trade));
@@ -3802,7 +3849,7 @@ function chosen(p){
   if(!GYM()&&S.mono[p]==null&&monoType(p)!=null) unlock("sgym");
   const t=monoType(p);
   if(t==null||S.mono[p]!=null) return;
-  S.team[p].fill(t); S.taken[p]=[]; S.teraMark[p]=[]; S.hid[p]=[]; S.mono[p]=t; S.noBan[other(p)]=true; S.flash="";
+  S.team[p].fill(t); if(S.dual) S.dual[p]=[]; S.taken[p]=[]; S.teraMark[p]=[]; S.hid[p]=[]; S.mono[p]=t; S.noBan[other(p)]=true; S.flash="";
   addLog(p,L("ได้เข็มกลัดหัวหน้ายิมธาตุ"+tn(t)+" ทั้ง 6 ช่องเป็นธาตุ"+tn(t)+" · "+pname(other(p))+" ใช้ Roar ไม่ได้ · ไม่ติด Knock Off · ไม่รับ Present",
     "Got the "+tn(t)+" Gym Badge. All 6 slots are "+tn(t)+" · "+pname(other(p))+" can't use Roar · ignores Knock Off · refuses Present"));
   say(p,Q(QT.leader,t));
@@ -3834,7 +3881,7 @@ function deal(p){
 function settle(bets){
   for(const p of P){
     const u=summary(S.team[p]).uniq; S.uniq0[p]=u;
-    const gt=bets[p]===""?-1:+bets[p], gc=NOFS()?0:S.team[p].filter(t=>t===gt).length;
+    const gt=bets[p]===""?-1:+bets[p], gc=NOFS()?0:S.team[p].filter((t,i)=>t===gt||(gt>=0&&dualAt(p,i)===gt)).length;
     S.betHit[p]=gc>=1; if(S.betHit[p]) unlock("fs");
     if(!S.betTwo) S.betTwo={A:false,B:false}; S.betTwo[p]=gc>=2;
     const bonus=S.under===p?1:0, mb=MIRROR()&&H.mirBonus?1:0;
@@ -3890,7 +3937,7 @@ function rollCore(){
   }
   stopTimer(); if(!RETAKE&&!REROLL) archive(); if(!RETAKE) countDraw(modeKey()); U=null; sfx("catch");
   seriesStart(); const under=null; H.surrUnder=null;   // the Underdog rule is retired if(H.koth) H.koth.next=null;
-  const preKO=SAFARI()?null:S.nextKO;
+  const preKO=SAFARI()?null:S.nextKO, core0=S.nextSeed;
   S=fresh(S.round+(RETAKE||REROLL?0:1)); S.id=Date.now(); S.under=under; S.bets=bets;
   if(SOLO()) S.ranked=rkDB.goal==="rotate"
     ?{style:quick?"quick":"jinx",goal:"single",series:rotation?.id||String(S.id)}
@@ -3929,6 +3976,7 @@ function rollCore(){
     const ts=shuffle([...Array(TYPES.length).keys()].filter(t=>!(no||[]).includes(t))).slice(0,k), a=ts.slice(); while(a.length<N) a.push(ts[pick(k)]); return shuffle(a);};
   const tA=draw(MIRROR()?[ban.A,ban.B]:[ban.A]), team={A:tA,B:MIRROR()?tA.slice():draw([ban.B])}, curse=preKO!=null?preKO:pick();
   for(const p of P) if(ban[p]!=null) addLog(p,L("🚫 ทีมนี้ถูกแบนธาตุ"+tn(ban[p]),"🚫 "+tn(ban[p])+" was banned from this team"));
+  const drnd=CAL()&&core0?seedRng(core0+"/dual"):null, dual={A:drnd?drawDuals(team.A,drnd,ban.A):[],B:drnd?drawDuals(team.B,drnd,ban.B):[]};
   // Hidden slots are settled before the animation, so a hidden slot never lands face-up for a moment.
   const preF=CHAOS()?rollFields():null, preHid={A:[],B:[]};
   if(SHADOW()) for(const p of P) preHid[p]=[0,1,2,3,4,5];
@@ -3937,7 +3985,8 @@ function rollCore(){
   render();
   const done=()=>{RNG=RR; try{doneCore();} finally{RNG=null;} if(dr) setTimeout(curseSlam,350);};
   const doneCore=()=>{
-    S.team=team; S.curse=curse;
+    S.team=team; S.curse=curse; S.dual=dual;
+    for(const p of P) dual[p].forEach((d,i)=>{if(d) addLog(p,L("🌀 ธาตุคู่: ช่อง "+(i+1)+" ได้ "+tn(d.t)+"/"+tn(d.u),"🌀 Two types: slot "+(i+1)+" is "+tn(d.t)+"/"+tn(d.u)));});
     for(const p of P) if(S.hex[p]==="embargo"){ if(!S.gko) S.gko={A:[],B:[]}; const c=[0,1,2,3,4,5].filter(i=>!koAt(p,i)); if(c.length) S.gko[p].push(c[pick(c.length)]); }
     if(HARD()&&H.mode==="cursed"){S.koX=(H.koStack||[]).filter(t=>t!==curse).slice(0,2); H.koStack=[curse].concat(S.koX).slice(0,2); store();} else if(H.koStack&&H.koStack.length){H.koStack=[]; store();}
     for(const p of P) S.hint[p]=S.hint[p].map(()=>pick(240));
@@ -3962,7 +4011,7 @@ function rollCore(){
     const spin=setInterval(()=>paint(el,Math.floor(Math.random()*TYPES.length)),70);
     if(dr) el.classList.remove("landed");
     setTimeout(()=>{clearInterval(spin); bump(el); if(dr&&(p==="A"||!qk)) slam(el,i===N-1);
-      if(preHid[p].includes(i)){ blank(el); el.classList.add("hid"); el.innerHTML="?<small>HIDDEN</small>"; } else { paint(el,team[p][i]); typeFx(el,team[p][i],p==="B"); }
+      if(preHid[p].includes(i)){ blank(el); el.classList.add("hid"); el.innerHTML="?<small>HIDDEN</small>"; } else { paint(el,team[p][i],true,dual[p][i]?dual[p][i].u:null); typeFx(el,team[p][i],p==="B"); }
       if(!dr&&!MUTE&&audio()){const rep=!preHid[p].includes(i)&&team[p].slice(0,i).includes(team[p][i]); if(rep) tone(130,0,.18,"square",.07,90); else tone(392*Math.pow(2,(i+(p==="B"?.5:0))/7),0,.12,"triangle",.07);}
       if(--left===0) done()},landAt(p,i));
   }));
@@ -4138,7 +4187,7 @@ function confirmCmd(p){
 const failLine=()=>Q(QT.fail);
 // A picture of both teams at one moment, for the step-by-step replay.
 const snap=()=>{const o={}; for(const q of P) o[q]=S.team[q].map((t,i)=>({t,h:isHid(q,i),g:guarded(q,i),it:itemAt(q,i)})); return o;};
-const sl=(q,i)=>L("ช่อง "+(i+1),"slot "+(i+1))+(isHid(q,i)?"":" ("+tn(S.team[q][i])+")");
+const sl=(q,i)=>L("ช่อง "+(i+1),"slot "+(i+1))+(isHid(q,i)?"":" ("+slotTypes(q,i)+")");
 // Card effects. p = who played it, v = whose team it lands on (the opponent, or p itself when reflected).
 function effect(p,v,pl,refl,out){
   const c=pl.card, nm=CARDS[c].n, via=refl==="bond"||refl==="conf"?refl:refl?"mirror":null;
@@ -4182,7 +4231,7 @@ function effect(p,v,pl,refl,out){
     if(a===b){ev.why=pre+L("ช่องที่จะให้กับช่องที่จะเอามาเป็นเลขเดียวกัน ("+(a+1)+") จึงไม่มีอะไรเปลี่ยน","Both slots are number "+(a+1)+", so nothing changed."); ev.after=snap(); out.lines.push(CT("trick")+" "+L("Trick เด้งกลับ แต่ไม่มีอะไรเปลี่ยน","Trick bounced back, but nothing changed")); out.sfx.push("mirror"); out.res[p]="reflect"; return;}
     if(guarded(p,a)||guarded(p,b)){const g=[a,b].filter(i=>guarded(p,i)); return fail(L("Trick เด้งกลับมา แต่ "+pname(p)+" ป้องกัน"+g.map(i=>"ช่อง "+(i+1)).join(", ")+" ไว้ จึงไม่มีอะไรสลับ","Trick bounced back, but "+pname(p)+" protected "+g.map(i=>"slot "+(i+1)).join(", ")+", so nothing swapped."),failLine(),g.map(i=>[p,i]));}
     const ta=S.team[p][a], tb=S.team[p][b];
-    S.team[p][a]=tb; S.team[p][b]=ta; [S.gift[p][a],S.gift[p][b]]=[S.gift[p][b],S.gift[p][a]];
+    const dfx=dualSwap(p,a,p,b); S.team[p][a]=tb; S.team[p][b]=ta; dfx&&dfx(); [S.gift[p][a],S.gift[p][b]]=[S.gift[p][b],S.gift[p][a]];
     const ha=S.hid[p].includes(a), hb=S.hid[p].includes(b); S.hid[p]=S.hid[p].filter(x=>x!==a&&x!==b); if(hb) S.hid[p].push(a); if(ha) S.hid[p].push(b);
     const ma=S.teraMark[p].includes(a), mb=S.teraMark[p].includes(b); S.teraMark[p]=S.teraMark[p].filter(x=>x!==a&&x!==b); if(mb) S.teraMark[p].push(a); if(ma) S.teraMark[p].push(b);
     out.lines.push(CT("trick")+" "+L("Trick เด้งกลับ! ทีมของ "+pname(p)+" สลับกันเอง","Trick bounced back! "+pname(p)+"'s team swapped with itself")); out.sfx.push("trick");
@@ -4195,7 +4244,7 @@ function effect(p,v,pl,refl,out){
     if(S.taken[v].includes(b)) return fail(L("ช่อง "+(b+1)+" ของ "+pname(v)+" เป็นของกลางที่ขโมยมาแล้ว เอาคืนไม่ได้","Slot "+(b+1)+" of "+pname(v)+" is already Stolen and can't be taken back."),failLine(),[[v,b]]);
     const txt=L(pname(p)+" เอา"+sl(v,b)+"ของ "+pname(v)+" มา แลกกับ"+sl(p,a)+"ของตัวเอง ช่องที่ได้มาติดป้าย “ของกลาง” เอาคืนไม่ได้",pname(p)+" took "+sl(v,b)+" from "+pname(v)+", giving "+sl(p,a)+" in return. The taken slot is Stolen for good.");
     const mine=S.team[p][a], theirs=S.team[v][b];
-    S.team[p][a]=theirs; S.team[v][b]=mine; [S.gift[p][a],S.gift[v][b]]=[S.gift[v][b],S.gift[p][a]];
+    const dfx=dualSwap(p,a,v,b); S.team[p][a]=theirs; S.team[v][b]=mine; dfx&&dfx(); [S.gift[p][a],S.gift[v][b]]=[S.gift[v][b],S.gift[p][a]];
     const ha=S.hid[p].includes(a), hb=S.hid[v].includes(b);
     S.hid[p]=S.hid[p].filter(x=>x!==a); S.hid[v]=S.hid[v].filter(x=>x!==b); if(hb) S.hid[p].push(a); if(ha) S.hid[v].push(b);
     if(!S.taken[p].includes(a)) S.taken[p].push(a); S.hl[p].stole++;
@@ -4207,7 +4256,7 @@ function effect(p,v,pl,refl,out){
     const i=pl.slot, t=pl.tt;
     if(guarded(v,i)) return fail(L(pname(v)+" ป้องกันช่อง "+(i+1)+" ไว้พอดี Terastal จึงล้มเหลว (อ่านใจถูก!)",pname(v)+" protected slot "+(i+1)+" exactly, so Terastal failed. Good read!"),L("โดน Protect ดักทาง! ","Blocked by Protect! ")+failLine(),[[v,i]]);
     const was=S.team[v][i], wasH=isHid(v,i), line=Q(QT.teraUse); if(was!==t)
-    S.team[v][i]=t; S.hid[v]=S.hid[v].filter(x=>x!==i); if(!S.teraMark[v].includes(i)) S.teraMark[v].push(i); S.hl[v].lost++;
+    S.team[v][i]=t; if(S.dual) S.dual[v][i]=null; S.hid[v]=S.hid[v].filter(x=>x!==i); if(!S.teraMark[v].includes(i)) S.teraMark[v].push(i); S.hl[v].lost++;
     say(p,line); out.bump.push([v,i]); out.res[p]=refl?"reflect":"hit"; ev.hit=[[v,i]];
     ev.why=pre+L("ช่อง "+(i+1)+" ของ "+pname(v)+" ถูกสวมมงกุฎผลึก เปลี่ยนจาก"+(wasH?"ธาตุที่ซ่อนอยู่":"ธาตุ"+tn(was))+" เป็นธาตุ"+tn(t),"Slot "+(i+1)+" of "+pname(v)+" was crowned in crystal: "+(wasH?"a hidden type":tn(was))+" → "+tn(t));
     out.tera={line,t,text:CT("tera")+" "+who+L(pname(p)+" ใช้ Terastal! ช่อง "+(i+1)+" ของ "+pname(v)+" กลายเป็นธาตุ"+tn(t)+"!",pname(p)+" used Terastal! Slot "+(i+1)+" of "+pname(v)+" became "+tn(t)+"!")};
@@ -4225,7 +4274,7 @@ function shadowHit(p,c,pl,out,ev){
     txt=L("Shadow: ช่อง "+(i+1)+" ของ "+pname(p)+" โดนด้วย "+tn(was)+" → "+(isHid(p,i)?"?":tn(n)),"Shadow: "+pname(p)+"'s slot "+(i+1)+" was hit too, "+tn(was)+" → "+(isHid(p,i)?"?":tn(n)));}
   else if(c==="present"){const own=S.team[p].map((x,k)=>x===pl.type&&!S.gift[p][k]&&!isKO(x)?k:-1).filter(k=>k>=0); if(!own.length) return; i=own[pick(own.length)]; S.gift[p][i]=itemFor(S.team[p][i]);
     txt=L("Shadow: ช่อง "+(i+1)+" ของ "+pname(p)+" โดนยัด "+S.gift[p][i]+" ด้วย","Shadow: "+pname(p)+"'s slot "+(i+1)+" got "+S.gift[p][i]+" too");}
-  else if(c==="tera"){i=pl.slot; const was=S.team[p][i]; if(was===pl.tt) return; S.team[p][i]=pl.tt;
+  else if(c==="tera"){i=pl.slot; const was=S.team[p][i]; if(was===pl.tt) return; S.team[p][i]=pl.tt; if(S.dual) S.dual[p][i]=null;
     txt=L("Shadow: ช่อง "+(i+1)+" ของ "+pname(p)+" กลายเป็นธาตุ"+tn(pl.tt)+"ด้วย","Shadow: "+pname(p)+"'s slot "+(i+1)+" became "+tn(pl.tt)+" too");}
   else return;
   out.bump.push([p,i]); ev.why+=" · 💀 "+txt; addLog(p,txt); out.lines.push(txt);
@@ -4242,7 +4291,7 @@ function reveal(){
   }
   if(WONDER()&&n===1&&pl.A.trade!=null&&pl.B.trade!=null&&!S.wtIn){
     const a=pl.A.trade, b=pl.B.trade, s0=snap(), ta=S.team.A[a], tb=S.team.B[b];
-    S.team.A[a]=tb; S.team.B[b]=ta; S.wtIn={A:a,B:b};
+    const dfx=dualSwap("A",a,"B",b); S.team.A[a]=tb; S.team.B[b]=ta; dfx&&dfx(); S.wtIn={A:a,B:b};
     S.hid.A=S.hid.A.filter(i=>i!==a); S.hid.B=S.hid.B.filter(i=>i!==b);
     for(const [q,i] of [["A",a],["B",b]]){S.gift[q][i]=null; S.teraMark[q]=S.teraMark[q].filter(y=>y!==i);}
     const ln=L("🔁 Wonder Trade! "+pname("A")+" ส่ง"+tn(ta)+" ↔ "+pname("B")+" ส่ง"+tn(tb),"🔁 Wonder Trade! "+pname("A")+" sent "+tn(ta)+" ↔ "+pname("B")+" sent "+tn(tb));
@@ -4552,7 +4601,7 @@ function renderTrade(){
   }
   const p=TR.p, o=other(p);
   const ibtn=(q,i,sel,fn)=>{const b=document.createElement("button"); b.type="button"; b.className="btn ibtn"+(sel?" on":""); b.disabled=!tradable(q,i);
-    b.innerHTML="<small>"+L("ช่อง ","Slot ")+(i+1)+" · "+tn(S.team[q][i])+"</small><b>"+(S.items[q][i]||"—")+"</b>"; b.addEventListener("click",()=>{fn(); sfx("click");}); return b;};
+    b.innerHTML="<small>"+L("ช่อง ","Slot ")+(i+1)+" · "+slotTypes(q,i)+"</small><b>"+(S.items[q][i]||"—")+"</b>"; b.addEventListener("click",()=>{fn(); sfx("click");}); return b;};
   if(TR.stage==="pick"){
     $("trdTitle").textContent=L(pname(p)+" เลือกของที่จะแลก",pname(p)+": choose the swap");
     $("trdText").textContent=L("① ของของคุณที่จะให้ไป ② ของของ "+pname(o)+" ที่อยากได้","① Your item to give ② "+pname(o)+"'s item you want");
@@ -4653,7 +4702,7 @@ $("resetGo").addEventListener("click",()=>{
 });
 $("copy").addEventListener("click",()=>{
   if(S.phase==="idle"||S.phase==="rolling") return;
-  const line=p=>pname(p)+": "+S.team[p].map((t,i)=>tn(t)+(itemAt(p,i)?" @"+itemAt(p,i)+(S.megaSlot&&S.megaSlot[p]===i&&S.backup[p]?" ("+L("สำรอง ","backup ")+S.backup[p]+")":""):"")+(S.lock[p]===i?" [Protect]":"")).join(", ")+(S.mono[p]!=null?" | "+L("หัวหน้ายิมธาตุ"+tn(S.mono[p]),tn(S.mono[p])+" Gym Leader"):"")+(S.wild[p]?" | "+L("ได้ Terastal","Got Terastal"):"");
+  const line=p=>pname(p)+": "+S.team[p].map((t,i)=>slotTypes(p,i)+(itemAt(p,i)?" @"+itemAt(p,i)+(S.megaSlot&&S.megaSlot[p]===i&&S.backup[p]?" ("+L("สำรอง ","backup ")+S.backup[p]+")":""):"")+(S.lock[p]===i?" [Protect]":"")).join(", ")+(S.mono[p]!=null?" | "+L("หัวหน้ายิมธาตุ"+tn(S.mono[p]),tn(S.mono[p])+" Gym Leader"):"")+(S.wild[p]?" | "+L("ได้ Terastal","Got Terastal"):"");
   const txt=L("Choice: Cursed Draft ฉันไม่ได้เลือกนาย! รอบที่ ","Choice: Cursed Draft, I Didn't Choose You! Round ")+S.round+"\nKnock Off: "+tn(S.curse)+"\n"+line("A")+"\n"+line("B");
   const done=()=>{$("copy").textContent=L("คัดลอกแล้ว","Copied"); setTimeout(()=>$("copy").textContent=L("คัดลอกผล","Copy result"),1500)};
   const fallback=()=>setDialog(txt.replace(/\n/g," | "));
@@ -4880,7 +4929,7 @@ renderBbBtn();
 /* ---------- Long-press a slot to see what it means ---------- */
 function slotInfo(p,i){
   const t=S.team[p][i]; if(t==null) return "";
-  const hid=isHid(p,i), d=S.draft, a=[pname(p)+" · "+L("ช่อง ","slot ")+(i+1)+" · "+(hid?L("ซ่อนอยู่","hidden"):tn(t))];
+  const hid=isHid(p,i), d=S.draft, a=[pname(p)+" · "+L("ช่อง ","slot ")+(i+1)+" · "+(hid?L("ซ่อนอยู่","hidden"):slotTypes(p,i))]; if(!hid&&dualAt(p,i)!=null) a.push(L("🌀 ธาตุคู่ ใช้ได้: ","🌀 Two types, you can use: ")+dualMons(p,i).join(", "));
   if(hid) a.push(L("❔ ซ่อนอยู่: เห็นธาตุตอนจบคำสั่ง","❔ Hidden: the type shows when the commands end"));
   if(S.lock[p]===i||(d&&d.p===p&&d.protect===i)) a.push(L("🛡 Protect: ไม่โดนการ์ดของอีกฝ่ายในคำสั่งนี้","🛡 Protect: safe from the other side's cards this command"));
   if(S.sub[p].includes(i)) a.push(L("🧸 ตัวแทน: ป้องกันไปจนจบรอบ","🧸 Substitute: protected for the rest of the round"));
@@ -6106,7 +6155,7 @@ let OVS={last:"",timer:null};
 function ovSnap(){
   const col=COLOR(), sides=(QUICK()?["A"]:P).map(p=>({p,name:pname(p),mono:S.mono[p],av:SOLO()&&p==="B"?"J":avOf(p),
     color:col&&S.col?S.col[p]:null,
-    slots:col?[]:S.team[p].map((t,i)=>t==null?{t:null}:isHid(p,i)?{t:-1}:{t,ko:!!koAt(p,i),tera:(S.teraMark&&S.teraMark[p]||[]).includes(i),prot:S.lock&&S.lock[p]===i})}));
+    slots:col?[]:S.team[p].map((t,i)=>t==null?{t:null}:isHid(p,i)?{t:-1}:{t,...(dualAt(p,i)!=null?{u:dualAt(p,i)}:{}),ko:!!koAt(p,i),tera:(S.teraMark&&S.teraMark[p]||[]).includes(i),prot:S.lock&&S.lock[p]===i})}));
   return {v:1,lang:LANG,mode:H.mode,modeName:MODES[H.mode],phase:S.phase,round:S.round,id:S.id||0,seed:S.seed||"",rerolls:S.rerolls||0,
     curse:col?null:S.curse,curse2:S.curse2!=null?S.curse2:null,fields:(S.fields||[]).map(fName),sides,score:streamScore(),solo:SOLO(),quick:QUICK()};
 }
@@ -6137,7 +6186,8 @@ function ovTile(s,i,anim){
   if(s.t<0){d.classList.add("hid"); d.innerHTML='<div class="q">?</div><b>HIDDEN</b>'; return d;}
   d.style.setProperty("--c",TYPES[s.t][2]);
   d.innerHTML='<div class="bd">'+badgeSVG(s.t)+'</div><b></b>'+(s.ko?'<i class="tg">KO</i>':'')+(s.tera?'<i class="tg te">TERA</i>':'');
-  d.querySelector("b").textContent=tn(s.t); return d;
+  if(s.u!=null&&TYPES[s.u]) d.style.background="linear-gradient(120deg,"+TYPES[s.t][2]+" 49%,"+TYPES[s.u][2]+" 51%)";
+  d.querySelector("b").textContent=tn(s.t)+(s.u!=null&&TYPES[s.u]?"/"+tn(s.u):""); return d;
 }
 function ovDraw(root,d,prev,lay){
   LANG=d.lang==="en"?"en":"th";
@@ -6308,10 +6358,10 @@ function drawShort(x,W,Hh,t,d,pl,img){
     let tp=s.t; if(!landed) tp=rnd(i,Math.floor(t*12));
     const col=TYPES[tp][2];
     x.save(); x.globalAlpha=appear; x.translate(X+w/2,Y+h/2); x.scale(sc,sc); x.translate(-w/2,-h/2);
-    const fill=x.createLinearGradient(0,0,w*.6,h); fill.addColorStop(0,shade(col,landed?.1:-.35)); fill.addColorStop(1,shade(col,landed?-.55:-.75));
+    const fill=x.createLinearGradient(0,0,w*.6,h); const c2=landed&&s.u!=null?TYPES[s.u][2]:null; if(c2){fill.addColorStop(.48,shade(col,-.15)); fill.addColorStop(.52,shade(c2,-.15));} else {fill.addColorStop(0,shade(col,landed?.1:-.35)); fill.addColorStop(1,shade(col,landed?-.55:-.75));}
     x.fillStyle=fill; rr(x,0,0,w,h,28); x.fill(); x.lineWidth=6; x.strokeStyle=landed?"#ffdb81":"#3b4673"; rr(x,3,3,w-6,h-6,26); x.stroke();
     if(landed){ const b=img[tp], bs=Math.min(w,h)*.5; if(b) x.drawImage(b,w/2-bs/2,h*.1,bs,bs);
-      txt(tn(tp),w/2,h*.78,Math.min(64,h*.2),"#fff",700,"center",w-20);
+      txt(tn(tp)+(s.u!=null?"/"+tn(s.u):""),w/2,h*.78,Math.min(64,h*.2),"#fff",700,"center",w-20);
       if(k<1){x.globalAlpha=1-k; x.fillStyle="#fff"; rr(x,0,0,w,h,28); x.fill(); x.globalAlpha=1;}
       if(s.ko&&t>=pl.tc+.3){const a=ease((t-pl.tc-.3)/.3); x.globalAlpha=a; x.fillStyle="#e0343c"; rr(x,w-128,-14,140,52,14); x.fill(); x.lineWidth=4; x.strokeStyle="#0b0f1c"; rr(x,w-128,-14,140,52,14); x.stroke(); txt("KO",w-58,12,30,"#fff",400,"center",120,"Press Start 2P"); x.globalAlpha=1;}
       if(s.tera){x.fillStyle="#3fb7e8"; rr(x,-12,-14,150,52,14); x.fill(); txt("TERA",63,12,24,"#fff",400,"center",130,"Press Start 2P");}
