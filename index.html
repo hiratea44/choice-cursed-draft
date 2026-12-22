@@ -3575,8 +3575,16 @@ const OSTN={theme:["CHOICE: Cursed Draft!","CHOICE: Cursed Draft!"],menu:["Mode 
   gift:["ถุงของขวัญฤดูหนาว","Winter Gift Sack"],color:["Color Draft","Color Draft"],wild:["Wild Field","Wild Field"],stream:["ล็อบบี้ต้องสาป","Cursed Lobby Chill"]};
 const ostSrc=k=>"/music/"+OSTF[k]+".mp3";
 const ostOn=()=>!MUTE&&H.bgm!==false&&(H.bgm===true||H.bgm==null||H.bgm==="theme");
-let OSTB=null; const OSTP={cur:null,v:{}};   // v[key] = {els:[a,b], g:[gainA,gainB], i:active index}
-function ostBus(){ if(!OSTB){OSTB=AC.createGain(); OSTB.gain.value=.7; OSTB.connect(AC.destination);} return OSTB; }
+let OSTB=null; const OSTP={cur:null,v:{},intro:true};   // intro: the Opening plays on the title/home screen until play starts   // v[key] = {els:[a,b], g:[gainA,gainB], i:active index}
+function ostBus(){ if(!OSTB){OSTB=AC.createGain(); OSTB.gain.value=ostLevel(); OSTB.connect(AC.destination);} return OSTB; }
+function ostLevel(){
+  if(STREAM()) return .3;
+  const picking=["ccmd","cmd"].includes(S.phase)||["fsVeil","cmdVeil"].some(v=>$(v)&&!$(v).hidden);
+  return picking?.33:.5;
+}
+// Every effect briefly dips the soundtrack so clicks and card sounds cut through.
+function ostDip(){ if(!OSTB||OSTP.duck) return; const t=AC.currentTime, g=OSTB.gain, tg=OSTP.tg!=null?OSTP.tg:ostLevel();
+  g.cancelScheduledValues(t); g.setValueAtTime(g.value,t); g.linearRampToValueAtTime(tg*.5,t+.03); g.linearRampToValueAtTime(tg,t+.5); }
 function ostVoice(k){
   if(OSTP.v[k]) return OSTP.v[k];
   const mk=()=>{const a=new Audio(); a.preload="auto"; a.src=ostSrc(k); a.crossOrigin="anonymous"; const g=AC.createGain(); g.gain.value=0; AC.createMediaElementSource(a).connect(g); g.connect(ostBus()); return [a,g];};
@@ -3586,6 +3594,7 @@ function ostFade(g,to,sec){const t=AC.currentTime; g.gain.cancelScheduledValues(
 function ostWant(){
   if(typeof S==="undefined"||!ostOn()||document.hidden) return null;
   if(H.bgm==="theme") return LANG==="en"?"theme_en":"theme_th";
+  if(OSTP.intro){ if(S.round>0||S.phase!=="idle"||NET.on) OSTP.intro=false; else return LANG==="en"?"op_en":"op_th"; }
   if(S.phase==="rolling") return "draw";
   if(!$("lobbyVeil").hidden||STREAM()) return "stream";
   if(SOLO()&&!QUICK()) return "jinx";
@@ -3602,11 +3611,12 @@ function ostTick(){
       a.play().catch(()=>{}); ostFade(v.g[v.i],1,want==="draw"?.15:.9);}
     if(!$("menuVeil").hidden) applyLang();
   }
-  if(OSTB&&!OSTP.duck){const tg=STREAM()?.4:.7; if(OSTP.tg!==tg){OSTP.tg=tg; ostFade(OSTB,tg,.6);}}
+  if(OSTB&&!OSTP.duck){const tg=ostLevel(); if(OSTP.tg!==tg){OSTP.tg=tg; ostFade(OSTB,tg,.6);}}
   // crossfade loop
   const k=OSTP.cur; if(!k) return; const v=OSTP.v[k], a=v.els[v.i], d=a.duration;
   if(!d||!isFinite(d)) return;
   const end=Math.min(OSTEND[k]||d,d), XF=2;
+  if(k.startsWith("op_")){ if(a.currentTime>=d-1.5) OSTP.intro=false; return; }   // the Opening plays once, then the home theme takes over
   if(!v.xf&&a.currentTime>=end-XF){
     v.xf=true; const n=1-v.i, b=v.els[n]; b.currentTime=0; b.play().catch(()=>{});
     ostFade(v.g[n],1,XF); ostFade(v.g[v.i],0,XF);
@@ -3619,7 +3629,7 @@ function ostShot(k,vol=1){
   const a=new Audio(ostSrc(k)); a.crossOrigin="anonymous";
   try{const g=AC.createGain(); g.gain.value=vol*.85; AC.createMediaElementSource(a).connect(g); g.connect(AC.destination);}catch(e){}
   if(OSTB){OSTP.duck=true; ostFade(OSTB,.15,.12);}
-  const back=()=>{OSTP.duck=false; OSTP.tg=STREAM()?.4:.7; OSTB&&ostFade(OSTB,OSTP.tg,.8);};
+  const back=()=>{OSTP.duck=false; OSTP.tg=ostLevel(); OSTB&&ostFade(OSTB,OSTP.tg,.8);};
   a.addEventListener("ended",back,{once:true}); a.addEventListener("error",back,{once:true});
   a.play().catch(back); return true;
 }
@@ -3723,7 +3733,7 @@ function sceneFx(box,ev,tiles,hitKey){
   else if(ev.via==="conf"){["💫","😵"].forEach((t,k)=>{const e=big(t,"fxspin"); e.style.animationDelay=(k*.15)+"s";});}
   else if(ev.refl){const bm=document.createElement("i"); bm.className="fxbeam"; l.appendChild(bm);}
 }
-function sfx(n){if(MUTE||!audio()) return; sfxLoad(); if(SFXBUF[n]) return sfxPlay(SFXBUF[n]); const f=SFX[n]||SFX_EXTRA[n]||SFX_UI[n]; f&&f();}
+function sfx(n){if(MUTE||!audio()) return; sfxLoad(); try{ostDip();}catch(e){} if(SFXBUF[n]) return sfxPlay(SFXBUF[n]); const f=SFX[n]||SFX_EXTRA[n]||SFX_UI[n]; f&&f();}
 // Recorded effects: a name listed here plays /sfx/<name>.mp3 instead of its synth sound once decoded.
 const SFX_SAMPLES=["fsHit"];   // fsHit: the rising chime from the Suno SFX pack
 const SFXBUF={};
@@ -6094,7 +6104,8 @@ function ovViewer(){
 }
 
 /* ---------- Shorts recorder: a 9:16 canvas animation of the finished team, recorded with its sound ---------- */
-function fxOut(){if(!FXN){FXN=AC.createGain(); FXN.connect(AC.destination);} return FXN;}
+let FXC=null;
+function fxOut(){if(!FXN){FXN=AC.createGain(); FXN.gain.value=1.8; FXC=AC.createDynamicsCompressor(); FXC.threshold.value=-14; FXC.knee.value=6; FXC.ratio.value=4; FXC.attack.value=.003; FXC.release.value=.15; FXN.connect(FXC); FXC.connect(AC.destination);} return FXN;}
 function shortsData(){
   if(S.phase!=="done") return null;
   const d=ovSnap(); if(!d.sides.length) return null;
@@ -6131,7 +6142,7 @@ async function makeShort(){
   const mimes=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
   const mime=mimes.find(m=>MediaRecorder.isTypeSupported(m))||"";
   const stream=cv.captureStream(30), ac=audio(); let dest=null;
-  try{dest=ac.createMediaStreamDestination(); fxOut().connect(dest); dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));}catch(e){dest=null;}
+  try{dest=ac.createMediaStreamDestination(); fxOut(); FXC.connect(dest); dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));}catch(e){dest=null;}
   const chunks=[]; let rec;
   try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:8000000}:{videoBitsPerSecond:8000000});}catch(e){rec=new MediaRecorder(stream);}
   SH.rec=rec; rec.ondataavailable=e=>{if(e.data&&e.data.size) chunks.push(e.data);};
@@ -6139,7 +6150,7 @@ async function makeShort(){
   const mode=H.shortsMusic||"hype"; let mus=null;
   if(mode!=="sfx"){try{const keys=mode==="op"?[LANG==="en"?"op_en":"op_th"]:["draw","curse","win"]; mus={}; for(const k of keys) mus[k]=await ostBuffer(k);}catch(e){mus=null;}}
   drawShort(ctx,W,Hh,0,d,pl,img); rec.start(250);
-  const t0=performance.now(); shortsSound(pl,d,mus); const srcs=mus?shortsMusic(pl,d,mus,mode):[];
+  const t0=performance.now(); shortsSound(pl,d,mus); const srcs=mus?shortsMusic(pl,d,mus,mode,dest):[];
   await new Promise(res=>{
     const step=()=>{ if(SH.rec!==rec) return res();
       const t=(performance.now()-t0)/1000; drawShort(ctx,W,Hh,t,d,pl,img); $("shFill").style.width=Math.min(100,t/pl.end*100)+"%";
@@ -6148,7 +6159,7 @@ async function makeShort(){
   });
   srcs.forEach(x=>{try{x.stop();}catch(e){}});
   const cancelled=SH.rec!==rec; const stopped=finish(); try{rec.stop();}catch(e){}
-  await stopped; try{dest&&fxOut().disconnect(dest);}catch(e){}
+  await stopped; try{dest&&FXC.disconnect(dest);}catch(e){}
   stream.getTracks().forEach(t=>t.stop());
   if(cancelled) return;
   SH.rec=null;
@@ -6165,8 +6176,8 @@ async function makeShort(){
   $("shClose").textContent=L("ปิด","Close");
 }
 // Music under a Short: "hype" = drum-roll track until the curse, the stinger, then the victory jingle; "op" = the Opening.
-function shortsMusic(pl,d,mus,mode){
-  const ac=AC, out=fxOut(), t0=ac.currentTime+.02, srcs=[];
+function shortsMusic(pl,d,mus,mode,dest){
+  const ac=AC, out=ac.createGain(), t0=ac.currentTime+.02, srcs=[]; out.connect(ac.destination); if(dest) out.connect(dest);
   const play=(buf,when,vol,fadeAt,fadeLen)=>{const s=ac.createBufferSource(), g=ac.createGain(); s.buffer=buf; s.connect(g); g.connect(out);
     g.gain.setValueAtTime(vol,t0); if(fadeAt!=null){g.gain.setValueAtTime(vol,t0+fadeAt); g.gain.linearRampToValueAtTime(0,t0+fadeAt+fadeLen);}
     s.start(t0+when); if(fadeAt!=null) s.stop(t0+fadeAt+fadeLen+.05); srcs.push(s);};
