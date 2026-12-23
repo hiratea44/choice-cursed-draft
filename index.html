@@ -161,6 +161,20 @@ body.rolling .plate{animation:blink .4s steps(2) infinite}
 .ttstart{margin-top:10px;font-family:var(--px);font-size:15px;color:var(--ink);background:#fff;border:4px solid var(--ink);border-radius:12px;padding:14px 22px 10px;box-shadow:0 5px 0 var(--red);display:flex;flex-direction:column;gap:6px;align-items:center;cursor:pointer;animation:ttup .6s .55s both, ttblink 1.1s 1.2s steps(2) infinite}
 .ttstart small{font-family:var(--body);font-size:13px;font-weight:600;color:var(--muted)}
 .ttfoot{margin:0;font-size:13px;color:#aab3cc;animation:ttup .6s .7s both}
+/* Game logo moment after PRESS START: the medal spins, then each title line slams in on its beat of /sfx/logo.mp3 */
+.titleveil.logo .ttstart,.titleveil.logo .ttfoot{animation:ttgone .2s ease-out forwards}
+.titleveil.logo .ttsub{animation:none;opacity:0}
+.titleveil.logo .tth{animation:none}
+.titleveil.logo .ttmedal{animation:ttcoin 1.1s cubic-bezier(.2,.7,.3,1) both}
+.titleveil.logo .tt1{animation:ttslam .26s .36s cubic-bezier(.3,0,.6,1) both}
+.titleveil.logo .tt2{animation:ttslam .26s 1.08s cubic-bezier(.3,0,.6,1) both}
+.titleveil.logo .ttin{animation:ttquake .3s .5s linear,ttquake .4s 1.22s linear}
+.titleveil.logo::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(255,219,81,.55),rgba(217,43,52,.25) 55%,transparent 80%);animation:ttglow .35s .5s ease-out,ttglow .6s 1.22s ease-out}
+@keyframes ttgone{to{opacity:0;transform:scale(.9)}}
+@keyframes ttcoin{from{transform:perspective(700px) rotateY(0) scale(1)}60%{transform:perspective(700px) rotateY(900deg) scale(1.14)}to{transform:perspective(700px) rotateY(1080deg) scale(1.06)}}
+@keyframes ttslam{from{opacity:0;transform:scale(3.2)}60%{opacity:1}to{opacity:1;transform:none}}
+@keyframes ttquake{0%,100%{transform:none}20%{transform:translate(-7px,5px)}40%{transform:translate(6px,-5px)}60%{transform:translate(-4px,3px)}80%{transform:translate(3px,-2px)}}
+@keyframes ttglow{from{opacity:1}to{opacity:0}}
 .titleveil.out{animation:ttout .65s ease-in forwards}
 .titleveil.out .ttmedal{animation:ttzoom .65s ease-in forwards}
 @keyframes ttspin{to{transform:rotate(360deg)}}
@@ -3562,7 +3576,7 @@ for(const k of SONGKEYS){const s=SONGS[k]; s.mel=s.mel.map(b=>b.split(" ")); s.b
 let MBUS=null, OUTN=null, FXN=null;   // music bus (quieter, separate from effects); OUTN redirects tone()/noise() while music schedules
 function musicBus(){ if(!MBUS){MBUS=AC.createGain(); MBUS.gain.value=.55; MBUS.connect(AC.destination);} return MBUS; }
 function bgSong(){
-  if(typeof S==="undefined") return null;
+  if(typeof S==="undefined"||OSTP.hold) return null;
   if(H.bgm===false||H.bgm===true||H.bgm==null||H.bgm==="theme") return null;   // soundtrack (OST) modes; "chip" = chiptune auto
   if(typeof H.bgm==="string"&&SONGS[H.bgm]) return S.phase==="rolling"?null:H.bgm;
   if(S.phase==="rolling") return null;
@@ -3640,7 +3654,7 @@ const OSTN={theme:["CHOICE: Cursed Draft!","CHOICE: Cursed Draft!"],menu:["Mode 
   gift:["ถุงของขวัญฤดูหนาว","Winter Gift Sack"],color:["Color Draft","Color Draft"],wild:["Wild Field","Wild Field"],stream:["ล็อบบี้ต้องสาป","Cursed Lobby Chill"]};
 const ostSrc=k=>"/music/"+OSTF[k]+".mp3";
 const ostOn=()=>!MUTE&&H.bgm!==false&&(H.bgm===true||H.bgm==null||H.bgm==="theme");
-let OSTB=null; const OSTP={cur:null,v:{},intro:true};   // intro: the Opening plays on the title/home screen until play starts   // v[key] = {els:[a,b], g:[gainA,gainB], i:active index}
+let OSTB=null; const OSTP={cur:null,v:{},intro:true,hold:false};   // intro: the Opening plays on the title/home screen until play starts; hold: music waits for the logo sound   // v[key] = {els:[a,b], g:[gainA,gainB], i:active index}
 function ostBus(){ if(!OSTB){OSTB=AC.createGain(); OSTB.gain.value=ostLevel(); OSTB.connect(AC.destination);} return OSTB; }
 function ostLevel(){
   if(STREAM()) return .3;
@@ -3657,7 +3671,7 @@ function ostVoice(k){
 }
 function ostFade(g,to,sec){const t=AC.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value,t); g.gain.linearRampToValueAtTime(to,t+sec);}
 function ostWant(){
-  if(typeof S==="undefined"||!ostOn()||document.hidden) return null;
+  if(typeof S==="undefined"||!ostOn()||document.hidden||OSTP.hold) return null;
   if(H.bgm==="theme") return LANG==="en"?"theme_en":"theme_th";
   if(OSTP.intro){ if(S.round>0||S.phase!=="idle"||NET.on) OSTP.intro=false; else return LANG==="en"?"op_en":"op_th"; }
   if(S.phase==="rolling") return "draw";
@@ -4980,18 +4994,32 @@ function typeFx(el,t,quiet){
     if(g==="quake"||g==="zap"){el.classList.remove("tshake"); void el.offsetWidth; el.classList.add("tshake");}}
   if(!quiet&&!MUTE&&audio()) TFXSND[g]();
 }
-// The title screen: shown once per visit; the tap also unlocks sound on phones.
+// The title screen: shown once per visit; the tap also unlocks sound on phones (browsers keep a page silent until then).
 function showTitle(next){
   let seen=false; try{seen=sessionStorage.getItem("choiceTitle")==="1"}catch(e){}
   if(seen||navigator.webdriver){next(); return;}
   const v=$("titleVeil"); v.hidden=false; $("wrap").inert=true;
   $("ttTap").textContent=L("แตะเพื่อเริ่ม","Tap to start"); $("ttSub").textContent=L("ฉันไม่ได้เลือกนาย!","I didn't choose you!");
   $("ttFoot").textContent=L("7 โหมดหลัก · Ranked Challenge · Link Battle","7 main modes · Ranked Challenge · Link Battle");
-  const go=e=>{ if(e&&e.type==="keydown"&&!["Enter"," "].includes(e.key)) return;
+  const logo=fetch("/sfx/logo.mp3").then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);   // fetched now, so it's ready at the tap
+  let step=0, stop=null, timer=0;
+  const leave=()=>{ if(step===2) return; step=2; clearTimeout(timer); if(stop) stop(); OSTP.hold=false;
     v.removeEventListener("click",go); document.removeEventListener("keydown",go);
+    v.classList.add("out");
+    setTimeout(()=>{v.hidden=true; v.classList.remove("out","logo"); $("wrap").inert=anyVeil(); next();},still()?0:650);};
+  // First tap: the logo moment (about 2.4 s). A second tap skips it.
+  const go=async e=>{ if(e&&e.type==="keydown"&&!["Enter"," "].includes(e.key)) return;
+    if(e&&e.type==="keydown"){ if(e.repeat) return; e.preventDefault(); }   // Enter on the button would also send a click
+    if(step===1){leave(); return;} if(step) return; step=1;
     try{sessionStorage.setItem("choiceTitle","1")}catch(x){}
-    audio(); jingle("start"); v.classList.add("out");
-    setTimeout(()=>{v.hidden=true; v.classList.remove("out"); $("wrap").inert=anyVeil(); next();},still()?0:650);};
+    const ac=audio(); OSTP.hold=true;
+    let buf=null; if(!MUTE&&ac) buf=await Promise.race([logo.then(d=>d&&ac.decodeAudioData(d)).catch(()=>null),new Promise(r=>setTimeout(()=>r(null),350))]);
+    if(step!==1) return;
+    if(buf){const n=ac.createBufferSource(), g=ac.createGain(); n.buffer=buf; g.gain.value=.55; n.connect(g); g.connect(ac.destination); n.start();
+      stop=()=>{const t=ac.currentTime; if(t-t0<2.2){g.gain.setValueAtTime(g.gain.value,t); g.gain.linearRampToValueAtTime(0,t+.15);}}; const t0=ac.currentTime;}
+    else jingle("start");
+    if(still()){ if(buf){step=2; v.removeEventListener("click",go); document.removeEventListener("keydown",go); v.hidden=true; $("wrap").inert=anyVeil(); next(); setTimeout(()=>{OSTP.hold=false;},2400);} else leave(); return; }
+    v.classList.add("logo"); timer=setTimeout(leave,2350);};
   v.addEventListener("click",go); document.addEventListener("keydown",go); $("ttStart").focus();
 }
 /* ---------- Gym Leader: one side is a mono-type Gym Leader, the other a Challenger ----------
