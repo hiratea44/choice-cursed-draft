@@ -131,8 +131,9 @@ body.rolling .plate{animation:blink .4s steps(2) infinite}
 .avbtn:not(:disabled):hover{transform:scale(1.06)}
 .avbox{max-width:440px}
 .avgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%}
-.avpick{aspect-ratio:1;padding:4px;border:3px solid transparent;border-radius:50%;background:none;cursor:pointer}
-.avpick svg{width:100%;height:100%;display:block}
+.avpick{padding:4px;border:3px solid transparent;border-radius:14px;background:none;cursor:pointer;color:var(--ink);min-width:0}
+.avpick svg{width:100%;height:auto;aspect-ratio:1;display:block}
+.avn{display:block;margin-top:3px;font:600 13px/1.2 var(--display);text-align:center}
 .avpick.on{border-color:var(--yellow);background:#fff6cf}
 .vsx .vav{display:block;width:clamp(70px,20vw,120px);margin:0 auto 8px}.vsx .vav svg{width:100%;height:100%}
 .winpop .wav{display:inline-block;width:1.4em;height:1.4em;vertical-align:-.3em;margin-right:.2em}.winpop .wav svg{width:100%;height:100%}
@@ -1036,9 +1037,10 @@ body.stream.cam .wrap{padding-bottom:calc(min(28vw,480px)*9/16 + 40px)}
 .trname{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.trname small{font-size:13px;color:var(--muted)}
 .trname input{width:100%;box-sizing:border-box;min-width:0;min-height:46px;border:3px solid var(--ink);border-radius:12px;padding:4px 12px;font:600 18px var(--display);background:#fff;color:var(--ink)}
 .trgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
-.trgrid .avpick{padding:2px;aspect-ratio:1;min-width:0;width:100%}.trgrid .avpick svg{width:100%;height:100%}
+.trgrid .avpick{padding:3px;width:100%}
+@media(max-width:520px){.trgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.trgrid .avpick svg{width:min(100%,60px);margin:0 auto}}
 .trlink{width:100%;margin:4px 0;font-size:14px;background:transparent;border-style:dashed}
-.trgo{display:flex;gap:8px;justify-content:space-between;margin-top:10px}.trgo .go{flex:1;background:var(--green,#35b565);color:#fff}
+.trgo{display:flex;gap:8px;justify-content:space-between;margin-top:10px;align-self:stretch;position:sticky;bottom:-26px;margin:0 -12px;padding:8px 12px 18px;background:var(--screen);z-index:1}.trgo .go{flex:1;background:var(--green,#35b565);color:#fff}
 .studio{max-width:640px;width:100%;text-align:left}
 .studio h2{text-align:center}
 .st-sec{border-top:3px dashed var(--edge);padding:12px 0 4px}
@@ -1552,6 +1554,8 @@ const AVATARS=[
  {bg:"#ffc2a0",shirt:"#a3141f",skin:"#6e4630",hair:"#f2f2f2",style:"pony",hat:"band",hatc:"#d92b34"},
  {bg:"#c9e3ff",shirt:"#ffffff",skin:"#f6c9a3",hair:"#2a2a40",style:"short",hat:"cap",hatc:"#35b565",extra:"star"}
 ];
+// Character names, in the same order as the portraits. Picking a portrait fills the name in; a typed name is kept.
+const AV_NAMES=["Dash","Sterling","Maple","Huxley","Riot","Cruz","Scout","Vesper","Barley","Gizmo","Blitz","Dorian"];
 const ACH=[
  ["first","🎒",["ก้าวแรกของเทรนเนอร์","First Steps"],["บันทึกผลแบทเทิลครั้งแรก","Record your first battle"]],
  ["b10","⚔️",["เทรนเนอร์ตัวจริง","Real Trainer"],["แบทเทิลครบ 10 รอบ","Play 10 battles"]],
@@ -4833,6 +4837,16 @@ async function avData(src){ const AVDATA=avData.c||(avData.c={}); if(AVDATA[src]
   try{const b=await (await fetch(src)).blob(); AVDATA[src]=await new Promise(r=>{const f=new FileReader(); f.onload=()=>r(f.result); f.onerror=()=>r(null); f.readAsDataURL(b);});}catch(e){AVDATA[src]=null;}
   return AVDATA[src]; }
 function avOf(p){return H.av&&Number.isInteger(H.av[p])?H.av[p]:(p==="A"?0:1);}
+function avName(i){return AV_NAMES[avIdx(i)];}
+// True for a name nobody typed: empty, "Player A/B", or a character's own name (with the " 2" two equal picks get).
+function autoName(v){ v=String(v||"").trim(); return !v||/^(ผู้เล่น|Player) [AB]$/.test(v)||AV_NAMES.includes(v.replace(/ 2$/,"")); }
+// The character's name, made different from the other side's (scores and streaks go by name).
+function avNameVs(i,taken){ const n=avName(i); return String(taken||"").trim()===n?n+" 2":n; }
+// Side B's own name: in solo its field shows Madame Jinx and the real one waits in dataset.solo.
+function ownName(p){ const n=$("name"+p); return "solo" in n.dataset?n.dataset.solo:n.value; }
+function setOwnName(p,v){ const n=$("name"+p); if("solo" in n.dataset) n.dataset.solo=v; else n.value=v; H.names=Object.assign({},H.names,{[p]:v}); store(); }
+function avPickBtn(i,on,pick){ const b=document.createElement("button"); b.type="button"; b.className="avpick"+(on?" on":""); b.innerHTML=avatarSVG(i)+'<span class="avn">'+avName(i)+'</span>';
+  b.setAttribute("aria-pressed",String(on)); b.addEventListener("click",pick); return b; }
 // Madame Jinx, the solo rival: her portrait is /av/J1.webp (original art), in a rounded frame.
 function jinxSVG(href){ return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Madame Jinx"><defs><clipPath id="jxc"><rect width="100" height="100" rx="18"/></clipPath></defs>'
  +'<rect width="100" height="100" rx="18" fill="#470146"/><image href="'+(href||"/av/J1.webp")+'" width="100" height="100" preserveAspectRatio="xMidYMid slice" clip-path="url(#jxc)"/></svg>'; }
@@ -4841,9 +4855,12 @@ function openAv(p){
   if(NET.on&&ME()!==p) return;
   $("avTitle").textContent=L("เลือกรูปเทรนเนอร์ของ ","Choose a trainer for ")+pname(p);
   const g=$("avGrid"); g.textContent="";
-  AVATARS.forEach((_,i)=>{const b=document.createElement("button"); b.type="button"; b.className="avpick"+(avOf(p)===i?" on":""); b.innerHTML=avatarSVG(i); b.setAttribute("aria-label",L("เทรนเนอร์ ","Trainer ")+(i+1));
-    b.addEventListener("click",()=>{H.av=Object.assign({A:avOf("A"),B:avOf("B")},H.av); H.av[p]=i; store(); renderAv(); modal("avVeil",false); sfx("select");
-      if(NET.on&&NET.role==="guest") netAct({t:"av",v:i}); else netDirty(); checkAch();}); g.appendChild(b);});
+  AVATARS.forEach((_,i)=>g.appendChild(avPickBtn(i,avOf(p)===i,()=>{
+    H.av=Object.assign({A:avOf("A"),B:avOf("B")},H.av); H.av[p]=i; store(); renderAv(); modal("avVeil",false); sfx("select");
+    if(NET.on&&NET.role==="guest") netAct({t:"av",v:i}); else netDirty();
+    // Tournament names belong to the bracket, so they stay.
+    if(!(H.series==="tour"&&H.tour)&&autoName(ownName(p))){ setOwnName(p,avNameVs(i,ownName(other(p)))); netName(p); render(); }
+    checkAch();})));
   $("avClose").textContent=L("ปิด","Close"); modal("avVeil",true); sfx("open");
 }
 $("avClose").addEventListener("click",()=>modal("avVeil",false));
@@ -6020,9 +6037,10 @@ function saveName(p){ H.names=Object.assign({},H.names,{[p]:$("name"+p).value});
 for(const p of P){ if(H.names&&H.names[p]) $("name"+p).value=H.names[p]; $("name"+p).addEventListener("input",()=>saveName(p)); }
 let TRC=null;
 function openTrainer(next){
-  TRC={next:next||null,showB:!!(H.names&&H.names.B&&!/^(ผู้เล่น|Player) B$/.test(H.names.B)),av:{A:avOf("A"),B:avOf("B")},name:{A:$("nameA").value,B:$("nameB").value}};
+  TRC={next:next||null,showB:!!(H.names&&H.names.B&&!/^(ผู้เล่น|Player) B$/.test(H.names.B)),av:{A:avOf("A"),B:avOf("B")},name:{A:ownName("A"),B:ownName("B")}};
+  for(const p of P) if(autoName(TRC.name[p])) TRC.name[p]=avName(TRC.av[p]);
   $("trTitle").textContent=L("สร้างการ์ดเทรนเนอร์","Make your trainer card");
-  $("trSub").textContent=L("เลือกรูปและตั้งชื่อ จะขึ้นบนการ์ดทีม คลิป และ Overlay · เปลี่ยนทีหลังได้จากเมนู","Pick a portrait and a name. They appear on team cards, clips and the overlay · change them later from the menu");
+  $("trSub").textContent=L("ชื่อขึ้นตามตัวละคร ลบแล้วพิมพ์เองได้","Pick a character and its name fills in. Clear it to type your own");
   $("trSkip").textContent=L("ข้ามไปก่อน","Skip for now"); $("trGo").textContent=L("เริ่มเลย ▶","Let's go ▶");
   renderTrainer(); modal("trVeil",true); sfx("open");
   setTimeout(()=>{const i=$("trName_A"); if(i&&!matchMedia("(pointer:coarse)").matches) i.focus();},250);
@@ -6035,19 +6053,17 @@ function renderTrainer(){
     const face=document.createElement("div"); face.className="trface"; face.innerHTML=avatarSVG(TRC.av[p]);
     const lab=document.createElement("label"); lab.className="trname"; lab.htmlFor="trName_"+p;
     const cap=document.createElement("small"); cap.textContent=p==="A"?L("ผู้เล่น A (คุณ)","Player A (you)"):L("ผู้เล่น B (เพื่อนบนเครื่องเดียวกัน)","Player B (a friend on this device)");
-    const inp=document.createElement("input"); inp.id="trName_"+p; inp.maxLength=16; inp.autocomplete="off"; inp.value=/^(ผู้เล่น|Player) [AB]$/.test(TRC.name[p])?"":TRC.name[p];
-    inp.placeholder=L("ชื่อเทรนเนอร์","Trainer name"); inp.addEventListener("input",()=>{TRC.name[p]=inp.value;});
+    const inp=document.createElement("input"); inp.id="trName_"+p; inp.maxLength=16; inp.autocomplete="off"; inp.value=TRC.name[p];
+    inp.placeholder=avName(TRC.av[p]); inp.addEventListener("input",()=>{TRC.name[p]=inp.value;});
     lab.append(cap,inp); head.append(face,lab);
     const g=document.createElement("div"); g.className="trgrid";
-    AVATARS.forEach((_,i)=>{const b=document.createElement("button"); b.type="button"; b.className="avpick"+(TRC.av[p]===i?" on":""); b.innerHTML=avatarSVG(i);
-      b.setAttribute("aria-label",L("เทรนเนอร์ ","Trainer ")+(i+1)); b.setAttribute("aria-pressed",String(TRC.av[p]===i));
-      b.addEventListener("click",()=>{TRC.av[p]=i; sfx("select"); renderTrainer();}); g.appendChild(b);});
+    AVATARS.forEach((_,i)=>g.appendChild(avPickBtn(i,TRC.av[p]===i,()=>{TRC.av[p]=i; if(autoName(TRC.name[p])) TRC.name[p]=avName(i); sfx("select"); renderTrainer();})));
     c.append(head,g); box.appendChild(c);
   }
   $("trAddB").hidden=TRC.showB||NET.on; $("trAddB").textContent=L("+ เล่น 2 คนเครื่องเดียวกัน? ตั้งค่าผู้เล่น B ด้วย","+ Two players on one device? Set up Player B too");
 }
 function closeTrainer(save){
-  if(save){ for(const p of (TRC.showB?P:["A"])){ const v=TRC.name[p].trim().slice(0,16); $("name"+p).value=v||L("ผู้เล่น ","Player ")+p; saveName(p); }
+  if(save){ for(const p of (TRC.showB?P:["A"])){ const v=TRC.name[p].trim().slice(0,16); setOwnName(p,autoName(v)?avNameVs(TRC.av[p],p==="B"?ownName("A"):TRC.showB?"":ownName("B")):v); netName(p); }
     H.av=Object.assign({A:avOf("A"),B:avOf("B")},H.av,TRC.showB?{A:TRC.av.A,B:TRC.av.B}:{A:TRC.av.A}); netDirty(); }
   H.trainer=true; store(); modal("trVeil",false); renderAv(); render(); sfx(save?"go":"close");
   const n=TRC.next; TRC=null; if(n) n();
