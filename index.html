@@ -130,8 +130,8 @@ body.rolling .plate{animation:blink .4s steps(2) infinite}
 .avbtn svg{width:100%;height:100%;display:block}.avbtn:disabled{cursor:default}
 .avbtn:not(:disabled):hover{transform:scale(1.06)}
 .avbox{max-width:440px}
-.avgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%}
-.avpick{padding:4px;border:3px solid transparent;border-radius:14px;background:none;cursor:pointer;color:var(--ink);min-width:0}
+.avgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 2px;width:100%}
+.avpick{padding:3px 0;border:3px solid transparent;border-radius:14px;background:none;cursor:pointer;color:var(--ink);min-width:0}
 .avpick svg{width:100%;height:auto;aspect-ratio:1;display:block}
 .avn{display:block;margin-top:3px;font:600 13px/1.2 var(--display);text-align:center}
 .avpick.on{border-color:var(--yellow);background:#fff6cf}
@@ -1037,8 +1037,9 @@ body.stream.cam .wrap{padding-bottom:calc(min(28vw,480px)*9/16 + 40px)}
 .trname{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.trname small{font-size:13px;color:var(--muted)}
 .trname input{width:100%;box-sizing:border-box;min-width:0;min-height:46px;border:3px solid var(--ink);border-radius:12px;padding:4px 12px;font:600 18px var(--display);background:#fff;color:var(--ink)}
 .trgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
-.trgrid .avpick{padding:3px;width:100%}
-@media(max-width:520px){.trgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.trgrid .avpick svg{width:min(100%,60px);margin:0 auto}}
+.trgrid .avpick{width:100%}
+@media(max-width:520px){.trgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px 0}}
+.avpick svg{width:min(100% - 6px,60px);margin:0 auto}
 .trlink{width:100%;margin:4px 0;font-size:14px;background:transparent;border-style:dashed}
 .trgo{display:flex;gap:8px;justify-content:space-between;margin-top:10px;align-self:stretch;position:sticky;bottom:-26px;margin:0 -12px;padding:8px 12px 18px;background:var(--screen);z-index:1}.trgo .go{flex:1;background:var(--green,#35b565);color:#fff}
 .studio{max-width:640px;width:100%;text-align:left}
@@ -1540,22 +1541,10 @@ let NET={on:false};   // Link Battle state (see the Union Room section)
 const ME=()=>NET.on?(NET.role==="host"?"A":NET.role==="guest"?"B":null):null;
 // Data for trainer avatars, achievements, jingles and type effects (their code is further down).
 let AV_N=0;
-const AVATARS=[
- {bg:"#ffcf5a",shirt:"#d92b34",skin:"#f6c9a3",hair:"#3a2a1e",style:"short",hat:"cap",hatc:"#d92b34"},
- {bg:"#9ad0ff",shirt:"#2c68d6",skin:"#f2c08f",hair:"#1f2638",style:"spiky",hat:null},
- {bg:"#ffb3c7",shirt:"#ffffff",skin:"#fbd7bd",hair:"#7a3b1a",style:"long",hat:"beanie",hatc:"#ff6f9a"},
- {bg:"#b8e986",shirt:"#35b565",skin:"#c98b5e",hair:"#1f2638",style:"bob",hat:null,extra:"glasses"},
- {bg:"#d6c2ff",shirt:"#7b5bd6",skin:"#f6c9a3",hair:"#e8e8f0",style:"spiky",hat:"band",hatc:"#f6c61c"},
- {bg:"#ffd3a8",shirt:"#f08a24",skin:"#8d5a3b",hair:"#1f2638",style:"short",hat:"cap",hatc:"#1f2638"},
- {bg:"#a8f0e6",shirt:"#1aa39a",skin:"#fbd7bd",hair:"#e0a12b",style:"pony",hat:null},
- {bg:"#ffe1e1",shirt:"#1f2638",skin:"#f2c08f",hair:"#b8222c",style:"long",hat:null,extra:"star"},
- {bg:"#cfd6e4",shirt:"#5a6381",skin:"#e8b48a",hair:"#5a3a22",style:"bob",hat:"beanie",hatc:"#2c68d6"},
- {bg:"#fff1a8",shirt:"#f6c61c",skin:"#fbd7bd",hair:"#2b6b3a",style:"spiky",hat:null,extra:"glasses"},
- {bg:"#ffc2a0",shirt:"#a3141f",skin:"#6e4630",hair:"#f2f2f2",style:"pony",hat:"band",hatc:"#d92b34"},
- {bg:"#c9e3ff",shirt:"#ffffff",skin:"#f6c9a3",hair:"#2a2a40",style:"short",hat:"cap",hatc:"#35b565",extra:"star"}
-];
-// Character names, in the same order as the portraits. Picking a portrait fills the name in; a typed name is kept.
-const AV_NAMES=["Dash","Sterling","Maple","Huxley","Riot","Cruz","Scout","Vesper","Barley","Gizmo","Blitz","Dorian"];
+// The trainers, in the order of their portraits (/av/A01.webp …). Add new ones at the end: saved picks are positions.
+// Picking a portrait fills the name in; a typed name is kept.
+const AV_NAMES=["Dash","Sterling","Maple","Huxley","Riot","Cruz","Scout","Vesper","Barley","Gizmo","Blitz","Dorian",
+ "Reef","Linden","Wren","Cobb","Morrow","Soren"];
 const ACH=[
  ["first","🎒",["ก้าวแรกของเทรนเนอร์","First Steps"],["บันทึกผลแบทเทิลครั้งแรก","Record your first battle"]],
  ["b10","⚔️",["เทรนเนอร์ตัวจริง","Real Trainer"],["แบทเทิลครบ 10 รอบ","Play 10 battles"]],
@@ -4817,12 +4806,11 @@ if(H.autofs&&document.fullscreenEnabled){
   document.addEventListener("pointerdown",go,true);
 }
 if([1,2,3,5,10].includes(+H.mins)){$("tmin").value=String(H.mins); TEAM_MS=H.mins*60000;}
-/* ---------- Trainer avatars: 12 original trainer portraits, picked per side ---------- */
-// Each portrait: a coloured backdrop, a shirt, a face, hair and an optional hat or accessory.
-// Trainer portraits (original art, /av/A01–A12.webp), shown in a round frame. href: pass a data URL when the
+/* ---------- Trainer avatars: 18 original trainer portraits, picked per side ---------- */
+// Trainer portraits (original art, /av/A01–A18.webp), shown in a round frame. href: pass a data URL when the
 // picture goes onto a canvas (an SVG drawn as an image can't load files); the page itself uses the file path.
-function avBg(k){return ["#febf01","#45b3fd","#fc5d64","#d9fb7f","#cb8cfa","#fda37a","#04eade","#fdb6c0","#7f8590","#fdfa87","#fd5a51","#85c5fd"][k];}
-function avIdx(i){return ((i%AVATARS.length)+AVATARS.length)%AVATARS.length;}
+function avBg(k){return ["#febf01","#45b3fd","#fc5d64","#d9fb7f","#cb8cfa","#fda37a","#04eade","#fdb6c0","#7f8590","#fdfa87","#fd5a51","#85c5fd","#1e6ad4","#3dbc63","#cae9fb","#f1be48","#5b4a98","#6b7cf0"][k];}
+function avIdx(i){return ((i%AV_NAMES.length)+AV_NAMES.length)%AV_NAMES.length;}
 function avFile(i){return "/av/A"+String(avIdx(i)+1).padStart(2,"0")+".webp";}   // declarations, not consts: render() runs before this line at start-up
 function avatarSVG(i,href){
   const k=avIdx(i), cid="avc"+(++AV_N), ink="#1f2638";
@@ -4855,7 +4843,7 @@ function openAv(p){
   if(NET.on&&ME()!==p) return;
   $("avTitle").textContent=L("เลือกรูปเทรนเนอร์ของ ","Choose a trainer for ")+pname(p);
   const g=$("avGrid"); g.textContent="";
-  AVATARS.forEach((_,i)=>g.appendChild(avPickBtn(i,avOf(p)===i,()=>{
+  AV_NAMES.forEach((_,i)=>g.appendChild(avPickBtn(i,avOf(p)===i,()=>{
     H.av=Object.assign({A:avOf("A"),B:avOf("B")},H.av); H.av[p]=i; store(); renderAv(); modal("avVeil",false); sfx("select");
     if(NET.on&&NET.role==="guest") netAct({t:"av",v:i}); else netDirty();
     // Tournament names belong to the bracket, so they stay.
@@ -5207,7 +5195,7 @@ function applyAct(a){
   if(a.t==="name"){$("nameB").value=String(a.v||"").slice(0,24); if(!$("fsVeil").hidden&&!document.activeElement.classList.contains("fsname")) renderFS(); render(); return;}
   if(a.t==="bet"){const v=a.v==null?"":String(a.v); if(!(v===""||(/^\d+$/.test(v)&&+v<TYPES.length))) return; const had=$("betB").value; $("betB").value=v;
     if(v&&!had&&!$("betA").value&&!NOFS()) toast(L(pname("B")+" เลือก Future Sight แล้ว · รอคุณอยู่!",pname("B")+" picked Future Sight · your turn!")); if(!$("fsVeil").hidden&&!document.activeElement.classList.contains("fsname")) renderFS(); render(); return;}
-  if(a.t==="av"){const v=+a.v; if(v>=0&&v<AVATARS.length){H.av=Object.assign({A:avOf("A"),B:avOf("B")},H.av); H.av.B=v; store(); renderAv(); netDirty();} return;}
+  if(a.t==="av"){const v=+a.v; if(v>=0&&v<AV_NAMES.length){H.av=Object.assign({A:avOf("A"),B:avOf("B")},H.av); H.av.B=v; store(); renderAv(); netDirty();} return;}
   if(a.t==="ban"){BAN.A=a.v==null||a.v===""?null:+a.v; netDirty(); return;}
   if(a.t==="hex"){HEX.A=HEXES[a.v]?a.v:null; return;}
   if(a.t==="plan"){
@@ -6057,7 +6045,7 @@ function renderTrainer(){
     inp.placeholder=avName(TRC.av[p]); inp.addEventListener("input",()=>{TRC.name[p]=inp.value;});
     lab.append(cap,inp); head.append(face,lab);
     const g=document.createElement("div"); g.className="trgrid";
-    AVATARS.forEach((_,i)=>g.appendChild(avPickBtn(i,TRC.av[p]===i,()=>{TRC.av[p]=i; if(autoName(TRC.name[p])) TRC.name[p]=avName(i); sfx("select"); renderTrainer();})));
+    AV_NAMES.forEach((_,i)=>g.appendChild(avPickBtn(i,TRC.av[p]===i,()=>{TRC.av[p]=i; if(autoName(TRC.name[p])) TRC.name[p]=avName(i); sfx("select"); renderTrainer();})));
     c.append(head,g); box.appendChild(c);
   }
   $("trAddB").hidden=TRC.showB||NET.on; $("trAddB").textContent=L("+ เล่น 2 คนเครื่องเดียวกัน? ตั้งค่าผู้เล่น B ด้วย","+ Two players on one device? Set up Player B too");
