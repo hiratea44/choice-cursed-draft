@@ -1,0 +1,67 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>ใครเข้ามาเล่น · Choice</title>
+<link rel="icon" type="image/png" href="/favicon-32.png">
+<style>
+:root{--bg:#1a2034;--card:#fff;--ink:#1d2338;--mut:#5d6580;--line:#e2e5ee;--red:#d92b34;--blue:#2c68d6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px 14px 40px;display:grid;gap:12px}
+h1{color:#fff;font-size:22px;margin:4px 0 0}h2{font-size:16px;margin:0 0 10px}
+.card{background:var(--card);border-radius:14px;padding:14px}
+.day{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:center;text-align:center;color:#fff;font-weight:600}
+button{font:inherit;min-height:44px;border-radius:10px;border:0;background:#2f3858;color:#fff;cursor:pointer}button:disabled{opacity:.35}
+button:focus-visible,input:focus-visible{outline:3px solid #f6c61c;outline-offset:2px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.nums b{display:block;font-size:30px;line-height:1.2}.nums span{font-size:13px;color:var(--mut)}
+.hrs{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;height:120px;align-items:end}
+.hrs i{display:flex;flex-direction:column;justify-content:flex-end;height:100%}.hrs u{display:block;background:var(--blue);border-radius:3px 3px 0 0}
+.ax{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-bottom:9px}.row div{grid-column:1/-1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.row div i{display:block;height:100%;background:var(--red)}
+ul{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:52px 62px 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}li:first-child{border:0}
+time{font-variant-numeric:tabular-nums;font-weight:600}.tag{font-family:ui-monospace,monospace;color:var(--mut);font-size:14px;line-height:1.7}
+.mut{color:var(--mut);font-size:14px;margin:8px 0 0}label{display:flex;gap:10px;align-items:flex-start;min-height:44px}input{width:22px;height:22px;flex:none;margin:2px 0 0}
+#msg{color:#fff;text-align:center;padding:30px 10px}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>ใครเข้ามาเล่นบ้าง</h1>
+<div class="day"><button id="prev" aria-label="วันก่อนหน้า">◀</button><div id="day" aria-live="polite"></div><button id="next" aria-label="วันถัดไป">▶</button></div>
+<p id="msg" role="status">กำลังโหลด…</p>
+<div id="out" hidden style="display:grid;gap:12px">
+<section class="card nums"><div><b id="nDev">0</b><span>เครื่องที่เข้าเว็บ</span></div><div><b id="nPlay">0</b><span>เครื่องที่เล่นจริง</span></div><div><b id="nDraw">0</b><span>ครั้งที่สุ่มทีม</span></div></section>
+<section class="card"><h2>ช่วงเวลาที่มีคนใช้</h2><div class="hrs" id="hrs" role="img"></div><div class="ax"><span>0 น.</span><span>6</span><span>12</span><span>18</span><span>23</span></div><p class="mut" id="peak"></p></section>
+<section class="card"><h2>เล่นโหมดไหน</h2><div id="modes"></div><h2 style="margin-top:16px">เล่นแบบไหน</h2><div id="kinds"></div><p class="mut" id="link"></p></section>
+<section class="card"><h2>รายการล่าสุด</h2><ul id="log"></ul><button id="more" style="width:100%;margin-top:8px">ดูเพิ่ม</button></section>
+</div>
+<section class="card"><label><input type="checkbox" id="own"><span>ไม่นับเครื่องนี้ (เครื่องของฉัน)<br><span class="mut">มีผลเฉพาะเบราว์เซอร์นี้ ถ้าเล่นจากเครื่องหรือแอปอื่นด้วย ให้เปิดหน้านี้ที่นั่นอีกครั้ง</span></span></label>
+<p class="mut">รหัส 5 ตัวแทนเครื่องหนึ่งเครื่อง เปลี่ยนใหม่ทุกวัน ระบบไม่เก็บชื่อ ที่อยู่ IP หรือทีม จึงบอกไม่ได้ว่าเป็นใคร ข้อมูลเก็บ 40 วัน</p></section>
+</main><script>
+const $=i=>document.getElementById(i), M={cursed:"Cursed Draft",calamity:"Double Cursed",safari:"Safari",mirror:"Mirror",chaos:"Wild Field",shadow:"Shadow Draft",box:"Gift Sack",gym:"Gym Clash",color:"Color Draft"},
+ K={quick:"คนเดียว สุ่มทีมไปลงแรงค์",jinx:"คนเดียว เจอมาดามจิงซ์",two:"2 คน เครื่องเดียว",link:"Link Battle คนละเครื่อง"}, E={open:"เข้าเว็บ",room:"สร้างห้อง Link Battle",join:"เข้าห้อง Link Battle"};
+let key=decodeURIComponent(location.hash.slice(1)), day=null, today=null, N=30, rows=[];
+try{ if(key) localStorage.setItem("choiceOwnerKey",key); else key=localStorage.getItem("choiceOwnerKey")||"";
+  if(key&&localStorage.getItem("choiceOwner")===null) localStorage.setItem("choiceOwner","1"); $("own").checked=localStorage.getItem("choiceOwner")==="1"; }catch(e){}
+$("own").onchange=e=>{try{localStorage.setItem("choiceOwner",e.target.checked?"1":"0")}catch(x){}};
+const el=(t,c,x)=>{const n=document.createElement(t); if(c) n.className=c; if(x!=null) n.textContent=x; return n;};
+const shift=(d,n)=>{const x=new Date(d+"T00:00:00Z"); x.setUTCDate(x.getUTCDate()+n); return x.toISOString().slice(0,10);};
+const fail=t=>{$("msg").hidden=false; $("msg").textContent=t; $("out").hidden=true; $("out").style.display="none";};
+function bars(box,map,names){box.textContent=""; const a=Object.entries(map).sort((x,y)=>y[1]-x[1]), mx=a.length?a[0][1]:1; if(!a.length) box.append(el("p","mut","ยังไม่มีการสุ่มทีม"));
+  a.forEach(([k,n])=>{const r=el("div","row"); r.append(el("span","",names[k]||k),el("b","",n+" ครั้ง")); const t=el("div"), f=el("i"); f.style.width=100*n/mx+"%"; t.append(f); r.append(t); box.append(r);});}
+function list(){const u=$("log"); u.textContent=""; rows.slice(-N).reverse().forEach(r=>{const l=el("li"); l.append(el("time","",r.t.slice(0,2)+":"+r.t.slice(2)),el("span","tag",r.d),el("span","",r.e==="draw"?(M[r.m]||r.m)+" · "+(K[r.k]||""):E[r.e]||r.e)); u.append(l);}); $("more").hidden=rows.length<=N;}
+async function load(){
+  if(!key) return fail("เปิดหน้านี้ด้วยลิงก์ส่วนตัวของเจ้าของเว็บ");
+  try{const r=await fetch("/api/plays"+(day?"?day="+day:""),{headers:{"x-owner-key":key},cache:"no-store"});
+    if(r.status===403) return fail("ลิงก์นี้ใช้ไม่ได้ ตรวจว่าคัดลอกมาครบ"); if(!r.ok) throw 0;
+    const j=await r.json(); today=j.now.slice(0,10); day=j.day;
+    $("day").textContent=(day===today?"วันนี้ · ":"")+new Date(day+"T00:00:00Z").toLocaleDateString("th-TH",{timeZone:"UTC",day:"numeric",month:"short",year:"numeric"}); $("next").disabled=day>=today;
+    rows=j.rows.map(x=>{const [t,d,e,m,k]=x.split("|"); return {t,d,e,m,k};});
+    if(!rows.length) return fail(day===today?"วันนี้ยังไม่มีคนเข้ามา":"ไม่มีข้อมูลของวันนี้");
+    const dr=rows.filter(r=>r.e==="draw"), H=Array.from({length:24},()=>new Set()), md={}, kd={};
+    rows.forEach(r=>H[+r.t.slice(0,2)].add(r.d)); dr.forEach(r=>{md[r.m]=(md[r.m]||0)+1; kd[r.k]=(kd[r.k]||0)+1;});
+    $("nDev").textContent=new Set(rows.map(r=>r.d)).size; $("nPlay").textContent=new Set(rows.filter(r=>r.e==="draw"||r.e==="join").map(r=>r.d)).size; $("nDraw").textContent=dr.length;
+    const c=H.map(s=>s.size), mx=Math.max(...c), h=c.indexOf(mx); $("hrs").textContent=""; c.forEach(n=>{const i=el("i"),u=el("u"); u.style.height=n?Math.max(6,100*n/mx)+"%":"0"; i.append(u); $("hrs").append(i);});
+    $("peak").textContent="มากที่สุดช่วง "+h+":00–"+h+":59 น. "+mx+" เครื่อง"; $("hrs").setAttribute("aria-label",$("peak").textContent);
+    bars($("modes"),md,M); bars($("kinds"),kd,K);
+    $("link").textContent="Link Battle: สร้างห้อง "+rows.filter(r=>r.e==="room").length+" · มีคู่แข่งเข้าห้อง "+rows.filter(r=>r.e==="join").length;
+    list(); $("msg").hidden=true; $("out").hidden=false; $("out").style.display="grid";
+  }catch(e){fail("โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชอีกครั้ง");}
+}
+$("prev").onclick=()=>{if(day){day=shift(day,-1); N=30; load();}}; $("next").onclick=()=>{if(day&&day<today){day=shift(day,1); N=30; load();}}; $("more").onclick=()=>{N+=100; list();};
+load(); setInterval(()=>{if(!document.hidden&&day===today) load();},60000);
+</script></body></html>

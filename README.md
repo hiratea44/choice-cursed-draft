@@ -27,7 +27,7 @@ Production: https://choice-cursed-draft.vercel.app
 
 ## Soundtrack
 
-`/music` holds the soundtrack made with Suno (Pro plan, commercial use; YouTube Content ID check passed). Files are loudness-normalized to −16 LUFS, 112 kbps MP3, and stream only when played. The music button cycles: soundtrack (follows the game) → Main Theme → chiptune auto → each chiptune track → off. The curse stinger and the win/lose jingles replace the chiptune jingles while the soundtrack is on. Color Draft and Wild Field have their own tracks; `/sfx` holds recorded effects that replace synth ones by name (`SFX_SAMPLES`). Auto Shorts can use the soundtrack (Creator Studio → music choice).
+`/music` holds the soundtrack made with Suno (Pro plan, commercial use; YouTube Content ID check passed for 01–13; 14–16 not checked yet). Files are loudness-normalized to −16 LUFS, 112 kbps MP3, and stream only when played. The music button cycles: soundtrack (follows the game) → Main Theme → chiptune auto → each chiptune track → off. The curse stinger and the win/lose jingles replace the chiptune jingles while the soundtrack is on. Color Draft and Wild Field have their own tracks; `/sfx` holds recorded effects that replace synth ones by name (`SFX_SAMPLES`). Auto Shorts can use the soundtrack (Creator Studio → music choice).
 
 ## Development checks
 
@@ -43,6 +43,7 @@ The scripts cover Ranked result logic and mode transitions. To try local play, r
 - `index.html`: existing game, UI, local persistence and V2 ranked interface.
 - `api/room.js`: Link Battle rooms using Upstash Redis.
 - `api/stats.js`: aggregate counts using Upstash Redis.
+- `api/plays.js` + `owner.html`: anonymous daily play log, readable only with the owner's key (its SHA-256 is in the code, the key is not).
 - `api/invite.js`: room invitation metadata.
 - `vercel.json`: invite routing.
 

@@ -4685,7 +4685,19 @@ async function loadStats(){
   try{const r=await fetch("/api/stats",{cache:"no-store"}); if(r.ok){GS=await r.json()}}catch(e){}
   showStats();
 }
+// Anonymous play log for the owner's page (/owner.html): opening the game, draws by mode, Link Battle rooms. No names or teams.
+// Skipped on a device where the owner chose "don't count this device".
+function logPlay(ev,o){
+  try{
+    if(OVQ||localStorage.getItem("choiceOwner")==="1") return;
+    let id=localStorage.getItem("choiceDev"); if(!/^[a-z0-9]{8,24}$/.test(id||"")){id=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>(x%36).toString(36)).join(""); localStorage.setItem("choiceDev",id);}
+    if(ev==="open"){if(sessionStorage.getItem("choiceOpen")) return; sessionStorage.setItem("choiceOpen","1");}
+    fetch("/api/plays",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({ev,id},o))}).catch(()=>{});
+  }catch(e){}
+}
+setTimeout(()=>logPlay("open"),1500);
 async function countDraw(mode){
+  logPlay("draw",{mode,kind:NET.on?"link":QUICK()?"quick":SOLO()?"jinx":"two"});
   GLOCAL[mode]=(Number(GLOCAL[mode])||0)+2; try{localStorage.setItem("choiceTC",JSON.stringify(GLOCAL))}catch(e){}
   try{const r=await fetch("/api/stats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode})}); if(r.ok){GS=await r.json()}}catch(e){}
   showStats();
@@ -5437,7 +5449,7 @@ async function netCreate(){
     const j=await netApi("POST",{op:"create"});
     if(H.series==="tour") ORIG.setSeries("bo1");
     if(S.phase==="rolling"){S=fresh(S.round);}
-    netStart(j.code,"host",j.tok); sfx("badge");
+    netStart(j.code,"host",j.tok); sfx("badge"); logPlay("room");
   }catch(e){NET.err=e.status===503?L("ระบบห้องยังไม่พร้อม (ยังไม่ได้เชื่อมฐานข้อมูล)","Rooms aren't available (storage not connected)"):L("สร้างห้องไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่","Couldn't create a room. Check your connection and try again."); renderLobby();}
 }
 async function netJoin(code,saved){
@@ -5451,7 +5463,7 @@ async function netJoin(code,saved){
     if(saved&&saved.code===code&&saved.role==="guest"){ await netApi("GET",null,"c="+code+"&v=-1"); netStart(code,"guest",saved.tok); return; }
     const j=await netApi("POST",{op:"join",c:code});
     stopTimer(); U=null; S=fresh(0); P.forEach(p=>{$("log"+p).textContent=""; say(p,"");});
-    netStart(code,j.role,j.tok); sfx("badge");
+    netStart(code,j.role,j.tok); sfx("badge"); if(j.role==="guest") logPlay("join");
     toast(j.role==="guest"?L("เข้าห้องแล้ว! คุณคือผู้เล่น B","Joined! You are Trainer B"):L("ห้องนี้มีผู้เล่นครบแล้ว คุณเข้ามาเป็นผู้ชม 👀","Both trainers are already in. You're watching 👀"));
   }catch(e){NET.err=e.status===404?L("ไม่พบห้องนี้ หรือห้องหมดอายุแล้ว","Room not found or expired"):e.status===503?L("ระบบห้องยังไม่พร้อม","Rooms aren't available"):L("เข้าห้องไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่","Couldn't join. Check your connection and try again.");
     if(saved){try{sessionStorage.removeItem("choiceNet")}catch(x){} try{history.replaceState(null,"",location.pathname)}catch(x){} modal("lobbyVeil",true);} renderLobby();}
