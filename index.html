@@ -3642,16 +3642,17 @@ function bgmNext(){
 }
 
 // Soundtrack (made with Suno, files in /music). In OST mode the track follows the game like the chiptune "auto":
-// home → Mode Select, drawing → the drum-roll track, solo vs Madame Jinx → her theme, Gym/Shadow/Gift Sack/Color/Wild Field modes → their themes,
-// recording mode and the Union Room → the quiet stream track. One-shots: the curse stinger and the win/lose jingles.
+// home → Mode Select, drawing → the drum-roll track, solo vs Madame Jinx → her theme, Gym/Shadow/Gift Sack/Color/Wild Field/Double Cursed modes → their themes,
+// solo "draw and go" for ranked → Ranked Challenge, the Union Room → the lobby track, recording mode → the quiet stream track. One-shots: the curse stinger and the win/lose jingles.
 // Tracks stream from <audio> elements (no big decode in memory) through Web Audio gains for fades and ducking,
 // and loop with a short crossfade between two elements.
 const OSTF={theme_th:"01-main-theme-th",theme_en:"01-main-theme-en",op_th:"02-opening-th",op_en:"02-opening-en",menu:"03-mode-select",draw:"04-draw-drumroll",
-  curse:"05-curse-stinger",jinx:"06-madame-jinx",gym:"07-gym-clash",shadow:"08-shadow-draft",gift:"09-delibird-gift-sack",color:"12-color-draft",wild:"13-wild-field",win:"10-victory",lose:"10-defeat",stream:"11-stream-bgm"};
+  curse:"05-curse-stinger",jinx:"06-madame-jinx",gym:"07-gym-clash",shadow:"08-shadow-draft",gift:"09-delibird-gift-sack",color:"12-color-draft",wild:"13-wild-field",ranked:"14-ranked",lobby:"15-link-lobby",double:"16-double-cursed",win:"10-victory",lose:"10-defeat",stream:"11-stream-bgm"};
 const OSTEND={jinx:87.5};   // where a track's own fade-out starts; others loop at their end
+const OSTLOOP={ranked:6.2,double:13.79};   // where a track comes back in when it loops, for tracks with a build-up; others restart from 0
 const OSTN={theme:["CHOICE: Cursed Draft!","CHOICE: Cursed Draft!"],menu:["Mode Select!","Mode Select!"],draw:["หมุนช่องต้องสาป","Spinning the Cursed Slots!"],
   jinx:["รอยยิ้มมาดามจิงซ์","Madam Jinx's Wicked Grin"],gym:["Gym Clash!","Gym Clash!"],shadow:["Shadow Draft","Shadow Draft"],
-  gift:["ถุงของขวัญฤดูหนาว","Winter Gift Sack"],color:["Color Draft","Color Draft"],wild:["Wild Field","Wild Field"],stream:["ล็อบบี้ต้องสาป","Cursed Lobby Chill"]};
+  gift:["ถุงของขวัญฤดูหนาว","Winter Gift Sack"],color:["Color Draft","Color Draft"],wild:["Wild Field","Wild Field"],ranked:["Ranked Challenge","Ranked Challenge"],lobby:["Link Battle Lobby","Link Battle Lobby"],double:["Double Cursed","Double Cursed"],stream:["ล็อบบี้ต้องสาป","Cursed Lobby Chill"]};
 const ostSrc=k=>"/music/"+OSTF[k]+".mp3";
 const ostOn=()=>!MUTE&&H.bgm!==false&&(H.bgm===true||H.bgm==null||H.bgm==="theme");
 let OSTB=null; const OSTP={cur:null,v:{},intro:true,hold:false};   // intro: the Opening plays on the title/home screen until play starts; hold: music waits for the logo sound   // v[key] = {els:[a,b], g:[gainA,gainB], i:active index}
@@ -3675,9 +3676,10 @@ function ostWant(){
   if(H.bgm==="theme") return LANG==="en"?"theme_en":"theme_th";
   if(OSTP.intro){ if(S.round>0||S.phase!=="idle"||NET.on) OSTP.intro=false; else return LANG==="en"?"op_en":"op_th"; }
   if(S.phase==="rolling") return "draw";
-  if(!$("lobbyVeil").hidden||STREAM()) return "stream";
+  if(STREAM()) return "stream";
+  if(!$("lobbyVeil").hidden) return "lobby";
   if(SOLO()&&!QUICK()) return "jinx";
-  return {gym:"gym",shadow:"shadow",box:"gift",color:"color",chaos:"wild"}[H.mode]||"menu";
+  return {gym:"gym",shadow:"shadow",box:"gift",color:"color",chaos:"wild",double:"double"}[H.mode]||(QUICK()?"ranked":"menu");
 }
 function ostTick(){
   if(!AC||AC.state!=="running"){return;}
@@ -3697,7 +3699,7 @@ function ostTick(){
   const end=Math.min(OSTEND[k]||d,d), XF=2;
   if(k.startsWith("op_")){ if(a.currentTime>=d-1.5) OSTP.intro=false; return; }   // the Opening plays once, then the home theme takes over
   if(!v.xf&&a.currentTime>=end-XF){
-    v.xf=true; const n=1-v.i, b=v.els[n]; b.currentTime=0; b.play().catch(()=>{});
+    v.xf=true; const n=1-v.i, b=v.els[n]; b.currentTime=OSTLOOP[k]||0; b.play().catch(()=>{});
     ostFade(v.g[n],1,XF); ostFade(v.g[v.i],0,XF);
     setTimeout(()=>{a.pause(); v.i=n; v.xf=false;},XF*1000+100);
   }
@@ -3943,7 +3945,8 @@ function rollCore(){
     $("bet"+missing[0]).focus(); return;
   }
   stopTimer(); if(!RETAKE&&!REROLL) archive(); if(!RETAKE) countDraw(modeKey()); U=null; sfx("catch");
-  seriesStart(); const under=null; H.surrUnder=null;   // the Underdog rule is retired if(H.koth) H.koth.next=null;
+  seriesStart(); const under=null; H.surrUnder=null;   // the Underdog rule is retired
+  if(H.koth) H.koth.next=null;
   const preKO=SAFARI()?null:S.nextKO, core0=S.nextSeed;
   S=fresh(S.round+(RETAKE||REROLL?0:1)); S.id=Date.now(); S.under=under; S.bets=bets;
   if(SOLO()) S.ranked=rkDB.goal==="rotate"
