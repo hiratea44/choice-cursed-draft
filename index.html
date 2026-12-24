@@ -572,6 +572,16 @@ body.mode-blind .steps .st.cur{background:#ffcf9a}
 .modefoot{position:sticky;bottom:-26px;margin:0 -20px -26px;padding:10px 20px 16px;width:calc(100% + 40px);background:linear-gradient(transparent,var(--screen,#f6f1e1) 30%);display:flex;justify-content:center}
 .modefoot #modeGo{width:100%;max-width:340px}
 .m-pc{--mb:#8f86e0}
+.pic{background-color:#e1dcec!important}
+.slot.pic{min-height:112px;justify-content:flex-end;padding:4px}.slot.pic::after{display:none}.slot.pic::before{background:#fff;color:#1f2638;border-radius:5px;padding:2px 3px;opacity:.9;z-index:1}
+.slot.pic .pcno{position:absolute;top:4px;right:6px;font:600 11px/1.4 var(--body);background:rgba(255,255,255,.85);border-radius:5px;padding:0 4px}
+.slot.pic .marks,.slot.pic .item{position:relative;z-index:1}
+.sbtn.pic,.tbtn.pic{min-height:92px;position:relative}.sbtn.pic .pcno,.tbtn.pic .pcno{position:absolute;top:3px;left:4px;font:600 12px/1.4 var(--body);background:rgba(255,255,255,.88);color:#1f2638;border-radius:5px;padding:0 5px}
+.pic .pcno:empty{display:none}.mt.pic{min-height:58px}.mt.pic .pcno{position:absolute;top:1px;left:2px;font:600 10px/1.3 var(--body);background:rgba(255,255,255,.88);border-radius:4px;padding:0 3px}
+.mt.pic .sh,.mt.pic em{margin-top:auto}.cmpc.pic{min-height:52px}.cmpc.pic i{background:rgba(255,255,255,.8);border-radius:3px;padding:0 1px}
+.pill.pic{display:inline-block;width:34px;height:34px;padding:0;border-radius:8px}
+.fsbangrid.pcban{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))!important;max-height:260px;overflow:auto}.fsbangrid.pcban .tbtn.pic{min-height:52px}.fsbangrid.pcban .tbtn.on{outline:4px solid var(--red)}.fsbangrid.pcban .nob{grid-column:1/-1;order:-1}
+.mode-pc .row:has(#wildA),.mode-pc .row:has(#wildB){display:none}.mode-pc #curse{font-size:15px;line-height:1.4}
 .modecard{cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--ink);font-family:var(--body);font-size:13px;line-height:1.4}
 .modecard b{font-family:var(--display);font-weight:600;font-size:18px}
 .modecard em{font-style:normal;font-family:var(--display);font-size:12px;padding:0 8px;border-radius:99px;border:2px solid var(--ink);background:var(--screen2)}
@@ -1139,7 +1149,7 @@ body.ovmode>*:not(#ovRoot){display:none!important}
         <button id="resetTop" class="btn resetbtn" type="button" hidden>🔄 เริ่มใหม่</button>
         <button id="linkBtn" class="btn linkbtn" type="button">🔗 Link Battle</button>
         <button id="undo" class="btn" type="button" disabled hidden>ย้อนกลับ 1 ขั้น</button>
-        <div hidden><select id="mode"><option value="cursed">Cursed Draft</option><option value="double">Double Cursed</option><option value="shadow">Shadow Draft</option><option value="chaos">Wild Field</option><option value="box">Delibird's Gift Sack</option><option value="color">Color Draft</option><option value="gym">Gym Leader</option></select>
+        <div hidden><select id="mode"><option value="cursed">Cursed Draft</option><option value="double">Double Cursed</option><option value="shadow">Shadow Draft</option><option value="chaos">Wild Field</option><option value="box">Delibird's Gift Sack</option><option value="color">Color Draft</option><option value="gym">Gym Leader</option><option value="pc">PC Box Clash</option></select>
           <select id="series"><option value="bo1">แมตช์เดียว</option><option value="bo3">Best of 3</option><option value="koth">King of the Hill</option><option value="tour">Tournament</option></select></div>
       </div>
     </div>
@@ -1543,13 +1553,22 @@ window.addEventListener("error",function(ev){
   d.appendChild(b); document.body.appendChild(d);
 });
 
-const TYPES=[
+const TYPES0=[
  ["ปกติ","Normal","#A8A77A",0],["ไฟ","Fire","#EE8130",0],["น้ำ","Water","#6390F0",0],
  ["ไฟฟ้า","Electric","#F7D02C",0],["หญ้า","Grass","#7AC74C",0],["น้ำแข็ง","Ice","#96D9D6",0],
  ["ต่อสู้","Fighting","#C22E28",1],["พิษ","Poison","#A33EA1",1],["ดิน","Ground","#E2BF65",0],
  ["บิน","Flying","#A98FF3",0],["พลังจิต","Psychic","#F95587",0],["แมลง","Bug","#A6B91A",0],
  ["หิน","Rock","#B6A136",0],["ผี","Ghost","#735797",1],["มังกร","Dragon","#6F35FC",1],
  ["ความมืด","Dark","#705746",1],["เหล็ก","Steel","#B7B7CE",0],["แฟรี่","Fairy","#D685AD",0]];
+// PC Box Clash: every Pokémon in the players' boxes acts as its own "type". Its number is negative (‑id), so the 18 real types,
+// their count and every loop over them stay as they are. PCT holds [name, name, css background, 0, picture] for each one (filled by /pc.js).
+const PCT={}, PC_NONE=["#?","#?","#cfc9e2",0,null];
+const TYPES=new Proxy(TYPES0,{get:(o,k)=>typeof k==="string"&&k[0]==="-"?PCT[k]||PC_NONE:o[k]});
+const PCB=()=>typeof H!=="undefined"&&!!H&&H.mode==="pc";
+const tcol=t=>t<0?"#8f86e0":TYPES[t][2];   // a plain colour, for canvas drawing
+// The shared texts speak of types; in this mode they mean single Pokémon.
+const pcText=x=>!PCB()||!x?x:String(x).replace(/ธาตุ(#[\d?]+)/g," $1 ").replace(/จัดทีมตามธาตุที่ได้/g,"จัดทีม 6 ตัวนี้").replace(/ธาตุ/g,"ตัว").replace(/\btypes?\b/g,"Pokémon").replace(/(\S) {2,}/g,"$1 ");
+function pcNum(el,x){ el.classList.add("pic"); el.innerHTML='<span class="pcno">'+x+"</span>"; }
 const N=6, P=["A","B"], $=id=>document.getElementById(id);
 let LANG="th";
 let NET={on:false};   // Link Battle state (see the Union Room section)
@@ -1754,31 +1773,43 @@ const HARDINFO={
  gym:["ผู้ท้าชิงทายผิด หัวหน้ายิมได้การ์ดเพิ่มอีก 1 ใบ","A wrong guess gives the Gym Leader 1 more card"]};
 // The mode picker: one list from easiest to hardest. Tap a row to pick it (it opens its full description);
 // series and hard rules live in a folded "more options" section so a first-timer only has to pick and press start.
-const MODEORDER=["cursed","shadow","gym","color","box","chaos","double"];
-// PC Box Clash lives on its own screen in /pc.js (loaded on first use): teams are pictures cut from the players' own box screenshots.
-let PCSEL=false;
-const PCINFO={n:"PC Box Clash",lv:0,s:["แคปกล่องโปเกมอนของตัวเอง สุ่ม 6 ตัว แล้วสาปกันสดๆ","Draw 6 from screenshots of your own box, then curse live"],
-  d:["แต่ละฝ่ายใส่ภาพแคปกล่องของตัวเองจาก Pokémon Champions ระบบแยกเป็นรายตัวแล้วสุ่มฝ่ายละ 6 ตัว ผลัดกันสาปทีละช่อง จบแล้วเอาทีมไปแข่งได้เลย · เล่น 2 คนบนเครื่องเดียว","Each side adds screenshots of their own Pokémon Champions box. The game cuts them up, draws 6 each, and you take turns cursing slots. Then battle with those teams. 2 players, one device."]};
-function openPC(){
-  if(window.PCBOX) return PCBOX.start();
-  const t=document.createElement("script"); t.src="/pc.js?v=1"; t.onload=()=>PCBOX.start(); t.onerror=()=>{t.remove(); toast(L("โหลดโหมดไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่","Couldn't load the mode. Check your connection and try again"));}; document.head.append(t);
-}
+const MODEORDER=["cursed","pc","shadow","gym","color","box","chaos","double"];
+// PC Box Clash: the box manager (pictures → Pokémon, storage, draws) is /pc.js, loaded when the mode is first picked. The round itself runs in this engine.
+MODEINFO.pc={n:"PC Box Clash",lv:1,s:["แคปกล่องของตัวเอง สุ่ม 6 ตัวจริง แล้วสาปกัน","Draw 6 real Pokémon from your own box, then curse each other"],
+  d:["แต่ละฝ่ายใส่ภาพแคปกล่องจาก Pokémon Champions ระบบแยกเป็นรายตัวแล้วสุ่มฝ่ายละ 6 ตัว สาปกันด้วยการ์ดแบบลับเหมือนโหมดหลัก แต่การ์ดเล็งทีละตัว จบแล้วเอาทีมไปแข่งได้เลย · แบนตัวในกล่องอีกฝ่ายได้ 1 ตัว · เล่น 2 คนบนเครื่องเดียว","Each side adds screenshots of their Pokémon Champions box and draws 6 of those Pokémon. Secret commands work like the main mode, but cards aim at one Pokémon. Then battle with those teams. You may ban 1 Pokémon from the other box. 2 players, one device."]};
+HARDINFO.pc=["กล่องร้อน: ตัวที่ลงทีมไปแล้วจะไม่ออกอีกใน 3 รอบถัดไป","Burnt box: a Pokémon that was on a team won't be drawn again for the next 3 rounds"];
+// Cards that read differently when they aim at one Pokémon instead of a type.
+const PCCARD={roar:["ไล่ 1 ตัวของอีกฝ่ายออก สุ่มตัวใหม่จากกล่องของเขา","Drive out 1 enemy Pokémon; a new one comes from their box"],present:["ยัดไอเทมสุ่มให้ 1 ตัวของอีกฝ่าย ต้องถือลงสนาม","Force a random item onto 1 enemy Pokémon"],
+  conv:["เปลี่ยน 1 ตัวของเรา สุ่มตัวใหม่จากกล่อง","Swap 1 of yours for a new one from your box"],raindance:["ย้าย Knock Off ของทั้งสองทีมไปช่องใหม่","Move both teams' Knock Off to a new slot"],
+  sandstorm:["ทั้งสองทีมโดนเปลี่ยนตัวสุ่ม 1 ช่อง ทะลุ Protect","Both teams have 1 random slot redrawn, Protect or not"],doom:["คำสั่งหน้า ตัวสุ่มของอีกฝ่ายโดนเปลี่ยน ทะลุ Protect","Next command 1 random enemy Pokémon is replaced, Protect or not"],
+  mirror:["สะท้อนการ์ดเล็งศัตรูกลับไปโดนช่องเดียวกันของเจ้าของ","Bounce an enemy card back onto the same slot of its owner"]};
+const PCDECK=["roar","roar","roar","present","present","present","mirror","sub","conv","copycat","raindance","sandstorm","doom","destiny"];
+const cLong=c=>PCB()&&PCCARD[c]?L(PCCARD[c][0],PCCARD[c][1]):L(CARDS[c].th,CARDS[c].en);
+const pcReady=()=>!!window.PCBOX&&P.every(p=>PCBOX.ready(p));
+function pcLoad(then){ if(window.PCBOX) return PCBOX.boot.then(()=>then&&then());
+  if(pcLoad.t){ if(then) pcLoad.q.push(then); return; } pcLoad.q=then?[then]:[];
+  const t=pcLoad.t=document.createElement("script"); t.src="/pc.js?v=2"; t.onload=()=>PCBOX.boot.then(()=>pcLoad.q.forEach(f=>f()));
+  t.onerror=()=>{t.remove(); pcLoad.t=null; toast(L("โหลดโหมดไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่","Couldn't load the mode. Check your connection and try again"));}; document.head.append(t); }
+const openBoxes=()=>pcLoad(()=>PCBOX.open());
+// A new Pokémon (or type) for slot owner q, never the one that was there.
+function reType(q,was){ if(PCB()) return PCBOX.draw(q,was); let n; do{n=pick()}while(n===was); return n; }
+const pcKO=()=>P.map(p=>pname(p)+L(" ช่อง "," slot ")+((S.gko&&S.gko[p]||[]).map(i=>i+1).join(", ")||"-")).join(" · ");
 const DIFF=[["ง่าย","Easy"],["กลาง","Medium"],["ยาก","Hard"]];
 const SERNAME={bo1:["แมตช์เดียว","Single match"],bo3:["Best of 3","Best of 3"],koth:["👑 King of the Hill","👑 King of the Hill"],tour:["🏆 ทัวร์นาเมนต์","🏆 Tournament"]};
 function renderModes(){
   const can=S.phase==="idle"||S.phase==="done";
   $("modeTitle").textContent=L("เลือกโหมด","Choose a mode");
   $("modeNote").textContent=can?L("แตะ 1 โหมด แล้วกดเริ่ม","Tap a mode, then start"):L("กำลังเล่นอยู่ เปลี่ยนโหมดได้ตอนจบรอบ","A round is in progress. Switch modes when it ends.");
-  const gr=renderModes.gr||(renderModes.gr=$("gymRow")), g=$("modeGrid"); g.textContent=""; if(H.solo||NET.on) PCSEL=false;
-  [...MODEORDER.slice(0,1),"pc",...MODEORDER.slice(1)].forEach(k=>{
-    if(k==="pc"&&(H.solo||NET.on)) return;
+  const gr=renderModes.gr||(renderModes.gr=$("gymRow")), g=$("modeGrid"); g.textContent=""; 
+  MODEORDER.forEach(k=>{
+    if(k==="pc"&&NET.on) return;   // the pictures stay on one device
     if(H.solo&&!NET.on&&!SOLOMODES.includes(k)) return;   // solo lists only the modes it supports
-    const m=k==="pc"?PCINFO:MODEINFO[k], sel=k==="pc"?PCSEL:H.mode===k&&!PCSEL, b=document.createElement("button"); b.type="button"; b.className="moderow m-"+k+(sel?" sel":""); b.disabled=!can;
+    const m=MODEINFO[k], sel=H.mode===k, b=document.createElement("button"); b.type="button"; b.className="moderow m-"+k+(sel?" sel":""); b.disabled=!can;
     b.setAttribute("aria-pressed",sel?"true":"false");
     b.innerHTML='<i class="mball"></i><span class="mtx"><b>'+m.n+(k==="cursed"?' <small class="mrec">⭐ '+L("แนะนำครั้งแรก","First time? Start here")+'</small>':"")+'</b>'
       +(sel?'<span class="mfull">'+L(m.d[0],m.d[1])+'</span>':'<span>'+L(m.s[0],m.s[1])+'</span>')+'</span><em class="mdiff" title="'+L("ระดับ: ","Difficulty: ")+L(DIFF[m.lv][0],DIFF[m.lv][1])+'">'
       +[0,1,2].map(j=>'<i class="dball'+(j<=m.lv?" on":"")+'"></i>').join("")+'<span class="sr">'+L("ระดับ ","Difficulty ")+L(DIFF[m.lv][0],DIFF[m.lv][1])+'</span></em>';
-    b.addEventListener("click",()=>{PCSEL=k==="pc"; if(!PCSEL) setMode(k); renderModes(); sfx("select");}); g.appendChild(b);
+    b.addEventListener("click",()=>{setMode(k); renderModes(); sfx("select");}); g.appendChild(b);
     if(k==="gym") g.appendChild(gr);
   });
   $("soloOff").textContent=L("👥 เล่น 2 คน","👥 2 players"); $("soloOn").textContent=L("🧍 เล่นคนเดียว","🧍 Solo");
@@ -1803,7 +1834,7 @@ function renderModes(){
   ["bo1","bo3","koth","tour"].forEach(v=>{
     const b=document.createElement("button"); b.type="button"; b.className="btn"+(H.series===v?" on":""); b.textContent=L(SERNAME[v][0],SERNAME[v][1]); b.disabled=!can||(!!H.solo&&(v==="koth"||v==="tour"));
     b.addEventListener("click",()=>{setSeries(v); renderModes(); sfx("select"); if(v==="tour"&&(!H.tour||H.tour.champ)) openTour2(true);}); sb.appendChild(b);});
-  gr.hidden=H.mode!=="gym"||PCSEL;
+  gr.hidden=H.mode!=="gym";
   if(H.mode==="gym"){gr.querySelector("#gymRowL").textContent=L("🏟 รูปแบบยิม","🏟 Gym format"); const gb=gr.querySelector("#gymBtns"); gb.textContent="";
     [["rotate","🔄 Gym Rotation"],["clash","⚔ Gym Clash"]].forEach(([v,nm])=>{const b=document.createElement("button"); b.type="button"; b.className="btn"+(gymRule()===v?" on":""); b.textContent=nm; b.disabled=!can;
       b.addEventListener("click",()=>{if(gymRule()!==v){H.gymRule=v; H.gymChamp=null; H.gymStreak=0; store(); render();} renderModes(); sfx("select");}); gb.appendChild(b);});
@@ -1820,7 +1851,7 @@ function renderModes(){
     +Object.keys(HEXES).map(k=>hexName(k)+" ("+L(HEXES[k][2][0],HEXES[k][2][1])+")").join(" · ")+(COLOR()?L(" · Color Draft ไม่มีการ์ด จึงใช้ไม่ได้"," · Not in Color Draft (no cards)"):"");
   $("modeMoreL").textContent=L("⚙ ตัวเลือกเพิ่มเติม","⚙ More options");
   $("modeMoreV").textContent=L(SERNAME[H.series][0],SERNAME[H.series][1])+" · "+(H.hard?L("💀 กติกาโหด","💀 Hard rules"):L("กติกาปกติ","Normal rules"))+(H.hex?" · 🎯 Hex":"");
-  $("modeGo").textContent=L("เริ่ม ","Start ")+(PCSEL?PCINFO:MODEINFO[H.mode]).n+" ✓"; $("modeMore").hidden=PCSEL;
+  $("modeGo").textContent=L("เริ่ม ","Start ")+MODEINFO[H.mode].n+" ✓";
 }
 /* ---------- First-time tour ---------- */
 const TOUR=[
@@ -1843,7 +1874,7 @@ function renderTour(){
 }
 function openTour(){tourK=0; renderTour(); modal("tourVeil",true); $("tourNext").focus();}
 function closeTour(){H.seenTour=true; store(); modal("tourVeil",false);}
-function openModes(){PCSEL=false; renderModes(); modal("modeVeil",true); $("modeGo").focus();}
+function openModes(){renderModes(); modal("modeVeil",true); $("modeGo").focus();}
 const DECKINFO=[
  [["คำสาปประจำรอบ","Every round"],[["ko","Knock Off",["ถือได้อย่างเดียวคือความหวัง","The only thing you can hold is hope."],["สุ่ม 1 ธาตุทุกรอบ ช่องที่เป็นธาตุนั้นห้ามถือไอเทม","One type each round: those slots can't hold items."],""]]],
  [["การ์ดเล็งศัตรู","Enemy-target cards"],[
@@ -2010,7 +2041,7 @@ function applyLang(){ renderBbBtn(); renderGuideBtn();
   set("#reset","🔄 เริ่มใหม่ (รีเซ็ต)","🔄 Start over (reset)"); set("#resetTop","🔄 เริ่มใหม่","🔄 Start over"); set("#menuBtn","⚙ เมนู","⚙ Menu"); set("#menuTitle","เมนู","Menu"); set("#menuClose","ปิด","Close"); set("#trophyBtn","🏆 ทำเนียบ","🏆 Hall of Fame"); set("#tourBtn","📖 สอนเล่น","📖 Tutorial"); set("#deckH","สำรับคำสาป","the curse deck"); set("#rulesH","📖 วิธีเล่น · HOW TO PLAY","📖 How to play"); set("#copy","คัดลอกผล","Copy result"); set("#lang","English","ภาษาไทย");
   $("mute").textContent=L("เสียง: ","Sound: ")+(MUTE?L("ปิด","off"):L("เปิด","on"));
   $("bgm").textContent=bgmLabel();
-  set(".mid > .note","ช่องที่เป็นธาตุนี้ติดสถานะ Knock Off ห้ามถือไอเทม","Slots of this type have Knock Off: no held item");
+  if(PCB()) set(".mid > .note","ช่องเหล่านี้ห้ามถือไอเทม","These slots can't hold an item"); else set(".mid > .note","ช่องที่เป็นธาตุนี้ติดสถานะ Knock Off ห้ามถือไอเทม","Slots of this type have Knock Off: no held item");
   const tl=document.querySelector(".trow"); if(tl) tl.firstChild.nodeValue=L("เวลาจัดทีม ","Team time ");
   [...$("tmin").options].forEach(o=>o.textContent=o.value+L(" นาที"," min"));
   set("#hclear","ล้างคะแนนและประวัติ","Clear score and log");
@@ -2027,7 +2058,7 @@ function applyLang(){ renderBbBtn(); renderGuideBtn();
   const LB={fs:["Future Sight","Future Sight"],tera:["Terastal","Terastal"],ko:["Knock Off","Knock Off"],hl:["ไฮไลต์รอบนี้","Highlights"],tp:["จัดทีม","Team preview"]};
   document.querySelectorAll("[data-l]").forEach(e=>{const k=e.dataset.l; if(k==="side"){const p=e.closest(".lane").dataset.p; e.textContent=L("ฝั่ง ","SIDE ")+p;} else if(LB[k]) e.textContent=L(LB[k][0],LB[k][1]);});
   for(const p of P){
-    $("betL"+p).textContent=L(" ทายธาตุที่จะออกในทีม"," Guess a type in your team");
+    $("betL"+p).textContent=PCB()?L(" ทายช่องที่จะโดน Knock Off"," Guess your Knock Off slot"):L(" ทายธาตุที่จะออกในทีม"," Guess a type in your team");
     fillBetOpts();
     $("skip"+p).textContent=L("ไม่ใช้การ์ด","No card"); $("clr"+p).textContent=L("เลือกใหม่","Reset");
     const n=$("name"+p); if(n.value==="ผู้เล่น "+p||n.value==="Player "+p) n.value=L("ผู้เล่น ","Player ")+p;
@@ -2055,7 +2086,7 @@ function pick(n=TYPES.length){
   return b[0]%n;
 }
 const Q=(list,t)=>list[pick(list.length)].replace(/\{t\}/g,t==null?"":tn(t));
-const ty=t=>L("ธาตุ"+tn(t),tn(t));            // "ธาตุไฟ" / "Fire"
+const ty=t=>t<0?tn(t):L("ธาตุ"+tn(t),tn(t));            // "ธาตุไฟ" / "Fire"
 
 /* ---------- Original badge art, one silhouette per type ---------- */
 function star(k,r,R){
@@ -2137,19 +2168,21 @@ $("lanes").innerHTML=P.map(p=>`
 // Original faceted-crystal mark for the Terastal status.
 const GEM='<svg class="gemi" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 21,7 21,17 12,23 3,17 3,7" fill="#7fd6ff"/><polygon points="12,1 21,7 12,11 3,7" fill="#f2fcff"/><polygon points="3,7 12,11 12,23 3,17" fill="#b59cff"/><polygon points="21,7 21,17 12,23 12,11" fill="#ff9fd0"/><polygon points="12,1 21,7 21,17 12,23 3,17 3,7" fill="none" stroke="#1f2638" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 11V23M3 7l9 4 9-4" fill="none" stroke="#1f2638" stroke-width="1" opacity=".55"/></svg>';
 function paint(el,t,small=true,u=null){
+  el.classList.toggle("pic",t<0); if(t<0){ el.classList.remove("dual"); el.style.background=TYPES[t][2]; el.style.color="#1f2638"; el.innerHTML=small?'<span class="pcno">'+tn(t)+"</span>":""; return; }
   el.classList.toggle("dual",u!=null);
   if(u!=null){ el.style.background="linear-gradient(120deg,"+TYPES[t][2]+" 49%,"+TYPES[u][2]+" 51%)"; el.style.color="#fff";
     el.innerHTML='<span class="d2"><span>'+tn(t)+"</span><span>"+tn(u)+"</span></span>"+(small?"<small>"+TYPES[t][LANG==="en"?0:1]+" / "+TYPES[u][LANG==="en"?0:1]+"</small>":""); return; }
   el.style.background=TYPES[t][2]; el.style.color=TYPES[t][3]?"#fff":"#1f2638";
   el.innerHTML=tn(t)+(small?"<small>"+TYPES[t][LANG==="en"?0:1]+"</small>":"");
 }
-function blank(el){el.removeAttribute("style"); el.classList.remove("dual"); el.textContent="?";}
+function blank(el){el.removeAttribute("style"); el.classList.remove("dual","pic"); el.textContent="?";}
 function bump(el){el.classList.remove("land"); void el.offsetWidth; el.classList.add("land");}
-function addLog(p,msg){const l=$("log"+p); l.textContent=(l.textContent?l.textContent+"\n":"")+msg;}
-function say(p,t){const e=$("say"+p); e.hidden=!t; e.textContent=t; if(t){e.style.animation="none"; void e.offsetWidth; e.style.animation="";}}
+function addLog(p,msg){msg=pcText(msg); const l=$("log"+p); l.textContent=(l.textContent?l.textContent+"\n":"")+msg;}
+function say(p,t){t=pcText(t); const e=$("say"+p); e.hidden=!t; e.textContent=t; if(t){e.style.animation="none"; void e.offsetWidth; e.style.animation="";}}
 const still=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
 let dlg={t:null,id:null};
 function setDialog(t){
+  t=pcText(t);
   if(t===dlg.t) return;
   dlg.t=t; $("sr").textContent=t; clearInterval(dlg.id);
   const el=$("dtext");
@@ -2213,7 +2246,7 @@ function archive(){
   if(k>=0) H.rounds[k]=e; else H.rounds.unshift(e);
   H.rounds=H.rounds.slice(0,10); store(); drawHist();
 }
-function pill(t){const s=document.createElement("span"); s.className="pill"; s.textContent=tn(t); s.style.background=TYPES[t][2]; s.style.color=TYPES[t][3]?"#fff":"#1f2638"; return s;}
+function pill(t){const s=document.createElement("span"); s.className="pill"; s.textContent=tn(t); s.style.background=TYPES[t][2]; s.style.color=TYPES[t][3]?"#fff":"#1f2638"; if(t<0){pcNum(s,""); s.title=tn(t);} return s;}
 function drawTrophy(){
   $("trTitle").textContent=L("🏆 ทำเนียบ","🏆 Hall of Fame");
   const st={};
@@ -2377,12 +2410,13 @@ function showChart(t){
 let DL=null; try{window.claude&&claude.use&&claude.use("downloads").then(d=>{DL=d}).catch(()=>{})}catch(e){}
 function rr(x,a,b,w,h,r){x.beginPath(); if(x.roundRect) x.roundRect(a,b,w,h,r); else x.rect(a,b,w,h);}
 // SVG artwork (avatars, badges) as images the canvas can draw.
+const pcImg=t=>new Promise(r=>{const u=TYPES[t][4]; if(!u) return r(null); const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=u;});
 function svgImg(svg){return new Promise(r=>{const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg.replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" '));});}
 // The result card: a picture of the round to save or share.
 async function drawCard(){
   const sides=S.ranked?.style==="quick"?["A"]:P, color=S.col;
   const types=[...new Set(sides.flatMap(p=>S.team[p].filter(t=>t!=null)))], IMG={av:{},b:{}};
-  await Promise.all([...sides.map(async p=>{IMG.av[p]=await svgImg(avatarSVG(avOf(p),await avData(avFile(avOf(p)))));}),...types.map(async t=>{IMG.b[t]=await svgImg(badgeSVG(t));})]);
+  await Promise.all([...sides.map(async p=>{IMG.av[p]=await svgImg(avatarSVG(avOf(p),await avData(avFile(avOf(p)))));}),...types.map(async t=>{IMG.b[t]=t<0?await pcImg(t):await svgImg(badgeSVG(t));})]);
   const hl=color||sides.length===1?[]:[quipLine()].concat(hlLines());
   const W=1200, footer=868-(P.length-sides.length)*325, Hh=footer+62+(hl.length?hl.length*36+50:0);
   const c=document.createElement("canvas"); c.width=W; c.height=Hh;
@@ -2390,7 +2424,7 @@ async function drawCard(){
   x.fillStyle="#1a2034"; x.fillRect(0,0,W,Hh); x.textBaseline="middle";
   x.fillStyle="#d92b34"; rr(x,30,30,W-60,150,26); x.fill(); x.lineWidth=6; x.strokeStyle="#1f2638"; x.stroke();
   x.fillStyle="#fff"; x.font=PX(52); x.textAlign="left"; x.fillText("CHOICE",62,88);
-  x.fillStyle="#f6c61c"; x.font=PX(19); x.fillText("CURSED DRAFT",64,145);
+  x.fillStyle="#f6c61c"; x.font=PX(19); x.fillText(PCB()?MODES.pc:"CURSED DRAFT",64,145);
   x.textAlign="right"; x.fillStyle="#fff"; x.font=F(600,36); x.fillText(L("ฉันไม่ได้เลือกนาย!","I Didn't Choose You!"),W-62,82);
   const curse=S.curse==null?"":"  ·  Knock Off: "+ty(S.curse);
   x.font=F(400,23); x.fillText(L("รอบที่ ","Round ")+S.round+curse+"  ·  "+L("คะแนน ","Score ")+H.score.A+" : "+H.score.B,W-62,138);
@@ -2411,13 +2445,13 @@ async function drawCard(){
       x.fillText(cn(ci),W/2,y+184);
     } else S.team[p].forEach((t,i)=>{
       const w=170, sx=54+i*(w+14.4), sy=y+84, hh=200;
-      const u2=dualAt(p,i); if(u2!=null){const g=x.createLinearGradient(sx,sy,sx+w,sy+hh*.5); g.addColorStop(.49,TYPES[t][2]); g.addColorStop(.51,TYPES[u2][2]); x.fillStyle=g;} else x.fillStyle=TYPES[t][2];
+      const u2=dualAt(p,i); if(u2!=null){const g=x.createLinearGradient(sx,sy,sx+w,sy+hh*.5); g.addColorStop(.49,TYPES[t][2]); g.addColorStop(.51,TYPES[u2][2]); x.fillStyle=g;} else x.fillStyle=t<0?"#e1dcec":TYPES[t][2];
       rr(x,sx,sy,w,hh,14); x.fill(); x.lineWidth=5; x.strokeStyle="#1f2638"; x.stroke();
-      if(IMG.b[t]) x.drawImage(IMG.b[t],sx+w/2-34,sy+8,68,68);
+      if(IMG.b[t]) t<0?x.drawImage(IMG.b[t],sx+w/2-70,sy+5,140,140):x.drawImage(IMG.b[t],sx+w/2-34,sy+8,68,68);
       x.fillStyle=TYPES[t][3]?"#fff":"#1f2638"; x.textAlign="center";
-      if(u2!=null){x.fillStyle="#fff"; x.strokeStyle="#1f2638"; x.lineWidth=5; x.lineJoin="round"; x.font=F(600,tn(t).length+tn(u2).length>12?19:23); x.strokeText(slotTypes(p,i),sx+w/2,sy+100,w-12);}
-      else x.font=F(600,30); x.fillText(slotTypes(p,i),sx+w/2,sy+100,w-12);
-      if(LANG==="en"){x.font=F(400,17); x.fillText(TYPES[t][0]+(u2!=null?" / "+TYPES[u2][0]:""),sx+w/2,sy+130,w-14);} else {x.font=PX(10); x.fillText((TYPES[t][1]+(u2!=null?"/"+TYPES[u2][1]:"")).toUpperCase(),sx+w/2,sy+130,w-14);}
+      if(t<0){} else if(u2!=null){x.fillStyle="#fff"; x.strokeStyle="#1f2638"; x.lineWidth=5; x.lineJoin="round"; x.font=F(600,tn(t).length+tn(u2).length>12?19:23); x.strokeText(slotTypes(p,i),sx+w/2,sy+100,w-12);}
+      else x.font=F(600,30); if(t>=0) x.fillText(slotTypes(p,i),sx+w/2,sy+100,w-12);
+      if(t<0){} else if(LANG==="en"){x.font=F(400,17); x.fillText(TYPES[t][0]+(u2!=null?" / "+TYPES[u2][0]:""),sx+w/2,sy+130,w-14);} else {x.font=PX(10); x.fillText((TYPES[t][1]+(u2!=null?"/"+TYPES[u2][1]:"")).toUpperCase(),sx+w/2,sy+130,w-14);}
       const m=[]; if(itemAt(p,i)) m.push("@"+itemAt(p,i)+(S.megaSlot&&S.megaSlot[p]===i&&S.backup[p]?" / "+S.backup[p]:"")); if(S.lock[p]===i) m.push(L("ป้องกัน","Protect")); if(S.taken[p].includes(i)) m.push(L("ของกลาง","Stolen")); if(S.teraMark[p].includes(i)) m.push("Terastal"); if(S.decoy&&S.decoy[p].includes(i)&&u2!=null) m.push(L("ตัวหลอก","Decoy")); if(koAt(p,i)) m.push("Knock Off");
       if(m.length){x.fillStyle="#1f2638"; rr(x,sx+8,sy+150,w-16,40,10); x.fill(); x.fillStyle="#fff"; x.font=F(500,m.length>1?15:19); x.fillText(m.join(" · "),sx+w/2,sy+171,w-28);}
     });
@@ -2427,7 +2461,7 @@ async function drawCard(){
   x.textAlign="left"; x.fillStyle="#f6c61c"; x.font=F(600,22); x.fillText("🎮 "+MODEINFO[H.mode].n+(HARD()?" · 💀 "+L("กติกาโหด","Hard rules"):""),40,footer);
   x.textAlign="right"; x.fillStyle="#fff"; x.font=F(500,22); x.fillText("choice-cursed-draft.vercel.app",W-40,footer);
   if(hl.length){x.fillStyle="#fffbe6"; rr(x,30,895,W-60,hl.length*36+26,18); x.fill(); x.lineWidth=5; x.strokeStyle="#1f2638"; x.stroke();
-    x.textAlign="left"; x.fillStyle="#1f2638"; hl.forEach((t,k)=>{x.font=k?F(500,24):F(600,26); x.fillStyle=k?"#1f2638":"#a3141f"; x.fillText(t,58,926+k*36);});}
+    x.textAlign="left"; x.fillStyle="#1f2638"; hl.map(pcText).forEach((t,k)=>{x.font=k?F(500,24):F(600,26); x.fillStyle=k?"#1f2638":"#a3141f"; x.fillText(t,58,926+k*36);});}
   x.textAlign="center"; x.fillStyle="#8e97b5"; x.font=F(400,18); x.fillText(L("กติกาแฟนเมดสำหรับเล่นกับเพื่อน ไม่เกี่ยวข้องกับเจ้าของลิขสิทธิ์เกม","A fan-made rule set. Not affiliated with the game's rights holders."),W/2,Hh-22);
   return c;
 }
@@ -2543,6 +2577,7 @@ function itemDesc(it){
 // Hard rules for Double Cursed: dead-weight items, all from the Pokémon Champions item pool.
 const CURSED_ITEMS=["Iron Ball","Big Root","Shed Shell","Damp Rock","Heat Rock","Icy Rock","Smooth Rock","Terrain Extender","Binding Band","Normal Gem"];
 function itemFor(t){
+  if(t<0) return GENERAL[pick(GENERAL.length)];
   const r=pick(100);
   if(r<35) return BOOST[t];
   if(r<55){const weak=TYPES.map((_,a)=>a).filter(a=>EFF[a][0].includes(t)); return RESIST[weak[pick(weak.length)]];}
@@ -2575,7 +2610,7 @@ function rollItems(auto){
   S.flash=(auto&&S.flash?S.flash+" ":"")+L("สุ่มไอเทมแล้ว! ต้องใช้ตามนี้ แลกได้แค่ที่ตลาดแลกของ","Items drawn! Use exactly these; the only way to swap is the trade market.");
   render(); P.forEach(p=>els[p].forEach(bump)); sfx("items");
 }
-const MODES={cursed:"CURSED DRAFT",shadow:"SHADOW DRAFT",double:"DOUBLE CURSED",chaos:"WILD FIELD",box:"GIFT SACK",color:"COLOR DRAFT",gym:"GYM LEADER"};
+const MODES={cursed:"CURSED DRAFT",shadow:"SHADOW DRAFT",double:"DOUBLE CURSED",chaos:"WILD FIELD",box:"GIFT SACK",color:"COLOR DRAFT",gym:"GYM LEADER",pc:"PC BOX CLASH"};
 function resetCompletedRound(){
   if(S.phase!=="done") return;
   archive(); stopTimer(); U=null; S=fresh(S.round);
@@ -2592,7 +2627,7 @@ function setMode(v){
     BAN={A:null,B:null}; HEX={A:null,B:null}; H.surrUnder=null;
     P.forEach(p=>{$("bet"+p).value=""; $("log"+p).textContent=""; say(p,""); els[p].forEach(el=>el.className="slot");});
   }
-  H.mode=nextMode; store();
+  H.mode=nextMode; store(); if(H.mode==="pc") pcLoad(()=>{drawHist(); render();});
   $("mode").value=H.mode;
   for(const k in MODES) document.body.classList.toggle("mode-"+k,H.mode===k);
   fillBetOpts();
@@ -2632,7 +2667,7 @@ function counts(arr){const c={}; arr.forEach(i=>c[i]=(c[i]||0)+1); return c;}
 function summary(arr){
   const c=counts(arr.filter(x=>x!=null)), uniq=Object.keys(c).length;
   const dup=Object.entries(c).filter(e=>e[1]>1).sort((x,y)=>y[1]-x[1]).map(e=>tn(e[0])+" ×"+e[1]);
-  return {uniq,text:L("มี "+uniq+" ธาตุ",uniq+(uniq===1?" type":" types"))+(dup.length?L(" · ซ้ำ: "," · repeats: ")+dup.join(", "):L(" · ไม่มีธาตุซ้ำ"," · no repeats"))};
+  return {uniq,text:PCB()?L("6 ตัวจากกล่องของตัวเอง","6 from their own box"):L("มี "+uniq+" ธาตุ",uniq+(uniq===1?" type":" types"))+(dup.length?L(" · ซ้ำ: "," · repeats: ")+dup.join(", "):L(" · ไม่มีธาตุซ้ำ"," · no repeats"))};
 }
 // One slot short of a Gym Leader: the type that would complete it.
 function nearGym(p){const need=hasF("season")?3:4, c=counts(S.team[p].filter(x=>x!=null)); const e=Object.entries(c).find(([,n])=>n===need-1); return e?+e[0]:null;}
@@ -2644,6 +2679,7 @@ function monoType(p){
 }
 // The line a trainer says once the draw has settled.
 function rollQuote(p){
+  if(PCB()) return PC_SAY[LANG==="en"?1:0][pick(5)];
   const c=counts(S.team[p]), u=Object.keys(c).length;
   const top=Object.entries(c).sort((x,y)=>y[1]-x[1])[0];
   if(top[1]>=3){const t=+top[0]; return Q(TQ[t].concat(QT.heavy),t)}
@@ -2682,7 +2718,7 @@ doom:["คำสั่งหน้า ช่องสุ่มของอีก
  destiny:["อีกฝ่ายโจมตีสำเร็จ โดนเองด้วย","Their hit lands on them too"],swagger:["ให้ Terastal แต่คำสั่งหน้าสับสน","Gift a Terastal, then confuse them"],
  roleplay:["ช่องเรากลายเป็นธาตุหลักของอีกฝ่าย","Copy their main type"],perish:["ทั้งสองทีมสุ่มใหม่ 2 ช่อง","Both teams redraw 2 slots"],fore:["เปิดดูช่องซ่อนของอีกฝ่าย","Reveal a hidden enemy slot"]};
 const CICON={roar:"🦁",trick:"🔀",present:"🎁",tera:"💎",mirror:"🪞",sub:"🧸",conv:"🔄",copycat:"🐱",raindance:"☔",sandstorm:"🌪",entrain:"🔗",doom:"☄️",destiny:"👻",swagger:"😵",roleplay:"🎭",perish:"🎵",fore:"👁",pass:"🏃"};
-const cShort=c=>CSHORT[c]?L(CSHORT[c][0],CSHORT[c][1]):L(CARDS[c].th,CARDS[c].en);
+const cShort=c=>PCB()&&PCCARD[c]?cLong(c):CSHORT[c]?L(CSHORT[c][0],CSHORT[c][1]):L(CARDS[c].th,CARDS[c].en);
 // What kind of card each one is, shown as a tag on the card.
 // Card categories: ⚔ attack (aimed at the other team) · 🛡 defend · 🔧 fix your own team · 🌀 control (fields, delays, mind games)
 const CARDKIND={mirror:"guard",sub:"guard",destiny:"guard",conv:"self",roleplay:"self",raindance:"ctrl",sandstorm:"ctrl",entrain:"ctrl",perish:"ctrl",doom:"ctrl",swagger:"ctrl",copycat:"ctrl",fore:"ctrl"};
@@ -2728,7 +2764,7 @@ const BOX=()=>H.mode==="box", COLOR=()=>H.mode==="color", GYM=()=>H.mode==="gym"
 const NOFS=()=>SAFARI();   // every mode has Future Sight now (Color Draft guesses a color)
 const NOBAN=()=>BOX()||COLOR()||GYM();   // modes where a type ban has nothing to act on
 // What Future Sight guesses: a type, or in Color Draft a team color.
-const FSOPTS=()=>COLOR()?COLORS.map((c,k)=>({v:k,n:cn(k),bg:c[2],fg:c[3]?"#fff":"#1f2638"})):TYPES.map((T,t)=>({v:t,n:tn(t),bg:T[2],fg:T[3]?"#fff":"#1f2638"}));
+const FSOPTS=()=>PCB()?[0,1,2,3,4,5].map(i=>({v:i,n:L("ช่อง ","Slot ")+(i+1),bg:"#8f86e0",fg:"#1f2638"})):COLOR()?COLORS.map((c,k)=>({v:k,n:cn(k),bg:c[2],fg:c[3]?"#fff":"#1f2638"})):TYPES.map((T,t)=>({v:t,n:tn(t),bg:T[2],fg:T[3]?"#fff":"#1f2638"}));
 function fillBetOpts(){ for(const p of P){const sel=$("bet"+p); if(!sel) continue; const v=sel.value; sel.textContent="";
   const o0=document.createElement("option"); o0.value=""; o0.textContent=L("เลือก","Pick"); sel.appendChild(o0);
   FSOPTS().forEach(o=>{const e=document.createElement("option"); e.value=String(o.v); e.textContent=o.n; sel.appendChild(e);});
@@ -2756,7 +2792,7 @@ const guarded=(p,i)=>i===S.lock[p]||S.sub[p].includes(i);
 const visTypes=p=>[...new Set(S.team[p].filter((t,i)=>t!=null&&!isHid(p,i)))];
 // Shadow Draft: the other team is hidden, so type cards may name any type (a wrong guess simply finds nothing).
 const shadowT=o=>SHADOW()&&S.hid[o].some(i=>isHid(o,i))?[...Array(TYPES.length).keys()]:null;
-const typeOpts=(p,card)=>{const o=other(p), all=shadowT(o); if(card==="roar") return S.noBan[p]?[]:(all||visTypes(o)); if(card==="present") return S.mono[o]!=null?[]:(all||visTypes(o)).filter(t=>!isKO(t)); return [];};
+const typeOpts=(p,card)=>{const o=other(p), all=shadowT(o); if(card==="roar") return S.noBan[p]?[]:(all||visTypes(o)); if(card==="present") return S.mono[o]!=null?[]:(all||visTypes(o)).filter(t=>!isKO(t)&&!(t<0&&gkoAt(o,S.team[o].indexOf(t)))); return [];};
 // Hint on a hidden slot: types it is weak to (two in Shadow Draft, one elsewhere or under hard rules).
 const hintTypes=(p,i,t)=>{const w=weakTo(t); if(!w.length) return []; const n=SHADOW()&&!HARD()?2:1, sd=S.hint[p][i]||0, out=[];
   for(let k=0;k<Math.min(n,w.length);k++) out.push(w[(sd+k)%w.length]); return out;};
@@ -2774,7 +2810,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=pick(i+1); [a[i],a[j]]
 function order(){const a=summary(S.team.A).uniq, b=summary(S.team.B).uniq, o=a<b?["A","B"]:b<a?["B","A"]:(S.coin?["B","A"]:["A","B"]); return hasF("flip")&&a!==b?o.reverse():o;}
 
 /* ---------- Phase tracker ---------- */
-const STEPS=()=>[NOFS()||QUICK()?["เตรียม","Ready"]:COLOR()?["ทายสี","Guess"]:["ทายธาตุ","Guess"],SAFARI()?["หยิบธาตุ","Safari"]:GYM()?["ท้ายิม","Gym"]:BOX()?["เปิดกล่อง","Boxes"]:COLOR()?["สุ่มสี","Colors"]:["สุ่มทีม","Draw"],["คำสั่ง 1","Command 1"],S.maxCmd>2?["คำสั่ง 2–"+S.maxCmd,"Commands 2–"+S.maxCmd]:S.maxCmd<2?["จบคำสั่ง","Commands done"]:["คำสั่ง 2","Command 2"],["จัดทีม","Team build"],["แบทเทิล","Battle"]];
+const STEPS=()=>[NOFS()||QUICK()?["เตรียม","Ready"]:PCB()?["ทายช่อง","Guess"]:COLOR()?["ทายสี","Guess"]:["ทายธาตุ","Guess"],SAFARI()?["หยิบธาตุ","Safari"]:GYM()?["ท้ายิม","Gym"]:BOX()?["เปิดกล่อง","Boxes"]:COLOR()?["สุ่มสี","Colors"]:["สุ่มทีม","Draw"],["คำสั่ง 1","Command 1"],S.maxCmd>2?["คำสั่ง 2–"+S.maxCmd,"Commands 2–"+S.maxCmd]:S.maxCmd<2?["จบคำสั่ง","Commands done"]:["คำสั่ง 2","Command 2"],["จัดทีม","Team build"],["แบทเทิล","Battle"]];
 function curStep(){
   const ph=S.phase;
   if(ph==="idle") return (NOFS()||QUICK()||($("betA").value&&$("betB").value))?2:1;
@@ -2811,6 +2847,8 @@ function renderSteps(){
     else if(who) tx[n]=L("ตาของ "+pname(who)+": กดปุ่มล่างจอ แล้วเลือก Protect 1 ช่อง + การ์ด 1 ใบแบบลับ (อีกฝ่ายอย่าแอบดู)","Your move, "+pname(who)+": press the button at the bottom, then pick Protect 1 slot + 1 card in secret (no peeking)")
       +(WTSTEP(who)?L(" · คำสั่งแรกเลือกช่องที่จะแลก (Wonder Trade) ก่อน"," · In command 1, first pick the slot to trade (Wonder Trade)"):"");
   }
+  if(PCB()&&S.phase==="idle") tx[n]=pcReady()?L("ทายว่าช่องไหนจะโดน Knock Off แล้วสุ่มทีม","Guess which slot gets Knock Off, then draw"):L("ใส่ภาพแคปกล่องของทั้งสองฝ่าย","Add screenshots of both boxes");
+  if(PCB()&&S.phase==="done"&&!T.over&&!S.winner) tx[n]=L("จัดทีม 6 ตัวนี้ในเกมตามคำสาป แล้วไปแข่ง","Build these 6 in the game, curses included, then battle");
   if(COLOR()&&S.phase==="idle"&&!QUICK()) tx[n]=L("ทายสีที่จะออกในทีม แล้วกดสุ่มสี","Guess your team color, then draw");
   if(COLOR()&&S.phase==="ccmd") tx[n]=L("เลือกคำสั่งสี 1 อย่างแบบลับ แล้วเปิดผลพร้อมกัน","Choose one secret color command, then reveal together");
   if(COLOR()&&S.phase==="done"&&!T.over&&!S.winner) tx[n]=L("จัดทีมโปเกมอนตามสีที่ได้ แล้วไปแข่งขัน","Build a team matching your Pokédex color, then battle");
@@ -2859,7 +2897,7 @@ function render(){
   const solo=SOLO(), soloDone=solo&&S.phase==="done";
   document.body.classList.toggle("rolling",rolling);
   if((S.phase==="idle"||S.phase==="done")&&S.nextKO==null&&!SAFARI()){if(!S.nextSeed) S.nextSeed=newSeedCore(); S.nextKO=koOf(S.nextSeed);}
-  const c=$("curse"), kshow=S.curse!=null?S.curse:S.phase==="idle"&&!SAFARI()?S.nextKO:null; if(kshow==null) blank(c); else paint(c,kshow,false);
+  const c=$("curse"), kshow=S.curse!=null?S.curse:S.phase==="idle"&&!SAFARI()?S.nextKO:null; if(kshow==null||PCB()){blank(c); if(PCB()) c.textContent=S.phase!=="idle"&&!rolling&&S.gko?pcKO():"?";} else paint(c,kshow,false);
   $("koTag").textContent=CT("ko");
   $("itemBtn").hidden=true;
   $("autoNote").textContent=CAL()?(S.items.A?L("Double Cursed: ไอเทมถูกกำหนดแล้ว แลกได้ที่ตลาดแลกของเท่านั้น","Double Cursed: items are set. Only the trade market can swap them."):L("Double Cursed: ไอเทมจะสุ่มให้อัตโนมัติเมื่อจบคำสั่ง","Double Cursed: items are drawn automatically after the commands.")):L("เพื่อความสนุกมากขึ้นเมื่อจัดทีม สามารถสุ่มไอเทมแบบ auto ในตัวเกม","For extra fun while building teams, use the game's auto random item option.");
@@ -2900,7 +2938,7 @@ function render(){
       const t=S.team[p][i], hid=isHid(p,i)&&t!=null;
       if(t==null||hid) blank(el); else paint(el,t,true,dualAt(p,i));
       el.classList.toggle("neargym",!hid&&(S.phase==="cmd"||S.phase==="done")&&S.mono[p]==null&&t!=null&&t===nearGym(p));
-      el.classList.toggle("hid",hid); if(hid){el.innerHTML="?<small>HIDDEN</small><small class=\"hint2\">"+L("แพ้: ","weak: ")+hintTypes(p,i,t).map(tn).join("·")+"</small>";}
+      el.classList.toggle("hid",hid); if(hid){el.innerHTML="?<small>HIDDEN</small>"+(PCB()?"":"<small class=\"hint2\">"+L("แพ้: ","weak: ")+hintTypes(p,i,t).map(tn).join("·")+"</small>");}
       el.classList.toggle("guard",(S.phase==="cmd"||S.phase==="done")&&t!=null&&((mine?d.protect===i:S.lock[p]===i)||S.sub[p].includes(i)));
       const taken=S.taken[p].includes(i);
       const prot=mine?d.protect===i:S.lock[p]===i;
@@ -2969,7 +3007,8 @@ function render(){
       :L(hi+" ได้ธาตุหลากหลายกว่า "+Math.max(a,b)+" ต่อ "+Math.min(a,b),hi+" has more variety, "+Math.max(a,b)+" to "+Math.min(a,b)));
   }
   let s;
-  if(S.phase==="idle") s=SAFARI()?L("Safari Draft: กดปุ่มล่างจอเพื่อเปิดทุ่ง Safari แล้วผลัดกันหยิบธาตุ","Safari Draft: press the button at the bottom to open the Safari, then take turns picking types.")
+  if(S.phase==="idle"&&PCB()) s=pcReady()?L("กล่องพร้อมแล้ว! กดปุ่มล่างจอ ทายช่อง Knock Off แล้วสุ่มทีม","Boxes ready! Press the button below, guess the Knock Off slot and draw."):L("ใส่ภาพแคปกล่องของทั้งสองฝ่ายก่อน กดปุ่มล่างจอได้เลย","First add screenshots of both boxes. Press the button below.");
+  else if(S.phase==="idle") s=SAFARI()?L("Safari Draft: กดปุ่มล่างจอเพื่อเปิดทุ่ง Safari แล้วผลัดกันหยิบธาตุ","Safari Draft: press the button at the bottom to open the Safari, then take turns picking types.")
     :L("ทั้งสองฝ่ายใช้ Future Sight ทายธาตุที่จะออกในทีมตัวเองก่อน แล้วกดปุ่มล่างจอเพื่อสุ่ม","Both sides use Future Sight to guess a type that will be in their team. Then press the button at the bottom to draw.");
   else if(rolling) s=L("ลูกบอลกำลังสั่น...","The ball is shaking...");
   else if(S.phase==="gymPick") s=L("🏟 "+pname(S.gym.L)+" เป็นหัวหน้ายิม! เลือกธาตุยิมแบบลับ 1 ใน 3 ธาตุ","🏟 "+pname(S.gym.L)+" is the Gym Leader! Pick 1 of 3 types in secret");
@@ -2982,6 +3021,7 @@ function render(){
   else if(S.phase==="cmd"&&d) s=L(pname(d.p)+" กำลังสั่งการ (คำสั่ง "+S.cmdN+"/"+S.maxCmd+"): ",pname(d.p)+" is choosing (command "+S.cmdN+"/"+S.maxCmd+"): ")+draftHint();
   else if(S.phase==="cmd"&&NET.on) s=L("คำสั่ง "+S.cmdN+"/"+S.maxCmd+": ทั้งสองฝ่ายเลือกคำสั่งพร้อมกันบนเครื่องตัวเอง แล้วเปิดพร้อมกัน","Command "+S.cmdN+"/"+S.maxCmd+": both sides choose at the same time on their own device, then reveal together");
   else if(S.phase==="cmd") s=L("คำสั่ง "+S.cmdN+"/"+S.maxCmd+": ส่งเครื่องให้ "+pname(S.picker)+" ให้ "+pname(other(S.picker))+" หันหน้าหนี แล้วกด COMMAND","Command "+S.cmdN+"/"+S.maxCmd+": hand the device to "+pname(S.picker)+". "+pname(other(S.picker))+" looks away. Then press COMMAND.");
+  else if(PCB()) s=L("คำสาปจบแล้ว! จัดทีม 6 ตัวนี้ในเกม ช่องที่ติด Knock Off ห้ามถือไอเทม ช่องที่ได้ของขวัญต้องถือตามนั้น","The curses are done! Build these 6. Knock Off slots hold nothing, gifted slots hold their gift.");
   else s=L("ใช้คำสั่งครบแล้ว! กดเริ่มจับเวลา Team Preview มีเวลาจัดทีม "+mins()+" นาที จบแบทเทิลแล้วกดบันทึกว่าใครชนะ","All commands done! Start the Team Preview timer: "+mins()+" min to build teams. After the battle, record who won.");
   setDialog(soloDone&&S.winner?L("บันทึกผลแล้ว · ","Result saved · ")+soloRankedResult(S.winner):S.flash||s);
   document.body.classList.toggle("playing",S.phase!=="idle"); document.body.classList.toggle("over",S.phase==="done");
@@ -3174,12 +3214,12 @@ $("mMode").addEventListener("click",()=>{modal("menuVeil",false); openModes(); s
 $("mLink").addEventListener("click",()=>{modal("menuVeil",false); openLobby();});
 
 /* ---------- Command wizard: one big step at a time ---------- */
-const anyVeil=()=>["pcVeil","avVeil","achVeil","bbVeil","titleVeil","gymVeil","resetVeil","lobbyVeil","colorVeil","tourVeil2","trophyVeil","tradeVeil","fieldVeil","tourVeil","menuVeil","modeVeil","rvVeil","veil","teraVeil","chartVeil","imgVeil","fsVeil","cmdVeil","studioVeil","shortsVeil","trVeil"].some(id=>$(id)&&!$(id).hidden);
+const anyVeil=()=>["pcVeil","pcSwap","avVeil","achVeil","bbVeil","titleVeil","gymVeil","resetVeil","lobbyVeil","colorVeil","tourVeil2","trophyVeil","tradeVeil","fieldVeil","tourVeil","menuVeil","modeVeil","rvVeil","veil","teraVeil","chartVeil","imgVeil","fsVeil","cmdVeil","studioVeil","shortsVeil","trVeil"].some(id=>$(id)&&!$(id).hidden);
 function slotBtn(q,i,sel,dis,fn){
   const b=document.createElement("button"); b.type="button"; b.className="sbtn"+(sel?" sel":"");
   const t=S.team[q][i], hid=isHid(q,i);
   if(hid||t==null){b.classList.add("hidd"); b.innerHTML="<small>"+(i+1)+"</small>?";}
-  else{b.style.background=TYPES[t][2]; b.style.color=TYPES[t][3]?"#fff":"#1f2638"; b.innerHTML="<small>"+(i+1)+"</small>"+tn(t);}
+  else{b.style.background=TYPES[t][2]; b.style.color=TYPES[t][3]?"#fff":"#1f2638"; b.innerHTML="<small>"+(i+1)+"</small>"+tn(t); if(t<0) pcNum(b,i+1);}
   if(S.sub[q].includes(i)) b.innerHTML+="<em>"+L("ตัวแทน","Sub")+"</em>";
   if(S.taken[q].includes(i)) b.innerHTML+="<em>"+L("ของกลาง","Stolen")+"</em>";
   b.disabled=!!dis; b.addEventListener("click",()=>{fn(); sfx("click");}); return b;
@@ -3192,7 +3232,7 @@ function describeDraft(d){
   if(d.trade!=null) a.unshift("🔁 "+L("ส่ง","Send")+" "+slotName(d.p,d.trade));
   if(d.ci==="pass") a.push(L("ไม่ใช้การ์ด","No card"));
   else if(d.ci!=null){const c=S.hand[d.p][d.ci], n=CARDS[c].n;
-    a.push(c==="roar"||c==="present"?n+" → "+L("ธาตุ","")+tn(d.type)+L(" ของ "+pname(o)," of "+pname(o))
+    a.push(c==="roar"||c==="present"?n+" → "+(PCB()?L("ช่อง ","slot ")+(S.team[o].indexOf(d.type)+1)+" ":L("ธาตุ",""))+tn(d.type)+L(" ของ "+pname(o)," of "+pname(o))
       :c==="trick"?n+": "+L("ให้ ","give ")+slotName(d.p,d.mine)+L(" แลก ",", take ")+slotName(o,d.theirs)
       :c==="tera"?n+": "+slotName(o,d.slot)+" → "+tn(d.tt)
       :c==="sub"||c==="conv"||c==="roleplay"?n+" → "+slotName(d.p,d.self)
@@ -3278,11 +3318,11 @@ function renderWizard(){
   }else if(st==="target"){
     const c=S.hand[p][d.ci], need=CARDS[c].need, done=()=>{if(draftDone()){d.step="confirm";} render();};
     $("cwTitle").textContent=CARDS[c].n+L(": เลือกเป้าหมาย",": choose a target");
-    $("cwText").textContent=L(CARDS[c].th,CARDS[c].en);
+    $("cwText").textContent=cLong(c);
     if(need==="type"){
       body.appendChild(sub(L("ธาตุของ "+pname(o),pname(o)+"'s types")));
       const g=grid("tgrid"); typeOpts(p,c).forEach(t=>{const b=document.createElement("button"); b.type="button"; b.className="tbtn"+(d.type===t?" sel":"");
-        b.style.background=TYPES[t][2]; b.style.color=TYPES[t][3]?"#fff":"#1f2638"; b.textContent=tn(t);
+        b.style.background=TYPES[t][2]; b.style.color=TYPES[t][3]?"#fff":"#1f2638"; b.textContent=tn(t); if(t<0) pcNum(b,L("ช่อง ","Slot ")+(S.team[o].indexOf(t)+1));
         b.addEventListener("click",()=>{d.type=t; sfx("typePick"); done();}); g.appendChild(b);}); body.appendChild(g);
     }else if(need==="swap"){
       body.appendChild(sub(L("① ช่องของคุณที่จะให้ไป","① Your slot to give")));
@@ -3351,6 +3391,8 @@ function renderFab(){
       if(saved) return fabSet(L("🏆 ดูผลซีรีส์","🏆 View series"),()=>rkOpen(series.id),L("สุ่มใหม่","New draw"),QUICK()?roll:openFS);
     }
   }
+  if(PCB()&&(ph==="idle"||S.winner)) return pcReady()?fabSet(ph==="idle"?L("🔮 Future Sight แล้วสุ่ม","🔮 Future Sight & draw"):L("🎲 รอบต่อไป","🎲 Next round"),openFS,L("📦 กล่อง","📦 Boxes"),openBoxes):fabSet(L("📷 ใส่ภาพกล่อง","📷 Add box screenshots"),openBoxes);
+  if(PCB()&&ph==="done"&&!T.id&&!T.over) return fabSet(L("⏱ เริ่มจับเวลาจัดทีม","⏱ Start the team timer"),()=>$("tbtn").click(),L("🔁 เปลี่ยนตัว","🔁 Replace"),()=>PCBOX.swap());
   if(ph==="idle") return SAFARI()?fabSet(L("🌿 เปิด Safari","🌿 Open the Safari"),roll):NOFS()||QUICK()?fabSet(L("🎲 สุ่มทีม","🎲 Draw"),roll):fabSet(L("🔮 Future Sight แล้วสุ่ม","🔮 Future Sight & draw"),openFS);
   if(ph==="box"){ if(S.bopen!=null){const o=boxOpts(); return fabSet(o[0][0],()=>boxPick(0),o[1]?o[1][0]:null,o[1]?()=>boxPick(1):null);} return fabSet(L("🎁 "+pname(S.bturn)+": แตะกล่อง","🎁 "+pname(S.bturn)+": tap a box"),()=>$("pool").scrollIntoView({behavior:"smooth",block:"center"})); }
   if(ph==="gymPick") return fabSet(L("🏟 "+pname(S.gym.L)+": เลือกธาตุยิม (ลับ)","🏟 "+pname(S.gym.L)+": pick the gym type"),()=>$("pool").scrollIntoView({behavior:"smooth",block:"center"}));
@@ -3389,7 +3431,7 @@ function soloPrep(full){ if(!SOLO()) return;
   if(full&&!QUICK()&&!NOBAN()&&BAN.A==null&&!renderFS.soloDone&&pick(2)) BAN.A=pick(TYPES.length);
   if(full&&!QUICK()&&hexOn()&&!HEX.A&&pick(2)){const ks=Object.keys(HEXES); HEX.A=ks[pick(ks.length)];}
   if(full) renderFS.soloDone=true; }
-function openFS(){ soloPrep(true); renderFS.open={}; renderFS.xopen={}; modal("fsVeil",true); renderFS(); if(H.series==="koth"&&H.koth.next){const i=$("fsRows").querySelectorAll(".fsname")[P.indexOf(H.koth.next)]; if(i){i.select(); i.focus();}} }
+function openFS(){ if(PCB()&&!pcReady()){openBoxes(); return;} soloPrep(true); renderFS.open={}; renderFS.xopen={}; modal("fsVeil",true); renderFS(); if(H.series==="koth"&&H.koth.next){const i=$("fsRows").querySelectorAll(".fsname")[P.indexOf(H.koth.next)]; if(i){i.select(); i.focus();}} }
 // The hexes, as one line for the message box when the draw lands.
 function hexLine(){
   if(!S.hex||!(S.hex.A||S.hex.B)) return "";
@@ -3397,16 +3439,16 @@ function hexLine(){
   return "🎯 "+P.map(p=>pname(p)+": "+(S.hex[p]?hexName(S.hex[p]):L("ไม่โดนสาป","no hex"))).join(" · ")+(same?L(" (สาปตรงกัน โดนทั้งคู่!)"," (same hex, both are hit!)"):"")+"\n";
 }
 function renderFS(){
-  $("fsTitle").textContent=COLOR()?L("ทายสีทีมตัวเอง","Guess your team's color"):L("ทายธาตุที่จะออกในทีมตัวเอง","Guess a type that will be in your team");
-  $("fsText").textContent=COLOR()?L("เลือก 1 สีจาก 10 สี ถ้าตรงกับสีที่สุ่มได้ถือว่าทายถูก","Pick 1 of the 10 colors. It counts if you draw that color.")
+  $("fsTitle").textContent=PCB()?L("ช่องไหนของคุณจะโดน Knock Off?","Which of your slots gets Knock Off?"):COLOR()?L("ทายสีทีมตัวเอง","Guess your team's color"):L("ทายธาตุที่จะออกในทีมตัวเอง","Guess a type that will be in your team");
+  $("fsText").textContent=PCB()?L("เลือก 1 จาก 6 ช่อง ถ้าทายถูกได้การ์ดเพิ่ม","Pick 1 of 6 slots. A correct guess earns an extra card."):COLOR()?L("เลือก 1 สีจาก 10 สี ถ้าตรงกับสีที่สุ่มได้ถือว่าทายถูก","Pick 1 of the 10 colors. It counts if you draw that color.")
     :L("เลือก 1 ธาตุ ถ้าออกในทีมอย่างน้อย 1 ช่องถือว่าทายถูก","Pick 1 type. It counts if it shows in at least 1 of your slots.");
   const rows=$("fsRows"); rows.textContent="";
   const od=document.createElement("div"); od.className="fsodds";
   od.innerHTML="<b>"+L("รางวัลถ้าทายถูก","Reward for a correct guess")+"</b>";
-  const nt=document.createElement("p"); nt.textContent=COLOR()?L("ทายถูก (10%): ได้ 🛡 กันสีฟรี อีกฝ่ายเปลี่ยนหรือสลับสีคุณไม่ได้","Correct (10%): a free 🛡 guard, so your color can't be changed or swapped")
+  const nt=document.createElement("p"); nt.textContent=PCB()?L("ทายถูก (~17%): จั่วการ์ดเพิ่ม 1 ใบ","Correct (~17%): draw 1 extra card"):COLOR()?L("ทายถูก (10%): ได้ 🛡 กันสีฟรี อีกฝ่ายเปลี่ยนหรือสลับสีคุณไม่ได้","Correct (10%): a free 🛡 guard, so your color can't be changed or swapped")
     :L("ออก 1 ช่องขึ้นไป (~"+FS_HIT+"%): ได้การ์ด Terastal 1 ใบ · ออก 2 ช่องขึ้นไป (~"+FS_TWO+"%): จั่วการ์ดเพิ่มอีก 1 ใบด้วย","In 1+ slots (~"+FS_HIT+"%): a Terastal card · In 2+ slots (~"+FS_TWO+"%): 1 extra card too")
       +(GYM()?L(" · หัวหน้ายิม: ถ้าธาตุที่ทายอยู่ใน 3 ตัวเลือกยิมแล้วเลือกธาตุนั้น ทั้งทีมเป็นธาตุนั้น ได้ทั้งสองรางวัล"," · Gym Leader: if your guess is one of your 3 gym options and you pick it, the whole team has it: both rewards"):""); od.appendChild(nt);
-  if(S.nextKO!=null){const k=document.createElement("p"); k.className="fsko"; k.innerHTML=L("Knock Off รอบนี้: ","This round's Knock Off: "); k.appendChild(pill(S.nextKO)); od.appendChild(k);}
+  if(S.nextKO!=null&&!PCB()){const k=document.createElement("p"); k.className="fsko"; k.innerHTML=L("Knock Off รอบนี้: ","This round's Knock Off: "); k.appendChild(pill(S.nextKO)); od.appendChild(k);}
   rows.appendChild(od);
   for(const p of P){const r=document.createElement("div"); r.className="fsrow"; const n=document.createElement("input"); n.className="fsname"; n.value=$("name"+p).value; n.maxLength=24;
     n.setAttribute("aria-label",L("ชื่อผู้เล่น ","Player name ")+p); if(H.series==="koth"&&H.koth.next===p) n.classList.add("next");
@@ -3425,12 +3467,12 @@ function renderFS(){
     const o=other(p), open=renderFS.open||(renderFS.open={}), bl=document.createElement("div"); bl.className="fsban"; bl.hidden=NOBAN()||(SOLO()&&p==="A"); // no ban where it has nothing to act on, or on the solo rival
     const hb=document.createElement("button"); hb.type="button"; hb.className="fsbanbtn"; hb.disabled=off; hb.setAttribute("aria-expanded",open[p]?"true":"false");
     let bv; if(BAN[o]!=null) bv=pill(BAN[o]); else {bv=document.createElement("span"); bv.className="fspk-none"; bv.textContent=L("เลือก","Pick");}
-    fsPickFill(hb,"🚫",L("แบนธาตุจากทีม "+pname(o),"Ban a type from "+pname(o)),L("ไม่บังคับ · ธาตุที่แบนจะไม่ออกตอนสุ่มทีมอีกฝ่าย","Optional · that type won't be drawn for them"),bv,open[p]);
+    fsPickFill(hb,"🚫",PCB()?L("แบน 1 ตัวในกล่องของ "+pname(o),"Ban 1 from "+pname(o)+"'s box"):L("แบนธาตุจากทีม "+pname(o),"Ban a type from "+pname(o)),PCB()?L("ไม่บังคับ · ตัวที่แบนจะไม่ออกในรอบนี้","Optional · it won't be drawn this round"):L("ไม่บังคับ · ธาตุที่แบนจะไม่ออกตอนสุ่มทีมอีกฝ่าย","Optional · that type won't be drawn for them"),bv,open[p]);
     hb.classList.toggle("set",BAN[o]!=null);
     hb.addEventListener("click",()=>{open[p]=!open[p]; renderFS(); sfx("click");}); bl.appendChild(hb);
     if(open[p]&&!off){const g=document.createElement("div"); g.className="fsbangrid";
       const set=v=>{BAN[o]=v; open[p]=false; banClash(o); renderFS(); sfx("select"); if(NET.on&&NET.role==="guest") netAct({t:"ban",v:v==null?"":String(v)});};
-      TYPES.forEach((T,t)=>{const b=document.createElement("button"); b.type="button"; b.className="tbtn"+(BAN[o]===t?" on":""); b.textContent=tn(t); b.style.background=T[2]; b.style.color=T[3]?"#fff":"#1f2638"; b.addEventListener("click",()=>set(t)); g.appendChild(b);});
+      if(PCB()) g.classList.add("pcban"); (PCB()?PCBOX.ids(o).map(t=>[TYPES[t],t]):TYPES.map((T,t)=>[T,t])).forEach(([T,t])=>{const b=document.createElement("button"); b.type="button"; b.className="tbtn"+(BAN[o]===t?" on":""); b.textContent=tn(t); if(t<0){pcNum(b,""); b.setAttribute("aria-label",tn(t));} b.style.background=T[2]; b.style.color=T[3]?"#fff":"#1f2638"; b.addEventListener("click",()=>set(t)); g.appendChild(b);});
       const nb=document.createElement("button"); nb.type="button"; nb.className="tbtn nob"+(BAN[o]==null?" on":""); nb.textContent=L("ไม่แบน","No ban"); nb.addEventListener("click",()=>set(null)); g.appendChild(nb);
       bl.appendChild(g);}
     rows.appendChild(bl);
@@ -3684,7 +3726,6 @@ function ostFade(g,to,sec){const t=AC.currentTime; g.gain.cancelScheduledValues(
 function ostWant(){
   if(typeof S==="undefined"||!ostOn()||document.hidden||OSTP.hold) return null;
   if(H.bgm==="theme") return LANG==="en"?"theme_en":"theme_th";
-  if(window.PCBOX&&PCBOX.open){ OSTP.intro=false; return PCBOX.phase==="spin"?"draw":"gym"; }
   if(OSTP.intro){ if(S.round>0||S.phase!=="idle"||NET.on) OSTP.intro=false; else return LANG==="en"?"op_en":"op_th"; }
   if(S.phase==="rolling") return "draw";
   if(STREAM()) return "stream";
@@ -3879,7 +3920,7 @@ function chosen(p){
 }
 $("chOk").addEventListener("click",()=>{chosen($("veil").dataset.p); if(NET.on&&NET.role!=="host"){$("veil").hidden=true; $("wrap").inert=anyVeil();} else checkChosen();});
 
-const modeKey=()=>SHADOW()?"shadow":BOX()?"box":GYM()?"gym":COLOR()?"color":CAL()?"calamity":SAFARI()?"safari":MIRROR()?"mirror":CHAOS()?"chaos":"cursed";
+const modeKey=()=>PCB()?"pcbox":SHADOW()?"shadow":BOX()?"box":GYM()?"gym":COLOR()?"color":CAL()?"calamity":SAFARI()?"safari":MIRROR()?"mirror":CHAOS()?"chaos":"cursed";
 // Best of 3: starts a fresh series after a champion (it used to return the last loser for the retired Underdog rule).
 function seriesStart(){
   if(H.series!=="bo3") return null;
@@ -3887,7 +3928,7 @@ function seriesStart(){
   return H.ser.last||null;
 }
 function deal(p){
-  const deck=BLIND()?DECK.concat(["fore","fore"]):DECK;
+  const dk=PCB()?PCDECK:DECK, deck=BLIND()?dk.concat(["fore","fore"]):dk;
   const tax=HARD()&&H.series==="koth"&&H.koth.champ&&H.koth.champ===pname(p)?1:0;
   const gy=GYM()&&S.gym&&S.gym.L===p?1+(S.gym.bonus||0):0;
   const spite=S.hex&&S.hex[p]==="spite"?1:0, n=4+(S.under===p?1:0)+(S.betTwo&&S.betTwo[p]?1:0)+(hasF("rain")?1:0)+gy-tax-spite, h=shuffle(deck.slice()).slice(0,n);
@@ -3898,12 +3939,16 @@ function deal(p){
   S.hand[p]=h;
 }
 // Shared ending of the draw and of the Safari: Future Sight, Terastal, Underdog, Knock Off, first lines.
+const PC_SAY=[["ตัวพวกนี้ฉันลืมไปแล้วว่ามี","ทีมนี้ฉันเลี้ยงมากับมือ… มั้ง","กล่องฉันมีของดีกว่านี้นะ เชื่อสิ","ได้เวลาปัดฝุ่นตัวเก่าแล้ว","ใครเอาตัวนี้ใส่กล่องฉัน!?"],["I forgot I even had these","I raised this team myself… I think","My box has better than this, trust me","Time to dust off the old crew","Who put this one in my box!?"]];
 function settle(bets){
   for(const p of P){
     const u=summary(S.team[p]).uniq; S.uniq0[p]=u;
     const gt=bets[p]===""?-1:+bets[p], gc=NOFS()?0:S.team[p].filter((t,i)=>t===gt||(gt>=0&&dualAt(p,i)===gt)).length;
     S.betHit[p]=gc>=1; if(S.betHit[p]) unlock("fs");
     if(!S.betTwo) S.betTwo={A:false,B:false}; S.betTwo[p]=gc>=2;
+    if(PCB()){ const hit=S.gko[p].includes(gt); S.betHit[p]=S.betTwo[p]=hit; if(hit) unlock("fs"); S.wild[p]=false;
+      addLog(p,L("Future Sight ทายช่อง "+(gt+1)+" → ","Future Sight guessed slot "+(gt+1)+" → ")+(hit?L("ถูก! จั่วการ์ดเพิ่ม 1 ใบ","correct! 1 extra card"):L("ผิด","wrong"))); deal(p);
+      say(p,PC_SAY[LANG==="en"?1:0][pick(5)]); continue; }
     const bonus=S.under===p?1:0, mb=MIRROR()&&H.mirBonus?1:0;
     S.teraT[p]=S.teraN[p]=Math.min(2,(S.wild[p]?1:0)+(S.betHit[p]?1:0)+bonus+mb);
     if(mb) addLog(p,L("Mirror Bonus: Terastal +1","Mirror Bonus: +1 Terastal"));
@@ -3921,10 +3966,11 @@ function settle(bets){
   if(S.hex&&(S.hex.A||S.hex.B)) for(const p of P) if(S.hex[p]) addLog(p,L("🎯 โดนสาป: ","🎯 Hexed: ")+hexName(S.hex[p])+" — "+L(HEXES[S.hex[p]][2][0],HEXES[S.hex[p]][2][1]));
   if(!NOFS()&&!QUICK()) setTimeout(()=>sfx(P.some(p=>S.betHit[p])?"fsHit":"fsMiss"),650);
   if(QUICK()){ finishCmds(); S.flash=L("🎲 สุ่มเสร็จ! จัดทีมตามธาตุที่ได้ แล้วไปแข่ง Ranked หรือออนไลน์ จบแล้วกลับมากด ฉันชนะ หรือ ฉันแพ้","🎲 Drawn! Build from these types, battle in Ranked or online, then come back and press I won or I lost"); render(); return; }
-  S.flash=hexLine()+L("Knock Off รอบนี้คือธาตุ"+tn(S.curse)+" ","This round's Knock Off is "+tn(S.curse)+". ")+CT("ko")+(S.fields.length?" · "+L("สนามรอบนี้: ","Fields: ")+S.fields.map(k=>fName(k)+" ("+fDesc(k)+")").join(" + "):"");
+  S.flash=hexLine()+(PCB()?"Knock Off: "+pcKO()+" ":L("Knock Off รอบนี้คือธาตุ"+tn(S.curse)+" ","This round's Knock Off is "+tn(S.curse)+". "))+CT("ko")+(S.fields.length?" · "+L("สนามรอบนี้: ","Fields: ")+S.fields.map(k=>fName(k)+" ("+fDesc(k)+")").join(" + "):"");
   startCmd();
 }
 function roll(){
+  if(PCB()&&!pcReady()){openBoxes(); return;}
   if(S.phase==="rolling"||DRAFTPH.includes(S.phase)) return;
   let core=S.nextSeed||newSeedCore();
   if(NEXTSEED){core=NEXTSEED; NEXTSEED=null;}
@@ -3995,7 +4041,7 @@ function rollCore(){
   const ban=NOFS()||quick?{A:null,B:null}:{A:BAN.A,B:BAN.B}; BAN={A:null,B:null}; S.banUsed=ban;
   const draw=(no)=>{let r=pick(100), k=0; while(r>=TYPE_ODDS[k]){r-=TYPE_ODDS[k]; k++;} k++;
     const ts=shuffle([...Array(TYPES.length).keys()].filter(t=>!(no||[]).includes(t))).slice(0,k), a=ts.slice(); while(a.length<N) a.push(ts[pick(k)]); return shuffle(a);};
-  const tA=draw(MIRROR()?[ban.A,ban.B]:[ban.A]), team={A:tA,B:MIRROR()?tA.slice():draw([ban.B])}, curse=preKO!=null?preKO:pick();
+  const tA=PCB()?PCBOX.team("A",ban.A):draw(MIRROR()?[ban.A,ban.B]:[ban.A]), team={A:tA,B:PCB()?PCBOX.team("B",ban.B):MIRROR()?tA.slice():draw([ban.B])}, curse=PCB()?null:preKO!=null?preKO:pick();
   for(const p of P) if(ban[p]!=null) addLog(p,L("🚫 ทีมนี้ถูกแบนธาตุ"+tn(ban[p]),"🚫 "+tn(ban[p])+" was banned from this team"));
   const drnd=CAL()&&core0?seedRng(core0+"/dual"):null, dual={A:drnd?drawDuals(team.A,drnd,ban.A):[],B:drnd?drawDuals(team.B,drnd,ban.B):[]};
   // Hidden slots are settled before the animation, so a hidden slot never lands face-up for a moment.
@@ -4007,6 +4053,7 @@ function rollCore(){
   const done=()=>{RNG=RR; try{doneCore();} finally{RNG=null;} if(dr) setTimeout(curseSlam,350);};
   const doneCore=()=>{
     S.team=team; S.curse=curse; S.dual=dual;
+    if(PCB()){ S.gko={A:[pick(N)],B:[pick(N)]}; S.pcOut={A:[],B:[]}; }   // Knock Off falls on a slot here, not on a type
     for(const p of P) dual[p].forEach((d,i)=>{if(d) addLog(p,L("🌀 ธาตุคู่: ช่อง "+(i+1)+" ได้ "+tn(d.t)+"/"+tn(d.u),"🌀 Two types: slot "+(i+1)+" is "+tn(d.t)+"/"+tn(d.u)));});
     for(const p of P) if(S.hex[p]==="embargo"){ if(!S.gko) S.gko={A:[],B:[]}; const c=[0,1,2,3,4,5].filter(i=>!koAt(p,i)); if(c.length) S.gko[p].push(c[pick(c.length)]); }
     if(HARD()&&H.mode==="cursed"){S.koX=(H.koStack||[]).filter(t=>t!==curse).slice(0,2); H.koStack=[curse].concat(S.koX).slice(0,2); store();} else if(H.koStack&&H.koStack.length){H.koStack=[]; store();}
@@ -4019,7 +4066,7 @@ function rollCore(){
         S.team[p].fill(top); S.mono[p]=top; S.noBan[other(p)]=true; S.hid[p]=[];}
       P.forEach(p=>addLog(p,"WILD FIELD: "+S.fields.map(fName).join(" + "))); }
     settle(bets); if(hasF("king")) gymBattle();
-    render(); if(!(S.curse!=null&&ostShot("curse"))) jingle("round"); if(P.some(q=>S.mono[q]==null&&nearGym(q)!=null)) setTimeout(()=>sfx("tension"),350);
+    render(); if(!((S.curse!=null||PCB())&&ostShot("curse"))) jingle("round"); if(P.some(q=>S.mono[q]==null&&nearGym(q)!=null)) setTimeout(()=>sfx("tension"),350);
     if(CHAOS()) openFields(); else checkChosen();
   };
   const dr=DRAMA(), qk=QUICK();
@@ -4029,7 +4076,7 @@ function rollCore(){
   const landAt=(p,i)=>!dr?1500+i*220:qk?(p==="B"?1500+i*120:1700+i*780+(i===N-1?700:0)):1700+(2*i+(p==="B"?1:0))*430+(i===N-1?600:0);
   if(dr) dramaSound((qk?["A"]:P).flatMap(p=>[...Array(N).keys()].map(i=>landAt(p,i))));
   P.forEach(p=>els[p].forEach((el,i)=>{
-    const spin=setInterval(()=>paint(el,Math.floor(Math.random()*TYPES.length)),70);
+    const spin=setInterval(()=>paint(el,PCB()?PCBOX.any(p):Math.floor(Math.random()*TYPES.length)),70);
     if(dr) el.classList.remove("landed");
     setTimeout(()=>{clearInterval(spin); bump(el); if(dr&&(p==="A"||!qk)) slam(el,i===N-1);
       if(preHid[p].includes(i)){ blank(el); el.classList.add("hid"); el.innerHTML="?<small>HIDDEN</small>"; } else { paint(el,team[p][i],true,dual[p][i]?dual[p][i].u:null); typeFx(el,team[p][i],p==="B"); }
@@ -4038,7 +4085,7 @@ function rollCore(){
   }));
 }
 function mirrorDiff(){const a=counts(S.team.A.filter(x=>x!=null)), b=counts(S.team.B.filter(x=>x!=null)); let d=0; for(const k in a) d+=Math.max(0,a[k]-(b[k]||0)); return d;}
-const weakTo=t=>TYPES.map((_,a)=>a).filter(a=>EFF[a][0].includes(t));
+const weakTo=t=>t<0?[]:TYPES.map((_,a)=>a).filter(a=>EFF[a][0].includes(t));
 // ---------- Color Draft: the 10 Pokédex colors ----------
 const COLORS=[["แดง","Red","#e3342f",1],["น้ำเงิน","Blue","#2c68d6",1],["เหลือง","Yellow","#f6c61c",0],["เขียว","Green","#35b565",1],["ดำ","Black","#2a2a2a",1],
   ["น้ำตาล","Brown","#8b5a2b",1],["ม่วง","Purple","#8e44ad",1],["เทา","Gray","#9aa1b8",0],["ขาว","White","#f4f4f4",0],["ชมพู","Pink","#f78fb3",0]];
@@ -4221,10 +4268,11 @@ function effect(p,v,pl,refl,out){
   const fail=(why,short,block)=>{if(!refl&&block&&block.length) S.hl[v].read++; ev.ok=false; ev.why=pre+why; ev.block=block||[]; ev.after=ev.before;
     out.lines.push(nm+" ("+pname(p)+"): "+who+short); addLog(p,L("คำสั่ง "+S.cmdN+": ","Command "+S.cmdN+": ")+nm+" → "+who+short); out.sfx.push("fail"); out.res[p]="fail";};
   if(c==="roar"||c==="present"){
-    const t=pl.type;
+    let t=pl.type, pcs=-1;
+    if(PCB()){ pcs=pl.pcs>=0?pl.pcs:S.team[v].indexOf(t); if(pcs>=0) t=S.team[v][pcs]; }   // the card follows the slot it was aimed at, also when bounced
     if(c==="roar"&&S.mono[v]!=null) return fail(L(pname(v)+" เป็นหัวหน้ายิม ห้ามใช้ Roar ใส่ผู้บริหาร Roar จึงล้มเหลว",pname(v)+" is a Gym Leader, and Roar can't be used on management. Roar failed."),L("หัวหน้ายิมไม่สะทกสะท้าน "+failLine(),"The Gym Leader doesn't flinch. "+failLine()));
     if(c==="present"&&S.mono[v]!=null) return fail(L(pname(v)+" เป็นหัวหน้ายิม ไม่รับของขวัญ Present จึงล้มเหลว",pname(v)+" is a Gym Leader and refuses gifts. Present failed."),failLine());
-    if(c==="present"&&isKO(t)) return fail(L("ธาตุ"+tn(t)+"ติด Knock Off ถือไอเทมไม่ได้ Present จึงล้มเหลว",tn(t)+" has Knock Off and can't hold items. Present failed."),failLine());
+    if(c==="present"&&(isKO(t)||(pcs>=0&&gkoAt(v,pcs)))) return fail(L("ธาตุ"+tn(t)+"ติด Knock Off ถือไอเทมไม่ได้ Present จึงล้มเหลว",tn(t)+" has Knock Off and can't hold items. Present failed."),failLine());
     const all=S.team[v].map((x,i)=>x===t?i:-1).filter(i=>i>=0);
     if(!all.length) return fail(L("ตอนการ์ดนี้ทำงาน ทีมของ "+pname(v)+" ไม่มีธาตุ"+tn(t)+"เหลือแล้ว (ถูกเปลี่ยนไปก่อนหน้าในคำสั่งนี้) การ์ดจึงไม่โดนอะไร","When this card resolved, "+pname(v)+" had no "+tn(t)+" left (it changed earlier this command), so it hit nothing."),L("ไม่มีธาตุ"+tn(t)+"ให้โดน ","No "+tn(t)+" to hit. ")+failLine());
     // Protect shields only its own slot: other slots of the same type still get hit.
@@ -4235,7 +4283,7 @@ function effect(p,v,pl,refl,out){
     const saved=blk.length?L(" · ช่อง "+blk.map(i=>i+1).join(", ")+" ที่ Protect ไว้ไม่โดน"," · protected slot "+blk.map(i=>i+1).join(", ")+" was spared"):"";
     const got=[];
     if(c==="roar"){
-      idx.forEach(i=>{ let n; do{n=pick()}while(n===t); S.team[v][i]=n; S.gift[v][i]=null; S.teraMark[v]=S.teraMark[v].filter(x=>x!==i); got.push(L("ช่อง "+(i+1)+(isHid(v,i)?" ได้ ?":" ได้ "+tn(n)),"slot "+(i+1)+(isHid(v,i)?" got ?":" got "+tn(n))));});
+      idx.forEach(i=>{ const n=reType(v,t); S.team[v][i]=n; S.gift[v][i]=null; S.teraMark[v]=S.teraMark[v].filter(x=>x!==i); got.push(L("ช่อง "+(i+1)+(isHid(v,i)?" ได้ ?":" ได้ "+tn(n)),"slot "+(i+1)+(isHid(v,i)?" got ?":" got "+tn(n))));});
       out.lines.push(CT("roar")+" "+L(pname(p)+" ใช้ Roar! ",pname(p)+" used Roar! ")+who+Q(QT.roar,t)); out.sfx.push("roar");
       ev.why=pre+L("ช่องธาตุ"+tn(t)+"ของ "+pname(v)+" ("+idx.map(i=>i+1).join(", ")+") ถูกไล่ออก แล้วสุ่มธาตุใหม่เข้ามา: "+got.join(", ")+saved,"The "+tn(t)+" slots of "+pname(v)+" ("+idx.map(i=>i+1).join(", ")+") were driven out and redrawn: "+got.join(", ")+saved);
       if(monoType(v)==null) say(v,rollQuote(v));
@@ -4291,7 +4339,7 @@ function effect(p,v,pl,refl,out){
 // Hard rules for Mirror Draft: a card that lands also hits 1 slot of the user's own team.
 function shadowHit(p,c,pl,out,ev){
   let i=null, txt="";
-  if(c==="roar"){const own=S.team[p].map((x,k)=>x===pl.type?k:-1).filter(k=>k>=0); if(!own.length) return; i=own[pick(own.length)]; const was=S.team[p][i]; let n; do{n=pick()}while(n===was); S.team[p][i]=n; S.gift[p][i]=null;
+  if(c==="roar"){const own=S.team[p].map((x,k)=>x===pl.type?k:-1).filter(k=>k>=0); if(!own.length) return; i=own[pick(own.length)]; const was=S.team[p][i]; const n=reType(p,was); S.team[p][i]=n; S.gift[p][i]=null;
     txt=L("Shadow: ช่อง "+(i+1)+" ของ "+pname(p)+" โดนด้วย "+tn(was)+" → "+(isHid(p,i)?"?":tn(n)),"Shadow: "+pname(p)+"'s slot "+(i+1)+" was hit too, "+tn(was)+" → "+(isHid(p,i)?"?":tn(n)));}
   else if(c==="present"){const own=S.team[p].map((x,k)=>x===pl.type&&!S.gift[p][k]&&!isKO(x)?k:-1).filter(k=>k>=0); if(!own.length) return; i=own[pick(own.length)]; S.gift[p][i]=itemFor(S.team[p][i]);
     txt=L("Shadow: ช่อง "+(i+1)+" ของ "+pname(p)+" โดนยัด "+S.gift[p][i]+" ด้วย","Shadow: "+pname(p)+"'s slot "+(i+1)+" got "+S.gift[p][i]+" too");}
@@ -4302,7 +4350,7 @@ function shadowHit(p,c,pl,out,ev){
 }
 function reveal(){
   const ord=order(), pl=S.plan, out={lines:[],bump:[],sfx:[],tera:null,res:{A:"self",B:"self"},ev:[]}, n=S.cmdN; OUTC=out;
-  const show={}; for(const p of P) show[p]={card:pl[p].card,desc:describeDraft(pl[p])};
+  const show={}; for(const p of P){ if(PCB()&&pl[p].type<0) pl[p].pcs=S.team[other(p)].indexOf(pl[p].type); show[p]={card:pl[p].card,desc:describeDraft(pl[p])}; }
   for(const p of P){
     S.lock[p]=pl[p].protect;
     if(pl[p].card!=="pass") S.hand[p].splice(pl[p].ci,1);
@@ -4321,8 +4369,9 @@ function reveal(){
     out.ev.push({kind:"trade",rows:["A","B"],before:s0,after:snap(),hit:[["A",a],["B",b]],ok:true,
       why:ln+L(" · ช่องที่ได้รับถือไอเทมได้แม้ติด Knock Off แต่ Protect ไม่ได้"," · A received slot may hold an item even with Knock Off, but can't be Protected")});
   }
-  if(!BARE()){const s0=snap(); out.ev.push({kind:"protect",rows:["A","B"],before:s0,after:s0,hit:P.map(p=>[p,S.lock[p]]),ok:true,
-    why:L(P.map(p=>pname(p)+" ป้องกัน"+sl(p,S.lock[p])).join(" · ")+" — ช่องนี้ช่องเดียวจะไม่โดนการ์ดของอีกฝ่าย",P.map(p=>pname(p)+" protects "+sl(p,S.lock[p])).join(" · ")+". Only that slot is safe from the other side's cards.")});}
+  if(!BARE()&&P.some(p=>S.lock[p]>=0)){const s0=snap(), gp=P.filter(p=>S.lock[p]>=0);   // a Taunted side has no Protect in command 1
+    out.ev.push({kind:"protect",rows:["A","B"],before:s0,after:s0,hit:gp.map(p=>[p,S.lock[p]]),ok:true,
+    why:L(gp.map(p=>pname(p)+" ป้องกัน"+sl(p,S.lock[p])).join(" · ")+" — ช่องนี้ช่องเดียวจะไม่โดนการ์ดของอีกฝ่าย",gp.map(p=>pname(p)+" protects "+sl(p,S.lock[p])).join(" · ")+". Only that slot is safe from the other side's cards.")});}
   for(const p of ord) if(S.doom[p]===n){S.doom[p]=0; doomHit(p,out,false);}
   // Own-side cards first, in turn order
   for(const p of ord){
@@ -4330,7 +4379,7 @@ function reveal(){
     const sev=(why,hit)=>out.ev.push({p,v:p,card:x.card,rows:[p],before:b0,after:snap(),hit:hit||[],ok:true,why});
     if(x.card==="sub"){ if(!S.sub[p].includes(x.self)) S.sub[p].push(x.self); out.lines.push(L(pname(p)+" ตั้งตัวแทนที่ช่อง "+(x.self+1)+"! ",pname(p)+" set a Substitute on slot "+(x.self+1)+"! ")+Q(QT.sub)); out.sfx.push("sub"); out.bump.push([p,x.self]);
       sev(L(pname(p)+" ตั้งตัวแทนที่"+sl(p,x.self)+" ช่องนี้จะถูกป้องกันไปจนจบรอบ",pname(p)+" put a Substitute on "+sl(p,x.self)+". It stays protected for the rest of the round."),[[p,x.self]]); }
-    if(x.card==="conv"){ const i=x.self, was=S.team[p][i]; let n; do{n=pick()}while(n===was); S.team[p][i]=n; S.teraMark[p]=S.teraMark[p].filter(y=>y!==i);
+    if(x.card==="conv"){ const i=x.self, was=S.team[p][i]; const n=reType(p,was); S.team[p][i]=n; S.teraMark[p]=S.teraMark[p].filter(y=>y!==i);
       out.lines.push(L(pname(p)+" ใช้ Conversion! ช่อง "+(i+1)+" กลายเป็น",pname(p)+" used Conversion! Slot "+(i+1)+" became ")+(isHid(p,i)?"?":tn(n))+" "+Q(QT.conv)); out.sfx.push("conv"); out.bump.push([p,i]);
       addLog(p,L("Conversion ช่อง "+(i+1)+": ","Conversion slot "+(i+1)+": ")+tn(was)+" → "+(isHid(p,i)?"?":tn(n)));
       sev(L(pname(p)+" สุ่มธาตุใหม่ให้ช่อง "+(i+1)+" ของตัวเอง: "+(isHid(p,i)?"(ซ่อนอยู่)":tn(was)+" → "+tn(n)),pname(p)+" redrew slot "+(i+1)+" of their own team: "+(isHid(p,i)?"(hidden)":tn(was)+" → "+tn(n))),[[p,i]]); }
@@ -4338,7 +4387,7 @@ function reveal(){
       sev(L(pname(p)+" ตั้ง Mirror Coat: ถ้า "+pname(other(p))+" ใช้การ์ดเล็งศัตรูในคำสั่งนี้ จะเด้งกลับไปโดนเจ้าของ",pname(p)+" raised a Mirror Coat: if "+pname(other(p))+" attacks this command, it bounces back.")); }
     if(x.card==="perish"){ const b1=snap(), hit=[];
       for(const q of P){ if(S.mono[q]!=null) continue;
-        shuffle([0,1,2,3,4,5]).slice(0,2).forEach(i=>{ const was=S.team[q][i]; let n; do{n=pick()}while(n===was); S.team[q][i]=n; S.gift[q][i]=null; S.teraMark[q]=S.teraMark[q].filter(y=>y!==i); hit.push([q,i]); out.bump.push([q,i]);}); }
+        shuffle([0,1,2,3,4,5]).slice(0,2).forEach(i=>{ const was=S.team[q][i]; const n=reType(q,was); S.team[q][i]=n; S.gift[q][i]=null; S.teraMark[q]=S.teraMark[q].filter(y=>y!==i); hit.push([q,i]); out.bump.push([q,i]);}); }
       out.lines.push(L(pname(p)+" ร้อง Perish Song! ทั้งสองทีมสั่นสะเทือน",pname(p)+" sang Perish Song! Both teams shake")); out.sfx.push("roar");
       out.ev.push({p,v:p,card:"perish",rows:["A","B"],before:b1,after:snap(),hit,ok:true,why:L("Last Stand: ทุกทีมที่ไม่ใช่หัวหน้ายิมโดนสุ่มธาตุใหม่ 2 ช่อง ทะลุ Protect: ","Last Stand: every team that isn't a Gym Leader has 2 slots redrawn, Protect or not: ")+hit.map(([q,i])=>pname(q)+" "+L("ช่อง ","slot ")+(i+1)).join(", ")}); }
     if(x.card==="fore"){ const o=other(p), i=x.slot, b1=snap();
@@ -4429,7 +4478,7 @@ function showReveal(n,ord,show,out,done){
 function miniTile(c,i){
   const d=document.createElement("div"); d.className="mt";
   if(c.h||c.t==null){d.classList.add("hidd"); d.innerHTML="<small>"+(i+1)+"</small>?";}
-  else{d.style.background=TYPES[c.t][2]; d.style.color=TYPES[c.t][3]?"#fff":"#1f2638"; d.innerHTML="<small>"+(i+1)+"</small>"+tn(c.t);}
+  else{d.style.background=TYPES[c.t][2]; d.style.color=TYPES[c.t][3]?"#fff":"#1f2638"; d.innerHTML="<small>"+(i+1)+"</small>"+tn(c.t); if(c.t<0) pcNum(d,i+1);}
   if(c.g){d.classList.add("bar"); d.insertAdjacentHTML("beforeend",'<i class="sh">'+L("ป้องกัน","Protect")+'</i>');}
   if(c.it&&!c.h) d.insertAdjacentHTML("beforeend",'<em>'+c.it+'</em>');
   return d;
@@ -4494,8 +4543,14 @@ function summaryScene(n,ord,show,out){
 function supportCard(p,c,x,out,copy){
   const o=other(p), b0=snap(), push=(rows,hit,why,ok=true)=>{out.ev.push({p,v:p,card:c,copy,rows,before:b0,after:snap(),hit,ok,why}); if(copy) out.res[p]=ok?"self":"fail";};
   const tag=copy?"Copycat → ":"";
-  const redraw=(q,i)=>{ const was=S.team[q][i]; let n; do{n=pick()}while(n===was); S.team[q][i]=n; S.gift[q][i]=null; S.teraMark[q]=S.teraMark[q].filter(y=>y!==i); out.bump.push([q,i]); return [was,n];};
+  const redraw=(q,i)=>{ const was=S.team[q][i]; const n=reType(q,was); S.team[q][i]=n; S.gift[q][i]=null; S.teraMark[q]=S.teraMark[q].filter(y=>y!==i); out.bump.push([q,i]); return [was,n];};
   const top=q=>{const cc=counts(S.team[q].filter(t=>t!=null)), mx=Math.max(...Object.values(cc)), t=Object.keys(cc).filter(k=>cc[k]===mx).map(Number); return {t:t[pick(t.length)],mx,cc};};
+  if(c==="raindance"&&PCB()){ const was=pcKO(); for(const q of P) S.gko[q]=S.gko[q].map(()=>-1).reduce(a=>{const f=[0,1,2,3,4,5].filter(i=>!a.includes(i)&&!S.gko[q].includes(i)); a.push(f[pick(f.length)]); return a;},[]);
+    out.lines.push(L(pname(p)+" "+tag+"ใช้ Rain Dance! Knock Off ย้ายช่อง",pname(p)+" "+tag+"used Rain Dance! Knock Off moved")); out.sfx.push("rain"); P.forEach(q=>addLog(q,"Rain Dance: Knock Off → "+pcKO()));
+    return push(["A","B"],P.flatMap(q=>S.gko[q].map(i=>[q,i])),L("ฝนตกหนักจนล้างคำสาปเดิม Knock Off ย้ายไปที่ ","The rain washed the old curse away. Knock Off moved to ")+pcKO()); }
+  if(c==="sandstorm"&&PCB()){ const hit=[], parts=[]; for(const q of P){const i=pick(N), [w,n]=redraw(q,i); hit.push([q,i]); const x=pname(q)+" "+L("ช่อง ","slot ")+(i+1)+" "+tn(w)+" → "+tn(n); parts.push(x); addLog(q,"Sandstorm: "+x);}
+    out.lines.push(L(pname(p)+" "+tag+"ใช้ Sandstorm!",pname(p)+" "+tag+"used Sandstorm!")); out.sfx.push("sand");
+    return push(["A","B"],hit,L("พายุทรายพัดไปทีมละ 1 ตัว: ","The sandstorm blew away 1 Pokémon per team: ")+parts.join(" · ")); }
   if(c==="raindance"){ const was=S.curse; let n; do{n=pick()}while(n===was||n===S.curse2); S.curse=n; S.nextKO=null; S.nextSeed=null;
     out.lines.push(L(pname(p)+" "+tag+"ใช้ Rain Dance! Knock Off เปลี่ยนเป็นธาตุ"+tn(n),pname(p)+" "+tag+"used Rain Dance! Knock Off is now "+tn(n))); out.sfx.push("rain");
     P.forEach(q=>addLog(q,L("Rain Dance: Knock Off "+tn(was)+" → "+tn(n),"Rain Dance: Knock Off "+tn(was)+" → "+tn(n))));
@@ -4533,7 +4588,7 @@ function copyKeep(p,c,out){
 function doomHit(p,out,end){
   const o=other(p), b0=snap();
   if(S.mono[o]!=null){out.ev.push({p,v:o,card:"doom",rows:[o],before:b0,after:b0,hit:[],ok:false,why:L("Doom Desire ตกลงมา แต่ "+pname(o)+" เป็นหัวหน้ายิม ไม่สะทกสะท้าน","Doom Desire landed, but "+pname(o)+" is a Gym Leader and didn't flinch.")}); return;}
-  const i=pick(N), was=S.team[o][i]; let n; do{n=pick()}while(n===was);
+  const i=pick(N), was=S.team[o][i]; const n=reType(o,was);
   S.team[o][i]=n; S.gift[o][i]=null; S.teraMark[o]=S.teraMark[o].filter(y=>y!==i); out.bump.push([o,i]); out.sfx.push("doomHit"); S.hl[o].lost++;
   out.lines.push(L("☄️ Doom Desire ของ "+pname(p)+" ตกใส่ช่อง "+(i+1)+" ของ "+pname(o)+"!","☄️ "+pname(p)+"'s Doom Desire struck "+pname(o)+"'s slot "+(i+1)+"!"));
   addLog(o,L("Doom Desire: ช่อง "+(i+1)+" "+tn(was)+" → "+(isHid(o,i)?"?":tn(n)),"Doom Desire: slot "+(i+1)+" "+tn(was)+" → "+(isHid(o,i)?"?":tn(n))));
@@ -4566,7 +4621,7 @@ function copyPlan(p,c,out){
   if(["raindance","sandstorm","entrain","doom","destiny","swagger","roleplay"].includes(c)){ if(c==="swagger"&&S.cmdN>=S.maxCmd){note(L("Copycat เลียนแบบ Swagger แต่ไม่มีคำสั่งถัดไปแล้ว "+failLine(),"Copycat copied Swagger, but there is no next command. "+failLine()),false); return null;}
     supportCard(p,c,null,out,true); return null;}
   if(c==="sub"){const i=rnd(free.filter(i=>i!==S.lock[p])); if(!S.sub[p].includes(i)) S.sub[p].push(i); note(L("Copycat เลียนแบบ Substitute: ตั้งตัวแทนที่ช่อง "+(i+1)+" (สุ่ม)","Copycat copied Substitute: a stand-in on slot "+(i+1)+" (random)"),true,[[p,i]]); out.sfx.push("sub"); return null;}
-  if(c==="conv"){const i=rnd(free), was=S.team[p][i]; let n; do{n=pick()}while(n===was); S.team[p][i]=n; S.teraMark[p]=S.teraMark[p].filter(y=>y!==i); note(L("Copycat เลียนแบบ Conversion: ช่อง "+(i+1)+" สุ่มธาตุใหม่ (สุ่มช่อง) "+(isHid(p,i)?"":tn(was)+" → "+tn(n)),"Copycat copied Conversion: slot "+(i+1)+" redrawn "+(isHid(p,i)?"":tn(was)+" → "+tn(n))),true,[[p,i]]); out.sfx.push("conv"); return null;}
+  if(c==="conv"){const i=rnd(free), was=S.team[p][i]; const n=reType(p,was); S.team[p][i]=n; S.teraMark[p]=S.teraMark[p].filter(y=>y!==i); note(L("Copycat เลียนแบบ Conversion: ช่อง "+(i+1)+" สุ่มธาตุใหม่ (สุ่มช่อง) "+(isHid(p,i)?"":tn(was)+" → "+tn(n)),"Copycat copied Conversion: slot "+(i+1)+" redrawn "+(isHid(p,i)?"":tn(was)+" → "+tn(n))),true,[[p,i]]); out.sfx.push("conv"); return null;}
   note(L("อีกฝ่ายเปิด "+cardName(c)+" ซึ่งไม่มีอะไรให้เลียนแบบ Copycat จึงเสียเปล่า","The opponent revealed "+cardName(c)+", which can't be copied, so Copycat was wasted."),false);
   return null;
 }
@@ -4708,7 +4763,7 @@ function logPlay(ev,o){
 }
 setTimeout(()=>logPlay("open"),1500);
 async function countDraw(mode){
-  logPlay("draw",{mode,kind:NET.on?"link":mode==="pcbox"?"two":QUICK()?"quick":SOLO()?"jinx":"two"});
+  logPlay("draw",{mode,kind:NET.on?"link":QUICK()?"quick":SOLO()?"jinx":"two"});
   GLOCAL[mode]=(Number(GLOCAL[mode])||0)+2; try{localStorage.setItem("choiceTC",JSON.stringify(GLOCAL))}catch(e){}
   try{const r=await fetch("/api/stats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode})}); if(r.ok){GS=await r.json()}}catch(e){}
   showStats();
@@ -4736,7 +4791,7 @@ $("resetGo").addEventListener("click",()=>{
 $("copy").addEventListener("click",()=>{
   if(S.phase==="idle"||S.phase==="rolling") return;
   const line=p=>pname(p)+": "+S.team[p].map((t,i)=>slotTypes(p,i)+(itemAt(p,i)?" @"+itemAt(p,i)+(S.megaSlot&&S.megaSlot[p]===i&&S.backup[p]?" ("+L("สำรอง ","backup ")+S.backup[p]+")":""):"")+(S.lock[p]===i?" [Protect]":"")).join(", ")+(S.mono[p]!=null?" | "+L("หัวหน้ายิมธาตุ"+tn(S.mono[p]),tn(S.mono[p])+" Gym Leader"):"")+(S.wild[p]?" | "+L("ได้ Terastal","Got Terastal"):"");
-  const txt=L("Choice: Cursed Draft ฉันไม่ได้เลือกนาย! รอบที่ ","Choice: Cursed Draft, I Didn't Choose You! Round ")+S.round+"\nKnock Off: "+tn(S.curse)+"\n"+line("A")+"\n"+line("B");
+  const txt=L("Choice: Cursed Draft ฉันไม่ได้เลือกนาย! รอบที่ ","Choice: Cursed Draft, I Didn't Choose You! Round ")+S.round+"\nKnock Off: "+(PCB()?pcKO():S.curse==null?"-":tn(S.curse))+"\n"+line("A")+"\n"+line("B");
   const done=()=>{$("copy").textContent=L("คัดลอกแล้ว","Copied"); setTimeout(()=>$("copy").textContent=L("คัดลอกผล","Copy result"),1500)};
   const fallback=()=>setDialog(txt.replace(/\n/g," | "));
   try{navigator.clipboard.writeText(txt).then(done,fallback)}catch(e){fallback()}
@@ -4761,7 +4816,7 @@ document.addEventListener("click",e=>{
   else if(/^surr[AB]$/.test(id)||id==="resetGo"||b.classList.contains("lbleave")) sfx("danger");
 },true);
 $("modeBtn").addEventListener("click",()=>{openModes(); sfx("open");});
-$("modeGo").addEventListener("click",()=>{H.seenModes=true; store(); modal("modeVeil",false); sfx("go"); if(PCSEL){openPC(); return;} if(!H.seenTour) openTour();});
+$("modeGo").addEventListener("click",()=>{H.seenModes=true; store(); modal("modeVeil",false); sfx("go"); if(PCB()&&!pcReady()){openBoxes(); return;} if(!H.seenTour) openTour();});
 $("tourNext").addEventListener("click",()=>{if(tourK<TOUR.length-1){tourK++; renderTour(); sfx("click");} else {closeTour(); sfx("click");}});
 $("tourBack").addEventListener("click",()=>{if(tourK){tourK--; renderTour();} else closeTour(); sfx("back");});
 $("tourBtn").addEventListener("click",()=>{modal("menuVeil",false); openTour();});
@@ -4984,7 +5039,7 @@ function slotInfo(p,i){
   if(S.wtIn&&S.wtIn[p]===i) a.push(L("🔁 แลกมา: ถือไอเทมได้แม้ติด Knock Off แต่ Protect ไม่ได้","🔁 Traded in: may hold an item even with Knock Off, but can't be Protected"));
   const it=!hid&&itemAt(p,i); if(it) a.push("@ "+it+" — "+itemDesc(it));
   if(S.mono[p]!=null) a.push(L("🏅 ทีมหัวหน้ายิมธาตุ","🏅 ")+tn(S.mono[p])+L(""," Gym Leader team"));
-  if(!hid) a.push(L("แพ้ทาง: ","Weak to: ")+weakTo(t).map(tn).join(", "));
+  if(PCB()) a.push(L("ลำดับที่ ","Number ")+tn(t)+L(" ในกล่อง"," in the box")); else if(!hid) a.push(L("แพ้ทาง: ","Weak to: ")+weakTo(t).map(tn).join(", "));
   else if(t!=null) a.push(L("คำใบ้: แพ้ทาง ","Hint: weak to ")+hintTypes(p,i,t).map(tn).join(", "));
   return a.join("\n");
 }
@@ -5457,6 +5512,7 @@ function netStart(code,role,tok){
 async function netCreate(){
   NET.err=""; const b=$("lbBody").querySelector(".lbbig"); if(b){b.disabled=true; b.textContent=L("กำลังสร้างห้อง…","Creating…");}
   try{
+    if(PCB()) setMode("cursed");   // boxes are pictures on this device, so Link Battle starts in the main mode
     const j=await netApi("POST",{op:"create"});
     if(H.series==="tour") ORIG.setSeries("bo1");
     if(S.phase==="rolling"){S=fresh(S.round);}
@@ -5951,7 +6007,7 @@ rkReady=true;
 /* ================= Creator tools =================
    Seeds (every draw has a team code), dramatic reveal, recording mode, OBS overlay, Shorts recorder. */
 const STREAM=()=>document.body.classList.contains("stream");
-const DRAMA=()=>!still()&&(!!H.drama||STREAM());
+const DRAMA=()=>!still()&&(!!H.drama||STREAM()||PCB());   // PC Box Clash always reveals one Pokémon at a time
 function slam(el,last){el.classList.remove("slam","slamx"); void el.offsetWidth; el.classList.add(last?"slamx":"slam"); el.classList.add("landed"); setTimeout(()=>el.classList.remove("slam","slamx"),900);}
 // Drum roll between landings, a thump on each landing and a fanfare at the end. times are in ms from now.
 function dramaSound(times,force,thumps){
@@ -6243,7 +6299,7 @@ function ovTile(s,i,anim){
   if(s.t==null){d.classList.add("hid","spin"); d.innerHTML='<div class="q">?</div><b>…</b>'; return d;}
   if(s.t<0){d.classList.add("hid"); d.innerHTML='<div class="q">?</div><b>HIDDEN</b>'; return d;}
   d.style.setProperty("--c",TYPES[s.t][2]);
-  d.innerHTML='<div class="bd">'+badgeSVG(s.t)+'</div><b></b>'+(s.ko?'<i class="tg">KO</i>':'')+(s.tera?'<i class="tg te">TERA</i>':'');
+  d.innerHTML='<div class="bd">'+(s.t<0?"":badgeSVG(s.t))+'</div><b></b>'+(s.ko?'<i class="tg">KO</i>':'')+(s.tera?'<i class="tg te">TERA</i>':'');
   if(s.u!=null&&TYPES[s.u]) d.style.background="linear-gradient(120deg,"+TYPES[s.t][2]+" 49%,"+TYPES[s.u][2]+" 51%)";
   d.querySelector("b").textContent=tn(s.t)+(s.u!=null&&TYPES[s.u]?"/"+tn(s.u):""); return d;
 }
@@ -6336,8 +6392,8 @@ async function makeShort(){
   $("shVideo").hidden=true; cv.hidden=false; ["shDl","shShare","shAgain"].forEach(id=>$(id).hidden=true); $("shClose").textContent=L("ยกเลิก","Cancel");
   $("shFill").style.width="0%"; modal("shortsVeil",true);
   await document.fonts?.ready;
-  const types=new Set(); d.sides.forEach(s=>s.slots.forEach(x=>x.t>=0&&types.add(x.t))); if(d.curse!=null) types.add(d.curse);
-  const img={}; await Promise.all([...types].map(async t=>{img[t]=await svgImg(badgeSVG(t));}));
+  const types=new Set(); d.sides.forEach(s=>s.slots.forEach(x=>x.t!=null&&types.add(x.t))); if(d.curse!=null) types.add(d.curse);
+  const img={}; await Promise.all([...types].map(async t=>{img[t]=t<0?await pcImg(t):await svgImg(badgeSVG(t));}));
   img.av={}; await Promise.all(d.sides.map(async s=>{img.av[s.p]=await portraitImg(s.av);}));
   const pl=shortsPlan(d);
   const mimes=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
@@ -6414,12 +6470,12 @@ function drawShort(x,W,Hh,t,d,pl,img){
     const landed=t>=landT, k=(t-landT)/.35, sc=landed?pop(k):1, appear=ease((t-1.2-i*.08)/.4);
     if(appear<=0) return;
     let tp=s.t; if(!landed) tp=rnd(i,Math.floor(t*12));
-    const col=TYPES[tp][2];
+    const col=tcol(tp);
     x.save(); x.globalAlpha=appear; x.translate(X+w/2,Y+h/2); x.scale(sc,sc); x.translate(-w/2,-h/2);
     const fill=x.createLinearGradient(0,0,w*.6,h); const c2=landed&&s.u!=null?TYPES[s.u][2]:null; if(c2){fill.addColorStop(.48,shade(col,-.15)); fill.addColorStop(.52,shade(c2,-.15));} else {fill.addColorStop(0,shade(col,landed?.1:-.35)); fill.addColorStop(1,shade(col,landed?-.55:-.75));}
     x.fillStyle=fill; rr(x,0,0,w,h,28); x.fill(); x.lineWidth=6; x.strokeStyle=landed?"#ffdb81":"#3b4673"; rr(x,3,3,w-6,h-6,26); x.stroke();
-    if(landed){ const b=img[tp], bs=Math.min(w,h)*.5; if(b) x.drawImage(b,w/2-bs/2,h*.1,bs,bs);
-      txt(tn(tp)+(s.u!=null?"/"+tn(s.u):""),w/2,h*.78,Math.min(64,h*.2),"#fff",700,"center",w-20);
+    if(landed){ const b=img[tp], bs=Math.min(w,h)*(tp<0?.92:.5); if(b) x.drawImage(b,w/2-bs/2,tp<0?h*.04:h*.1,bs,bs);
+      if(tp>=0) txt(tn(tp)+(s.u!=null?"/"+tn(s.u):""),w/2,h*.78,Math.min(64,h*.2),"#fff",700,"center",w-20);
       if(k<1){x.globalAlpha=1-k; x.fillStyle="#fff"; rr(x,0,0,w,h,28); x.fill(); x.globalAlpha=1;}
       if(s.ko&&t>=pl.tc+.3){const a=ease((t-pl.tc-.3)/.3); x.globalAlpha=a; x.fillStyle="#e0343c"; rr(x,w-128,-14,140,52,14); x.fill(); x.lineWidth=4; x.strokeStyle="#0b0f1c"; rr(x,w-128,-14,140,52,14); x.stroke(); txt("KO",w-58,12,30,"#fff",400,"center",120,"Press Start 2P"); x.globalAlpha=1;}
       if(s.tera){x.fillStyle="#3fb7e8"; rr(x,-12,-14,150,52,14); x.fill(); txt("TERA",63,12,24,"#fff",400,"center",130,"Press Start 2P");}

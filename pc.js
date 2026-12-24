@@ -1,12 +1,12 @@
-/* PC Box Clash: each side adds screenshots of their own Pokémon Champions box. The game cuts the pictures into
-   single Pokémon, draws 6 per side as pictures, and the two sides take turns cursing the other team's slots.
-   Loaded the first time the mode is opened. Pictures stay in this browser (IndexedDB) and are never uploaded.
-   Rules: every Pokémon in the pictures is in the draw. 1 random slot per side is Knock Off. Each side protects 1 slot,
-   then they alternate 3 cards each (Roar, Roar, Present). A curse stays on its slot even if Roar replaces the Pokémon. */
+/* PC Box Clash, box side: turns screenshots of a Pokémon Champions box into single Pokémon, keeps both boxes in this browser
+   (IndexedDB, never uploaded), and hands the main game random Pokémon as picture "types" (see PCT in index.html).
+   The round itself (Future Sight, secret commands, reveal scenes, series, share card) runs in the main engine. */
 (()=>{
-const N=6, el=(t,c,x)=>{const n=document.createElement(t); if(c) n.className=c; if(x!=null) n.textContent=x; return n;};
+const el=(t,c,x)=>{const n=document.createElement(t); if(c) n.className=c; if(x!=null) n.textContent=x; return n;};
 const btn=(c,x,f)=>{const b=el("button",c,x); b.type="button"; b.addEventListener("click",f); return b;};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const BOX={A:[],B:[]}; let BUSY=""; const MSG={A:null,B:null};
+const newId=()=>{let n=1; try{n=(+localStorage.getItem("choicePCn")||0)+1; localStorage.setItem("choicePCn",n)}catch(e){n=Date.now()%1e9} return n;};
 
 /* ---------- Pictures → tiles ---------- */
 // Box tiles are pale squares, or purple squares with a pale frame when selected. Each one is a connected pale shape.
@@ -49,7 +49,7 @@ async function cut(file){
   const g=c.getContext("2d",{willReadFrequently:true}); g.drawImage(im,0,0,w,h);
   const rows=rowsOf(shapes(g.getImageData(0,0,w,h).data,w,h),w);
   return rows.map(r=>r.map(b=>{ const t=document.createElement("canvas"), z=Math.min(144,Math.round(b.w*k)); t.width=t.height=z;
-    t.getContext("2d").drawImage(im,b.x*k,b.y*k,b.w*k,b.h*k,0,0,z,z); const p=print(t);
+    const e=b.w*k*.035; t.getContext("2d").drawImage(im,b.x*k+e,b.y*k+e,b.w*k-2*e,b.h*k-2*e,0,0,z,z); const p=print(t);
     return p.ink<4?null:{src:t.toDataURL("image/webp",.86),f:p.f}; }).filter(Boolean)).filter(r=>r.length);
 }
 // Screenshots taken while scrolling can share rows. A row that is already in the box is skipped; the same Pokémon owned twice still counts twice.
@@ -57,7 +57,7 @@ function addRows(box,rows){
   let add=0, skip=0; const have=[]; box.forEach(t=>{(have[t.r]=have[t.r]||[]).push(t)}); let r=box.length?Math.max(...box.map(t=>t.r))+1:0;
   const old=have.filter(Boolean);
   rows.forEach(row=>{ if(old.some(o=>o.length===row.length&&row.length>1&&row.every((t,i)=>dist(t.f,o[i].f)<SAME))){skip+=row.length; return;}
-    row.forEach(t=>{t.r=r; box.push(t); add++;}); r++; });
+    row.forEach(t=>{t.r=r; t.id=newId(); box.push(t); add++;}); r++; });
   return {add,skip};
 }
 
@@ -65,171 +65,98 @@ function addRows(box,rows){
 const idb=()=>new Promise((ok,no)=>{const q=indexedDB.open("choicePC",1); q.onupgradeneeded=()=>q.result.createObjectStore("box"); q.onsuccess=()=>ok(q.result); q.onerror=()=>no(q.error);});
 async function saveBox(p){try{const d=await idb(), t=d.transaction("box","readwrite"); t.objectStore("box").put(BOX[p],p); await new Promise((ok,no)=>{t.oncomplete=ok; t.onerror=no;}); d.close();}catch(e){}}
 async function loadBox(){try{const d=await idb(), s=d.transaction("box").objectStore("box"); await Promise.all(["A","B"].map(p=>new Promise(ok=>{const q=s.get(p); q.onsuccess=()=>{if(Array.isArray(q.result)) BOX[p]=q.result; ok();}; q.onerror=ok;}))); d.close();}catch(e){}}
-const saveG=()=>{try{localStorage.setItem("choicePC",JSON.stringify({G:G&&G.ph!=="spin"?G:null,score:SCORE,first:FIRST}))}catch(e){}};
 
-/* ---------- State ---------- */
-const BOX={A:[],B:[]}; let G=null, SCORE={A:0,B:0}, FIRST="A", CARD=null, SWAP=false, BUSY="", NOTE="", FX=null;
-const CARDS={
-  roar:["📣","Roar",["ไล่ตัวนี้ออก สุ่มตัวใหม่จากกล่องของเขา","Drive it out; a new one comes from their box"]],
-  present:["🎁","Present",["ยัดไอเทมที่สุ่มได้ ต้องถือลงสนาม","Force a random item on it"]]};
-// Pokémon that can still come out for p: not on the team, not driven out this round, not a picture already on the team.
-function reserve(p){const t=G.team[p], out=G.out[p]; return BOX[p].map((_,i)=>i).filter(i=>!t.includes(i)&&!out.includes(i)&&!t.some(j=>j!=null&&dist(BOX[p][j].f,BOX[p][i].f)<SAME));}
-const one=a=>a[Math.floor(Math.random()*a.length)];
-function kinds(p){const u=[]; for(const t of BOX[p]){ if(!u.some(f=>dist(f,t.f)<SAME)) u.push(t.f); if(u.length>8) break; } return u.length;}
-const ready=p=>kinds(p)>=N;
-
-async function draw(){
-  if(!ready("A")||!ready("B")||(G&&G.ph==="spin")) return;
-  const first=FIRST; FIRST=other(FIRST);
-  G={ph:"spin",first,turn:first,team:{A:[],B:[]},out:{A:[],B:[]},guard:{A:null,B:null},ko:{},gift:{A:{},B:{}},hand:{},log:[]}; CARD=null; SWAP=false; FX=null;
-  for(const p of P) for(let n=0;n<40&&G.team[p].length<N;n++){ G.team[p]=[]; for(let i=0;i<N;i++){const r=reserve(p); if(!r.length) break; G.team[p].push(one(r));} }
-  if(P.some(p=>G.team[p].length<N)){G=null; view(); return;}
-  for(const p of P){G.ko[p]=Math.floor(Math.random()*N); const r=Math.min(2,reserve(other(p)).length); G.hand[p]=["roar","roar","present"].map((c,i)=>i<2&&i>=r?"present":c);}
-  if(typeof countDraw==="function") countDraw("pcbox");
-  view(); sfx("roll");
-  if(!still()){
-    const im=P.flatMap(p=>[...root.querySelectorAll('[data-lane="'+p+'"] .pcs img')].map((x,i)=>({x,p,i}))), t0=Date.now();
-    while(Date.now()-t0<2100&&root.isConnected&&!root.hidden){const stop=Math.max(0,Math.floor((Date.now()-t0-900)/200)); im.forEach(o=>{o.x.src=o.i<stop?BOX[o.p][G.team[o.p][o.i]].src:one(BOX[o.p]).src;}); await wait(70);}
-  }
-  G.ph="guard"; sfx("land"); saveG(); view();
+/* ---------- What the main game asks for ---------- */
+const by={};   // id -> tile
+function register(){ for(const p of P) BOX[p].forEach((t,i)=>{ by[t.id]=t; if(!t.url){const [h,d]=t.src.split(","), b=atob(d), u=new Uint8Array(b.length); for(let k=0;k<b.length;k++) u[k]=b.charCodeAt(k); Object.defineProperty(t,"url",{value:URL.createObjectURL(new Blob([u],{type:h.slice(5,-7)})),enumerable:false});}
+  PCT["-"+t.id]=["#"+(i+1),"#"+(i+1),"#e1dcec url("+t.url+") center/contain no-repeat",0,t.src]; }); }
+const rnd=n=>Math.floor((RNG?RNG():Math.random())*n), one=a=>a[rnd(a.length)];
+const like=(a,b)=>a&&b&&dist(a.f,b.f)<SAME;
+function kindsIn(list){const u=[]; for(const t of list) if(!u.some(x=>like(x,t))) u.push(t); return u.length;}
+const ready=p=>{const b=BOX[p]; if(ready[p+"n"]!==b.length||ready[p+"b"]!==b){ready[p+"n"]=b.length; ready[p+"b"]=b; ready[p]=kindsIn(b)>=6;} return ready[p];};
+// Pokémon that may still join `team` (ids ≤ 0): no picture twice on one team.
+const free=(p,team,no)=>BOX[p].filter(t=>!no.some(n=>n===t.id)&&!team.some(id=>-id===t.id||like(by[-id],t)));
+function team(p,ban){
+  const bt=ban!=null?by[-ban]:null, ok=BOX[p].filter(t=>!bt||(t!==bt&&!like(t,bt)));
+  // Hard rules, "burnt box": the teams of the last 3 rounds sit out, as long as enough others are left.
+  H.pcHot=H.pcHot||{A:[],B:[]}; if(REROLL||RETAKE) H.pcHot[p].shift();
+  const hot=HARD()?H.pcHot[p].flat():[], cool=ok.filter(t=>!hot.includes(t.id)); let src=kindsIn(cool)>=8?cool:kindsIn(ok)>=6?ok:BOX[p], a=[];
+  for(let n=0;n<60&&a.length<6;n++){ a=[]; for(let i=0;i<6;i++){const f=src.filter(t=>!a.some(id=>-id===t.id||like(by[-id],t))); if(!f.length) break; a.push(-one(f).id);} }
+  H.pcHot[p]=[a.map(x=>-x)].concat(H.pcHot[p]).slice(0,3); store(); return a;
 }
-function say(t){G.log.unshift(t);}
-function tap(p,i){       // a slot of p was tapped
-  if(!G||BUSY) return;
-  if(SWAP){ const r=reserve(p); if(!r.length){NOTE=L("กล่องนี้ไม่มีตัวสำรองเหลือแล้ว","No Pokémon left in this box"); view(); return;}
-    G.out[p].push(G.team[p][i]); G.team[p][i]=one(r); SWAP=false; NOTE=""; FX=[p,i,"swap"]; say(["swap",p,i]); sfx("land"); saveG(); view(); return; }
-  if(G.ph==="guard"&&p===G.turn){ G.guard[p]=i; sfx("protect"); say(["guard",p,i]); FX=[p,i,"guard"];
-    if(G.guard[other(p)]==null) G.turn=other(p); else {G.ph="curse"; G.turn=G.first;} saveG(); view(); return; }
-  if(G.ph==="curse"&&CARD!=null&&p===other(G.turn)&&!blocked(p,i)){
-    const me=G.turn, c=G.hand[me].splice(CARD,1)[0]; CARD=null; NOTE="";
-    if(c==="roar"){ G.out[p].push(G.team[p][i]); G.team[p][i]=one(reserve(p)); say(["roar",me,i]); sfx("roar"); }
-    else { const used=Object.values(G.gift[p]); let it,n=0; do{it=one(GENERAL)}while(used.includes(it)&&n++<40); G.gift[p][i]=it; say(["present",me,i,it]); sfx("present"); }
-    FX=[p,i,c]; if(G.hand[p].length) G.turn=p; else if(!G.hand[me].length) G.ph="done"; saveG(); view();
-    if(G.ph==="done") setTimeout(()=>{if(G&&G.ph==="done"&&!root.hidden) sfx("badge");},1300);
-  }
-}
-// Why a card can't go on slot i of p, or "".
-function blocked(p,i,c=CARD!=null?G.hand[G.turn][CARD]:null){
-  if(G.guard[p]===i) return "guard";
-  if(c==="roar"&&!reserve(p).length) return "empty";
-  if(c==="present"&&G.ko[p]===i) return "ko";
-  if(c==="present"&&G.gift[p][i]) return "gift";
-  return "";
+// A replacement for `was` on p's team. Whoever left this round stays out while others are available.
+function draw(p,was){
+  S.pcOut=S.pcOut||{A:[],B:[]}; if(was!=null&&was<0) S.pcOut[p].push(-was);
+  let f=free(p,S.team[p],S.pcOut[p]); if(!f.length) f=free(p,S.team[p],[-was]); return f.length?-one(f).id:was;
 }
 
-/* ---------- Screen ---------- */
+/* ---------- Screens ---------- */
 const css=`
-#pcVeil{display:block;overflow:auto;padding:0;background:var(--bezel) radial-gradient(var(--bezel2) 1.2px,transparent 1.6px) 0 0/14px 14px;color:var(--ink)}
-#pcVeil[hidden]{display:none}
-.pcw{max-width:940px;margin:0 auto;padding:10px 12px 190px;display:grid;gap:12px}
+#pcVeil,#pcSwap{display:block;overflow:auto;padding:0;background:var(--bezel) radial-gradient(var(--bezel2) 1.2px,transparent 1.6px) 0 0/14px 14px;color:var(--ink)}#pcVeil[hidden],#pcSwap[hidden]{display:none}
+.pcw{max-width:940px;margin:0 auto;padding:12px 12px 120px;display:grid;gap:12px}
 .pctop{display:flex;align-items:center;gap:10px;color:#fff}.pctop h2{margin:0;flex:1;font-family:var(--display);font-weight:600;font-size:21px;line-height:1.2}
-.pctop h2 small{display:block;font-family:var(--body);font-weight:400;font-size:13px;color:#cfd6ea}
-.pctop .btn{min-height:44px;color:var(--ink)}
+.pctop h2 small{display:block;font-family:var(--body);font-weight:400;font-size:13px;color:#cfd6ea}.pctop .btn{min-height:44px}
 .pcl{display:grid;gap:12px}@media(min-width:760px){.pcl{grid-template-columns:1fr 1fr}}
-.pclane{background:var(--screen);border:4px solid var(--ink);border-radius:14px;padding:10px;min-width:0}
-.pclane.act{box-shadow:0 0 0 4px var(--yellow)}
-.pch{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-family:var(--display);font-weight:600;font-size:17px}
-.pch img{width:36px;height:36px;border-radius:50%;border:3px solid var(--ink);background:#fff}.pch span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pch em{font-style:normal;font-size:14px;color:var(--muted)}
-.pcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.pcs button{position:relative;display:block;padding:0;border:3px solid var(--ink);border-radius:12px;background:#dcd8ec;box-shadow:0 3px 0 var(--ink);overflow:hidden;aspect-ratio:1/.9;color:var(--ink);font-family:var(--body);cursor:default}
-.pcs img{width:100%;height:100%;object-fit:cover;display:block}
-.pcs button.can{cursor:pointer;outline:3px dashed var(--red);outline-offset:1px}.pcs button.can.own{outline-color:var(--green)}
-.pcs button:focus-visible,.pcbar button:focus-visible{outline:4px solid var(--yellow)}
-.pcs button.no img{opacity:.4}.pcs button.lab img{transform:translateY(-9%) scale(.86)}
-.pct{position:absolute;left:0;right:0;bottom:0;padding:2px 4px;font-size:12px;line-height:1.3;font-weight:700;text-align:center;overflow-wrap:anywhere;color:#fff;background:#1f2638}
-.pct.g{background:#a02d68}.pcg{position:absolute;top:3px;right:3px;font-size:12px;font-weight:700;line-height:1;padding:4px 6px;border-radius:7px;background:#1d7a40;color:#fff}
-.pcs button.guarded{box-shadow:0 0 0 3px var(--green),0 3px 0 3px var(--ink)}
-.pcs button.fx{animation:pcfx .5s ease-out}@keyframes pcfx{0%{transform:scale(.6) rotate(-8deg)}60%{transform:scale(1.08)}100%{transform:none}}
-@media(prefers-reduced-motion:reduce){.pcs button.fx{animation:none}}
-.pcbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:4px solid var(--ink);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
-.pcbar>div{max-width:916px;margin:0 auto;display:grid;gap:8px}.pcbar p{margin:0;font-size:16px;font-weight:600;line-height:1.4}.pcbar p.n{font-size:14px;font-weight:400;color:var(--muted)}
-.pccards{display:flex;gap:8px}.pccards button{flex:1 1 0;min-width:0;min-height:62px;cursor:pointer;text-align:left;padding:6px 9px;border:3px solid var(--ink);border-radius:10px;background:#fff;box-shadow:0 3px 0 var(--ink);font-family:var(--body);font-size:12px;line-height:1.3;color:var(--ink)}
-.pccards b{display:block;font-family:var(--display);font-size:15px}.pccards .on{background:var(--yellow);transform:translateY(-3px)}
-.pcrow{display:flex;flex-wrap:wrap;gap:8px}.pcrow .btn{flex:1 1 120px;min-height:46px}.pcrow .go{background:var(--yellow)}.pcrow .btn:disabled{opacity:.5;cursor:not-allowed}
+.pclane,.pchelp{background:var(--screen);border:4px solid var(--ink);border-radius:14px;padding:12px;min-width:0}.pchelp{font-size:15px;line-height:1.55}.pchelp ol{margin:0;padding-left:22px}
+.pch{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-family:var(--display);font-weight:600;font-size:17px}.pch img{width:36px;height:36px;border-radius:50%;border:3px solid var(--ink);background:#fff}
+.pch span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pch em{font-style:normal;font-size:14px;color:var(--muted)}
+.pcrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.pcrow .btn{flex:1 1 120px;min-height:46px}
 .pcadd{display:block;text-align:center;cursor:pointer;min-height:46px}.pcadd input{position:absolute;opacity:0;width:1px;height:1px}.pcadd:focus-within{outline:4px solid var(--yellow)}
 .pcth{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:4px;max-height:190px;overflow:auto;margin:10px 0}.pcth img{width:100%;border-radius:6px;display:block}
 .pcnote{font-size:14px;line-height:1.5;margin:8px 0 0;color:var(--muted)}.pcnote.bad{color:#a3141f;font-weight:600}
-.pchelp{background:var(--screen);border:4px solid var(--ink);border-radius:14px;padding:12px;font-size:15px;line-height:1.55}.pchelp ol{margin:0;padding-left:22px}
-.pclog{color:#dfe5f5;font-size:14px;line-height:1.55;margin:0;padding:0 4px;list-style:none}`;
-const root=el("div","veil"); root.id="pcVeil"; root.hidden=true; root.setAttribute("role","dialog"); root.setAttribute("aria-modal","true"); root.setAttribute("aria-label","PC Box Clash");
-document.head.append(el("style","",css)); document.body.append(root);
-const face=p=>{const i=new Image(); i.alt=""; i.src=avFile(H.av&&H.av[p]!=null?H.av[p]:p==="A"?0:1); return i;};
-const nm=p=>$("name"+p).value.trim()||L("ผู้เล่น ","Player ")+p;
-function logText(e){const [k,p,i,it]=e, s=L("ช่อง ","slot ")+(i+1);
-  return k==="guard"?"🛡 "+nm(p)+L(" Protect "," protects ")+s : k==="roar"?"📣 "+nm(p)+L(" ใช้ Roar ใส่"," used Roar on ")+s
-    : k==="present"?"🎁 "+nm(p)+L(" ใช้ Present ใส่"," used Present on ")+s+": "+it : "🔁 "+L("เปลี่ยนตัวของ ","Swapped ")+nm(p)+" "+s;}
-function head(){
-  const t=el("div","pctop"), h=el("h2","","PC Box Clash"); h.append(el("small","",L("กล่องใครกล่องมัน แต่คำสาปของเพื่อน","Your box. Your friend's curses.")));
-  t.append(h); if(G&&G.ph!=="spin") t.append(btn("btn",L("กล่อง","Boxes"),()=>{if(G.ph!=="done"&&!confirmLeave()) return; G=null; NOTE=""; saveG(); sfx("back"); view();}));
-  t.append(btn("btn",L("ปิด","Close"),()=>{sfx("close"); show(false);})); return t;
-}
-let LEAVE=0; function confirmLeave(){ if(Date.now()-LEAVE<4000) return true; LEAVE=Date.now(); NOTE=L("กด “กล่อง” อีกครั้งเพื่อทิ้งรอบนี้","Tap “Boxes” again to drop this round"); view(); return false; }
-function laneHead(p,extra){const h=el("div","pch"); h.append(face(p),el("span","",nm(p)),el("em","",extra)); return h;}
-function setup(w){
+.pcbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:4px solid var(--ink);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.pcbar .btn{display:block;width:100%;max-width:916px;margin:0 auto;min-height:50px;background:var(--yellow);font-size:17px}.pcbar .btn:disabled{opacity:.5;cursor:not-allowed}`;
+document.head.append(el("style","",css));
+const mk=(id,label)=>{const d=el("div","veil"); d.id=id; d.hidden=true; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-label",label); document.body.append(d);
+  d.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation(); close(d);}}); return d;};
+const root=mk("pcVeil","PC Box Clash"), swapV=mk("pcSwap","Replace");
+function close(d){ modal(d.id,false); document.body.style.overflow=""; sfx("close"); drawHist(); render(); }
+function show(d){ modal(d.id,true); document.body.style.overflow="hidden"; d.scrollTop=0; }
+const face=p=>{const i=new Image(); i.alt=""; i.src=avFile(avOf(p)); return i;};
+function laneHead(p,extra){const h=el("div","pch"); h.append(face(p),el("span","",pname(p)),el("em","",extra)); return h;}
+function top(d,title,sub){const t=el("div","pctop"), h=el("h2","",title); h.append(el("small","",sub)); t.append(h,btn("btn",L("ปิด","Close"),()=>close(d))); return t;}
+function bar(x,f,dis){const b=el("div","pcbar"), g=btn("btn",x,f); g.id="pcGo"; g.disabled=!!dis; b.append(g); return b;}
+function view(){
+  const w=el("div","pcw"), y=root.scrollTop; w.append(top(root,"PC Box Clash",L("กล่องใครกล่องมัน แต่คำสาปของเพื่อน","Your box. Your friend's curses.")));
   const hp=el("div","pchelp"), ol=el("ol");
   [L("เปิดหน้ากล่องใน Pokémon Champions แล้วแคปหน้าจอ เลื่อนลงแล้วแคปต่อจนครบ","Open your box in Pokémon Champions and take a screenshot. Scroll down and repeat until you have them all."),
-   L("แต่ละฝ่ายใส่ภาพของตัวเอง เลือกหลายภาพพร้อมกันได้","Each side adds their own pictures. You can pick several at once."),
-   L("กดสุ่ม ได้ฝ่ายละ 6 ตัว แล้วสาปกันเลย","Press draw: 6 Pokémon each, then start cursing.")].forEach(x=>ol.append(el("li","",x)));
+   L("แต่ละฝ่ายใส่ภาพของตัวเอง เลือกหลายภาพพร้อมกันได้","Each side adds their own pictures. You can pick several at once.")].forEach(x=>ol.append(el("li","",x)));
   hp.append(ol,el("p","pcnote",L("ภาพเก็บไว้ในเครื่องนี้เท่านั้น ไม่ถูกส่งไปไหน","Pictures stay on this device and are never uploaded."))); w.append(hp);
-  const l=el("div","pcl"); w.append(l);
-  P.forEach(p=>{ const d=el("section","pclane"); d.dataset.lane=p; d.append(laneHead(p,BOX[p].length+L(" ตัว"," Pokémon")));
-    if(BOX[p].length){const t=el("div","pcth"); BOX[p].forEach(x=>{const i=new Image(); i.alt=""; i.src=x.src; t.append(i);}); d.append(t);}
-    const lab=el("label","btn pcadd",BUSY===p?L("กำลังแยกรูป…","Reading…"):BOX[p].length?L("📷 เพิ่มภาพ","📷 Add more"):L("📷 ใส่ภาพกล่อง","📷 Add box screenshots")), inp=el("input"); inp.type="file"; inp.accept="image/*"; inp.multiple=true; inp.disabled=!!BUSY; inp.id="pcFile"+p;
+  const l=el("div","pcl"); w.append(l); const lock=S.phase!=="idle"&&S.phase!=="done";
+  P.forEach(p=>{ const o=other(p), d=el("section","pclane"); d.append(laneHead(p,BOX[p].length+L(" ตัว"," Pokémon")));
+    if(BOX[p].length){const t=el("div","pcth"); BOX[p].forEach(x=>{const i=new Image(); i.alt=""; i.src=x.url; t.append(i);}); d.append(t);}
+    const lab=el("label","btn pcadd",BUSY===p?L("กำลังแยกรูป…","Reading…"):BOX[p].length?L("📷 เพิ่มภาพ","📷 Add more"):L("📷 ใส่ภาพกล่อง","📷 Add box screenshots")), inp=el("input"); inp.type="file"; inp.accept="image/*"; inp.multiple=true; inp.disabled=!!BUSY||lock; inp.id="pcFile"+p;
     inp.addEventListener("change",()=>add(p,[...inp.files])); lab.append(inp); d.append(lab);
-    const r=el("div","pcrow"); r.style.marginTop="8px"; const o=other(p);
-    if(!BOX[p].length&&BOX[o].length) r.append(btn("btn",L("ใช้กล่องเดียวกับ ","Same box as ")+nm(o),()=>{BOX[p]=BOX[o].slice(); saveBox(p); sfx("select"); view();}));
-    if(BOX[p].length) r.append(btn("btn",L("ล้างกล่องนี้","Clear this box"),()=>{BOX[p]=[]; MSG[p]=null; saveBox(p); sfx("back"); view();}));
+    const r=el("div","pcrow");
+    if(!BOX[p].length&&BOX[o].length) r.append(btn("btn",L("ใช้กล่องเดียวกับ ","Same box as ")+pname(o),()=>{BOX[p]=BOX[o].slice(); saveBox(p); register(); sfx("select"); view();}));
+    if(BOX[p].length&&!lock) r.append(btn("btn",L("ล้างกล่องนี้","Clear this box"),()=>{BOX[p]=[]; MSG[p]=null; saveBox(p); sfx("back"); view();}));
     if(r.children.length) d.append(r);
     if(MSG[p]) d.append(el("p","pcnote"+(MSG[p][1]?" bad":""),MSG[p][0]));
     if(BOX[p].length&&!ready(p)) d.append(el("p","pcnote bad",L("ต้องมีอย่างน้อย 6 ตัวที่ไม่ซ้ำกัน","Needs at least 6 different Pokémon")));
     l.append(d); });
-  const b=el("div","pcbar"), i=el("div"), r=el("div","pcrow"), go=btn("btn go",L("🎲 สุ่มทีม","🎲 Draw teams"),draw); go.id="pcDraw"; go.disabled=!ready("A")||!ready("B")||!!BUSY; r.append(go);
-  i.append(el("p","n",go.disabled?L("ใส่ภาพกล่องให้ครบทั้งสองฝ่ายก่อน","Add both boxes first"):L("พร้อมแล้ว ทุกตัวในกล่องมีสิทธิ์ออก","Ready. Every Pokémon in the boxes can come out.")),r); b.append(i); w.append(b);
+  const ok=ready("A")&&ready("B"); w.append(bar(ok?L("กล่องพร้อมแล้ว ✓","Boxes ready ✓"):L("ใส่ภาพกล่องให้ครบทั้งสองฝ่ายก่อน","Add both boxes first"),()=>{close(root); if(S.phase==="idle") openFS();},!ok||!!BUSY));
+  root.replaceChildren(w); root.scrollTop=y;
 }
-const MSG={A:null,B:null};
 async function add(p,files){
-  if(!files.length||BUSY) return; BUSY=p; MSG[p]=null; view(); await wait(30); let add=0,skip=0,bad=0;
+  if(!files.length||BUSY) return; BUSY=p; MSG[p]=null; view(); await wait(30); let add=0,skip=0,bad=0; BOX[p]=BOX[p].slice();
   for(const f of files){ try{const rows=await cut(f); if(!rows.length) bad++; else {const r=addRows(BOX[p],rows); add+=r.add; skip+=r.skip;}}catch(e){bad++;} await wait(0); }
   BUSY=""; const t=[]; if(add) t.push(L("เพิ่ม "+add+" ตัว","Added "+add)); if(skip) t.push(L("ข้าม "+skip+" ตัวที่อยู่ในแถวซ้ำ","skipped "+skip+" in repeated rows"));
   if(bad) t.push(L(bad+" ภาพหากล่องไม่เจอ ใช้ภาพแคปเต็มจอที่ไม่ครอปหรือย่อ",bad+" picture(s) had no box. Use full, uncropped screenshots."));
-  MSG[p]=[t.join(" · "),bad>0]; await saveBox(p); sfx(add?"catch":"back"); view();
+  MSG[p]=[t.join(" · "),bad>0]; register(); await saveBox(p); sfx(add?"catch":"back"); view();
 }
-function play(w){
-  const l=el("div","pcl"); w.append(l); const cur=G.ph==="curse"&&CARD!=null;
-  P.forEach(p=>{ const act=(G.ph==="guard"||G.ph==="curse")&&G.turn===p, d=el("section","pclane"+(act?" act":"")); d.dataset.lane=p; d.append(laneHead(p,L("ชนะ ","Wins ")+SCORE[p]));
-    const s=el("div","pcs"); G.team[p].forEach((x,i)=>{
-      const own=G.ph==="guard"&&G.turn===p, aim=cur&&G.turn!==p, bl=aim?blocked(p,i):"", can=G.ph!=="spin"&&(SWAP||own||(aim&&!bl));
-      const b=btn((can?"can":"")+(own?" own":"")+(aim&&bl?" no":"")+(G.guard[p]===i?" guarded":"")+(G.ph!=="spin"&&(G.ko[p]===i||G.gift[p][i])?" lab":"")+(FX&&FX[0]===p&&FX[1]===i?" fx":""),null,()=>tap(p,i)); b.disabled=!can;
-      const im=new Image(); im.alt=""; im.src=BOX[p][x].src; b.append(im); const on=G.ph!=="spin";
-      if(on&&G.guard[p]===i) b.append(el("span","pcg","🛡"));
-      if(on&&G.ko[p]===i) b.append(el("span","pct",L("ห้ามถือไอเทม","No item"))); else if(G.gift[p][i]) b.append(el("span","pct g","🎁 "+G.gift[p][i]));
-      b.setAttribute("aria-label",nm(p)+" "+L("ช่อง ","slot ")+(i+1)+(G.ko[p]===i?" Knock Off":"")+(G.gift[p][i]?" "+G.gift[p][i]:"")+(G.guard[p]===i?" Protect":"")); s.append(b); });
-    d.append(s); l.append(d); });
-  if(G.log.length){const u=el("ul","pclog"); G.log.slice(0,8).forEach(e=>u.append(el("li","",logText(e)))); w.append(u);}
-  const b=el("div","pcbar"), i=el("div"); b.append(i); w.append(b); const me=nm(G.turn), op=nm(other(G.turn)), msg=el("p"); msg.setAttribute("aria-live","polite"); i.append(msg);
-  if(G.ph==="spin"){msg.textContent=L("กำลังสุ่ม…","Drawing…"); return;}
-  if(SWAP){ msg.textContent=L("แตะตัวที่ซ้ำหรือใช้ลงแข่งไม่ได้ เพื่อสุ่มตัวใหม่","Tap a Pokémon you can't use to redraw it"); const r=el("div","pcrow"); r.append(btn("btn",L("ยกเลิก","Cancel"),()=>{SWAP=false; view();})); i.append(r); return; }
-  const sw=()=>btn("btn",L("🔁 ตัวซ้ำ / ใช้ไม่ได้","🔁 Can't use one"),()=>{SWAP=true; CARD=null; NOTE=""; view();});
-  if(G.ph==="guard"){ msg.textContent="🛡 "+me+L(": เลือก Protect ช่องของตัวเอง 1 ช่อง",": protect 1 of your own slots"); i.append(el("p","n",NOTE||L("ช่องนี้จะโดนการ์ดของอีกฝ่ายไม่ได้","Your rival's cards can't touch it"))); const r=el("div","pcrow"); r.append(sw()); i.append(r); }
-  else if(G.ph==="curse"){
-    msg.textContent=CARD==null?me+L(": เลือกการ์ดสาป ",": pick a curse for ")+op:L("แตะช่องของ "+op+" ที่จะสาป","Tap the slot of "+op+" to curse"); if(NOTE) i.append(el("p","n",NOTE));
-    const c=el("div","pccards"); G.hand[G.turn].forEach((k,j)=>{const x=CARDS[k], q=btn(CARD===j?"on":"",null,()=>{CARD=CARD===j?null:j; NOTE=""; sfx("select"); view();}); q.append(el("b","",x[0]+" "+x[1]),el("span","",L(x[2][0],x[2][1]))); q.setAttribute("aria-pressed",CARD===j?"true":"false"); c.append(q);}); i.append(c);
-    const r=el("div","pcrow");
-    if(CARD!=null&&!G.team[other(G.turn)].some((_,j)=>!blocked(other(G.turn),j))) r.append(btn("btn go",L("ใช้ใบนี้ไม่ได้ · ข้าม","No target · skip"),()=>{const m=G.turn; G.hand[m].splice(CARD,1); CARD=null; if(G.hand[other(m)].length) G.turn=other(m); else if(!G.hand[m].length) G.ph="done"; saveG(); view();}));
-    if(r.children.length) i.append(r); }
-  else { msg.textContent=G.won?"🏆 "+nm(G.won)+L(" ชนะ!"," wins!"):L("จัดทีมตามนี้ แล้วไปแข่งในเกมได้เลย","Build these teams and go battle!"); if(!G.won) i.append(el("p","n",L("แข่งจบแล้วกลับมากดว่าใครชนะ","Come back and tap the winner")));
-    const r=el("div","pcrow"); if(!G.won){ P.forEach(p=>{r.append(btn("btn",nm(p)+L(" ชนะ"," won"),()=>{G.won=p; SCORE[p]++; saveG(); sfx("win"); view();}));}); r.append(sw()); }
-    r.append(btn("btn go",L("🎲 สุ่มใหม่","🎲 Draw again"),draw)); i.append(r); }
+// After the curses: replace a Pokémon that can't be used (a second form of one species, or not allowed). Its slot keeps its curses.
+function swap(){
+  const w=el("div","pcw"); w.append(top(swapV,L("เปลี่ยนตัวที่ใช้ไม่ได้","Replace one you can't use"),L("แตะตัวที่ซ้ำชนิดหรือลงแข่งไม่ได้ คำสาปในช่องยังอยู่","Tap a repeat or an illegal one. The slot keeps its curses.")));
+  const l=el("div","pcl"); w.append(l);
+  P.forEach(p=>{const d=el("section","pclane"), g=el("div","sgrid"); d.append(laneHead(p,""),g);
+    S.team[p].forEach((t,i)=>g.append(slotBtn(p,i,false,false,()=>{ saveUndo(); const n=draw(p,t); if(n===t){toast(L("กล่องนี้ไม่มีตัวสำรองเหลือแล้ว","No Pokémon left in this box")); return;}
+      S.team[p][i]=n; addLog(p,L("🔁 เปลี่ยนตัวช่อง "+(i+1)+": "+tn(t)+" → "+tn(n),"🔁 Replaced slot "+(i+1)+": "+tn(t)+" → "+tn(n))); render(); bump(els[p][i]); sfx("land"); swap(); }))); l.append(d);});
+  const y=swapV.scrollTop; w.append(bar(L("เสร็จแล้ว ✓","Done ✓"),()=>close(swapV))); swapV.replaceChildren(w); if(swapV.hidden) show(swapV); else swapV.scrollTop=y;
 }
-function view(){ const y=root.scrollTop, w=el("div","pcw"); w.append(head()); G?play(w):setup(w); root.replaceChildren(w); root.scrollTop=y; FX=null;
-  const b=w.querySelector(".pcbar"); if(b){ w.style.paddingBottom=b.offsetHeight+18+"px"; root.style.scrollPaddingBottom=b.offsetHeight+14+"px"; }
-  // On a phone, bring the team being acted on above the bar.
-  const f=G&&(G.ph==="guard"?G.turn:G.ph==="curse"?(CARD!=null?other(G.turn):null):null), t=f&&w.querySelector('[data-lane="'+f+'"]'); if(t) t.scrollIntoView({block:"nearest",behavior:still()?"auto":"smooth"}); }
-function show(on){ modal("pcVeil",on); PCBOX.open=on; document.body.style.overflow=on?"hidden":""; if(on) view(); }
-root.addEventListener("keydown",e=>{ if(e.key==="Escape"){e.stopPropagation(); show(false);} });
-let boot=null;
-const PCBOX=window.PCBOX={open:false,get phase(){return G?G.ph:"setup"},cut,start(){ return boot=boot||loadBox().then(()=>{ try{const j=JSON.parse(localStorage.getItem("choicePC")||"null"); if(j){SCORE=j.score||SCORE; FIRST=j.first||FIRST; if(j.G&&P.every(p=>j.G.team[p].every(i=>BOX[p][i]))) G=j.G;}}catch(e){} }),
-  boot.then(()=>{if(ready("A")&&ready("B")){}else if(G) G=null; show(true);}); },
-  _t:{BOX,get G(){return G},reserve,tap,draw,kinds}};
+// The shared screens say "type"; while this mode is on, reword what they write.
+const fix=n=>{ if(n.nodeType===3){const a=n.nodeValue, b=pcText(a); if(a!==b) n.nodeValue=b;} else if(n.nodeType===1) n.childNodes.forEach(fix); };
+const mo=new MutationObserver(ms=>{ if(PCB()) ms.forEach(m=>{ if(m.type==="characterData") fix(m.target); else m.addedNodes.forEach(fix); }); });
+["rvVeil","cmdVeil","steps","cmpBar","lanes","verdict","slotTip","hlBox","tradeVeil","fsVeil"].forEach(id=>{const e=$(id); if(e){ mo.observe(e,{childList:true,subtree:true,characterData:true}); if(PCB()) fix(e);}});
+window.PCBOX={ready,team,draw,swap,any:p=>-one(BOX[p]).id,ids:p=>BOX[p].map(t=>-t.id),open(){view(); show(root);},BOX,
+  boot:loadBox().then(()=>{ for(const p of P) BOX[p].forEach(t=>{if(!t.id) t.id=newId();}); register(); })};
 })();

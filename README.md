@@ -41,7 +41,7 @@ The scripts cover Ranked result logic and mode transitions. To try local play, r
 ## Architecture
 
 - `index.html`: existing game, UI, local persistence and V2 ranked interface.
-- `pc.js`: PC Box Clash, loaded on first use. Cuts the players' own box screenshots into tiles in the browser; pictures stay in IndexedDB and are never uploaded.
+- `pc.js`: box side of PC Box Clash, loaded on first use. Cuts box screenshots into single Pokémon in the browser (IndexedDB, never uploaded); the round runs in the main engine, where each Pokémon is a negative "type" (`PCT`).
 - `api/room.js`: Link Battle rooms using Upstash Redis.
 - `api/stats.js`: aggregate counts using Upstash Redis.
 - `api/plays.js` + `owner.html`: anonymous daily play log, readable only with the owner's key (its SHA-256 is in the code, the key is not).
