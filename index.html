@@ -1149,7 +1149,7 @@ body.ovmode>*:not(#ovRoot){display:none!important}
         <button id="resetTop" class="btn resetbtn" type="button" hidden>🔄 เริ่มใหม่</button>
         <button id="linkBtn" class="btn linkbtn" type="button">🔗 Link Battle</button>
         <button id="undo" class="btn" type="button" disabled hidden>ย้อนกลับ 1 ขั้น</button>
-        <div hidden><select id="mode"><option value="cursed">Cursed Draft</option><option value="double">Double Cursed</option><option value="shadow">Shadow Draft</option><option value="chaos">Wild Field</option><option value="box">Delibird's Gift Sack</option><option value="color">Color Draft</option><option value="gym">Gym Leader</option><option value="pc">PC Box Clash</option></select>
+        <div hidden><select id="mode"><option value="cursed">Cursed Draft</option><option value="double">Double Cursed</option><option value="shadow">Shadow Draft</option><option value="chaos">Wild Field</option><option value="box">Delibird's Gift Sack</option><option value="color">Color Draft</option><option value="gym">Gym Leader</option><option value="pc">PC Box Draft</option></select>
           <select id="series"><option value="bo1">แมตช์เดียว</option><option value="bo3">Best of 3</option><option value="koth">King of the Hill</option><option value="tour">Tournament</option></select></div>
       </div>
     </div>
@@ -1560,7 +1560,7 @@ const TYPES0=[
  ["บิน","Flying","#A98FF3",0],["พลังจิต","Psychic","#F95587",0],["แมลง","Bug","#A6B91A",0],
  ["หิน","Rock","#B6A136",0],["ผี","Ghost","#735797",1],["มังกร","Dragon","#6F35FC",1],
  ["ความมืด","Dark","#705746",1],["เหล็ก","Steel","#B7B7CE",0],["แฟรี่","Fairy","#D685AD",0]];
-// PC Box Clash: every Pokémon in the players' boxes acts as its own "type". Its number is negative (‑id), so the 18 real types,
+// PC Box Draft: every Pokémon in the players' boxes acts as its own "type". Its number is negative (‑id), so the 18 real types,
 // their count and every loop over them stay as they are. PCT holds [name, name, css background, 0, picture] for each one (filled by /pc.js).
 const PCT={}, PC_NONE=["#?","#?","#cfc9e2",0,null];
 const TYPES=new Proxy(TYPES0,{get:(o,k)=>typeof k==="string"&&k[0]==="-"?PCT[k]||PC_NONE:o[k]});
@@ -1774,8 +1774,8 @@ const HARDINFO={
 // The mode picker: one list from easiest to hardest. Tap a row to pick it (it opens its full description);
 // series and hard rules live in a folded "more options" section so a first-timer only has to pick and press start.
 const MODEORDER=["cursed","pc","shadow","gym","color","box","chaos","double"];
-// PC Box Clash: the box manager (pictures → Pokémon, storage, draws) is /pc.js, loaded when the mode is first picked. The round itself runs in this engine.
-MODEINFO.pc={n:"PC Box Clash",lv:1,s:["แคปกล่องของตัวเอง สุ่ม 6 ตัวจริง แล้วสาปกัน","Draw 6 real Pokémon from your own box, then curse each other"],
+// PC Box Draft: the box manager (pictures → Pokémon, storage, draws) is /pc.js, loaded when the mode is first picked. The round itself runs in this engine.
+MODEINFO.pc={n:"PC Box Draft",lv:1,s:["แคปกล่องของตัวเอง สุ่ม 6 ตัวจริง แล้วสาปกัน","Draw 6 real Pokémon from your own box, then curse each other"],
   d:["แต่ละฝ่ายใส่ภาพแคปกล่องจาก Pokémon Champions ระบบแยกเป็นรายตัวแล้วสุ่มฝ่ายละ 6 ตัว สาปกันด้วยการ์ดแบบลับเหมือนโหมดหลัก แต่การ์ดเล็งทีละตัว จบแล้วเอาทีมไปแข่งได้เลย · แบนตัวในกล่องอีกฝ่ายได้ 1 ตัว · เล่น 2 คนบนเครื่องเดียว","Each side adds screenshots of their Pokémon Champions box and draws 6 of those Pokémon. Secret commands work like the main mode, but cards aim at one Pokémon. Then battle with those teams. You may ban 1 Pokémon from the other box. 2 players, one device."]};
 HARDINFO.pc=["กล่องร้อน: ตัวที่ลงทีมไปแล้วจะไม่ออกอีกใน 3 รอบถัดไป","Burnt box: a Pokémon that was on a team won't be drawn again for the next 3 rounds"];
 // Cards that read differently when they aim at one Pokémon instead of a type.
@@ -1788,7 +1788,7 @@ const cLong=c=>PCB()&&PCCARD[c]?L(PCCARD[c][0],PCCARD[c][1]):L(CARDS[c].th,CARDS
 const pcReady=()=>!!window.PCBOX&&P.every(p=>PCBOX.ready(p));
 function pcLoad(then){ if(window.PCBOX) return PCBOX.boot.then(()=>then&&then());
   if(pcLoad.t){ if(then) pcLoad.q.push(then); return; } pcLoad.q=then?[then]:[];
-  const t=pcLoad.t=document.createElement("script"); t.src="/pc.js?v=2"; t.onload=()=>PCBOX.boot.then(()=>pcLoad.q.forEach(f=>f()));
+  const t=pcLoad.t=document.createElement("script"); t.src="/pc.js?v=3"; t.onload=()=>PCBOX.boot.then(()=>pcLoad.q.forEach(f=>f()));
   t.onerror=()=>{t.remove(); pcLoad.t=null; toast(L("โหลดโหมดไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่","Couldn't load the mode. Check your connection and try again"));}; document.head.append(t); }
 const openBoxes=()=>pcLoad(()=>PCBOX.open());
 // A new Pokémon (or type) for slot owner q, never the one that was there.
@@ -1801,7 +1801,7 @@ function renderModes(){
   $("modeTitle").textContent=L("เลือกโหมด","Choose a mode");
   $("modeNote").textContent=can?L("แตะ 1 โหมด แล้วกดเริ่ม","Tap a mode, then start"):L("กำลังเล่นอยู่ เปลี่ยนโหมดได้ตอนจบรอบ","A round is in progress. Switch modes when it ends.");
   const gr=renderModes.gr||(renderModes.gr=$("gymRow")), g=$("modeGrid"); g.textContent=""; 
-  MODEORDER.forEach(k=>{
+  MODEORDER.slice().sort((a,b)=>MODEINFO[a].lv-MODEINFO[b].lv).forEach(k=>{   // easiest first, by Poké Ball rating
     if(k==="pc"&&NET.on) return;   // the pictures stay on one device
     if(H.solo&&!NET.on&&!SOLOMODES.includes(k)) return;   // solo lists only the modes it supports
     const m=MODEINFO[k], sel=H.mode===k, b=document.createElement("button"); b.type="button"; b.className="moderow m-"+k+(sel?" sel":""); b.disabled=!can;
@@ -2610,7 +2610,7 @@ function rollItems(auto){
   S.flash=(auto&&S.flash?S.flash+" ":"")+L("สุ่มไอเทมแล้ว! ต้องใช้ตามนี้ แลกได้แค่ที่ตลาดแลกของ","Items drawn! Use exactly these; the only way to swap is the trade market.");
   render(); P.forEach(p=>els[p].forEach(bump)); sfx("items");
 }
-const MODES={cursed:"CURSED DRAFT",shadow:"SHADOW DRAFT",double:"DOUBLE CURSED",chaos:"WILD FIELD",box:"GIFT SACK",color:"COLOR DRAFT",gym:"GYM LEADER",pc:"PC BOX CLASH"};
+const MODES={cursed:"CURSED DRAFT",shadow:"SHADOW DRAFT",double:"DOUBLE CURSED",chaos:"WILD FIELD",box:"GIFT SACK",color:"COLOR DRAFT",gym:"GYM LEADER",pc:"PC BOX DRAFT"};
 function resetCompletedRound(){
   if(S.phase!=="done") return;
   archive(); stopTimer(); U=null; S=fresh(S.round);
@@ -6007,7 +6007,7 @@ rkReady=true;
 /* ================= Creator tools =================
    Seeds (every draw has a team code), dramatic reveal, recording mode, OBS overlay, Shorts recorder. */
 const STREAM=()=>document.body.classList.contains("stream");
-const DRAMA=()=>!still()&&(!!H.drama||STREAM()||PCB());   // PC Box Clash always reveals one Pokémon at a time
+const DRAMA=()=>!still()&&(!!H.drama||STREAM()||PCB());   // PC Box Draft always reveals one Pokémon at a time
 function slam(el,last){el.classList.remove("slam","slamx"); void el.offsetWidth; el.classList.add(last?"slamx":"slam"); el.classList.add("landed"); setTimeout(()=>el.classList.remove("slam","slamx"),900);}
 // Drum roll between landings, a thump on each landing and a fanfare at the end. times are in ms from now.
 function dramaSound(times,force,thumps){

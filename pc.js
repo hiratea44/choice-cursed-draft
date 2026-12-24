@@ -1,4 +1,4 @@
-/* PC Box Clash, box side: turns screenshots of a Pokémon Champions box into single Pokémon, keeps both boxes in this browser
+/* PC Box Draft, box side: turns screenshots of a Pokémon Champions box into single Pokémon, keeps both boxes in this browser
    (IndexedDB, never uploaded), and hands the main game random Pokémon as picture "types" (see PCT in index.html).
    The round itself (Future Sight, secret commands, reveal scenes, series, share card) runs in the main engine. */
 (()=>{
@@ -109,7 +109,7 @@ const css=`
 document.head.append(el("style","",css));
 const mk=(id,label)=>{const d=el("div","veil"); d.id=id; d.hidden=true; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-label",label); document.body.append(d);
   d.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation(); close(d);}}); return d;};
-const root=mk("pcVeil","PC Box Clash"), swapV=mk("pcSwap","Replace");
+const root=mk("pcVeil","PC Box Draft"), swapV=mk("pcSwap","Replace");
 function close(d){ modal(d.id,false); document.body.style.overflow=""; sfx("close"); drawHist(); render(); }
 function show(d){ modal(d.id,true); document.body.style.overflow="hidden"; d.scrollTop=0; }
 const face=p=>{const i=new Image(); i.alt=""; i.src=avFile(avOf(p)); return i;};
@@ -117,7 +117,7 @@ function laneHead(p,extra){const h=el("div","pch"); h.append(face(p),el("span","
 function top(d,title,sub){const t=el("div","pctop"), h=el("h2","",title); h.append(el("small","",sub)); t.append(h,btn("btn",L("ปิด","Close"),()=>close(d))); return t;}
 function bar(x,f,dis){const b=el("div","pcbar"), g=btn("btn",x,f); g.id="pcGo"; g.disabled=!!dis; b.append(g); return b;}
 function view(){
-  const w=el("div","pcw"), y=root.scrollTop; w.append(top(root,"PC Box Clash",L("กล่องใครกล่องมัน แต่คำสาปของเพื่อน","Your box. Your friend's curses.")));
+  const w=el("div","pcw"), y=root.scrollTop; w.append(top(root,"PC Box Draft",L("กล่องใครกล่องมัน แต่คำสาปของเพื่อน","Your box. Your friend's curses.")));
   const hp=el("div","pchelp"), ol=el("ol");
   [L("เปิดหน้ากล่องใน Pokémon Champions แล้วแคปหน้าจอ เลื่อนลงแล้วแคปต่อจนครบ","Open your box in Pokémon Champions and take a screenshot. Scroll down and repeat until you have them all."),
    L("แต่ละฝ่ายใส่ภาพของตัวเอง เลือกหลายภาพพร้อมกันได้","Each side adds their own pictures. You can pick several at once.")].forEach(x=>ol.append(el("li","",x)));

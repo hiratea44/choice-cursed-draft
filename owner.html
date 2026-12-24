@@ -32,7 +32,7 @@ time{font-variant-numeric:tabular-nums;font-weight:600}.tag{font-family:ui-monos
 <section class="card"><label><input type="checkbox" id="own"><span>ไม่นับเครื่องนี้ (เครื่องของฉัน)<br><span class="mut">มีผลเฉพาะเบราว์เซอร์นี้ ถ้าเล่นจากเครื่องหรือแอปอื่นด้วย ให้เปิดหน้านี้ที่นั่นอีกครั้ง</span></span></label>
 <p class="mut">รหัส 5 ตัวแทนเครื่องหนึ่งเครื่อง เปลี่ยนใหม่ทุกวัน ระบบไม่เก็บชื่อ ที่อยู่ IP หรือทีม จึงบอกไม่ได้ว่าเป็นใคร ข้อมูลเก็บ 40 วัน</p></section>
 </main><script>
-const $=i=>document.getElementById(i), M={cursed:"Cursed Draft",calamity:"Double Cursed",safari:"Safari",mirror:"Mirror",chaos:"Wild Field",shadow:"Shadow Draft",box:"Gift Sack",gym:"Gym Clash",color:"Color Draft",pcbox:"PC Box Clash"},
+const $=i=>document.getElementById(i), M={cursed:"Cursed Draft",calamity:"Double Cursed",safari:"Safari",mirror:"Mirror",chaos:"Wild Field",shadow:"Shadow Draft",box:"Gift Sack",gym:"Gym Clash",color:"Color Draft",pcbox:"PC Box Draft"},
  K={quick:"คนเดียว สุ่มทีมไปลงแรงค์",jinx:"คนเดียว เจอมาดามจิงซ์",two:"2 คน เครื่องเดียว",link:"Link Battle คนละเครื่อง"}, E={open:"เข้าเว็บ",room:"สร้างห้อง Link Battle",join:"เข้าห้อง Link Battle"};
 let key=decodeURIComponent(location.hash.slice(1)), day=null, today=null, N=30, rows=[];
 try{ if(key) localStorage.setItem("choiceOwnerKey",key); else key=localStorage.getItem("choiceOwnerKey")||"";
