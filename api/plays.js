@@ -10,7 +10,7 @@ const OWNER = "50c7c76d98f07c445d81e78c5d0fe67a01f8d74f2679d4e1e2287c1783b39c0a"
 const PRE = process.env.VERCEL_ENV === "preview" ? "plays:preview:" : "plays:";   // try-outs on a Preview stay out of the real numbers
 const TTL = 60 * 60 * 24 * 40, MAX = 20000;
 const EV = ["open", "draw", "room", "join"], KIND = ["quick", "jinx", "two", "link"];
-const MODES = ["cursed", "calamity", "safari", "mirror", "chaos", "shadow", "box", "gym", "color"];
+const MODES = ["cursed", "calamity", "safari", "mirror", "chaos", "shadow", "box", "gym", "color", "pcbox"];
 const sha = s => createHash("sha256").update(s).digest("hex");
 const thai = () => new Date(Date.now() + 7 * 3600e3).toISOString();
 

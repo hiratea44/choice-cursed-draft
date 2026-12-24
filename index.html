@@ -571,6 +571,7 @@ body.mode-blind .steps .st.cur{background:#ffcf9a}
 .modemore .serrow{padding:10px 12px}
 .modefoot{position:sticky;bottom:-26px;margin:0 -20px -26px;padding:10px 20px 16px;width:calc(100% + 40px);background:linear-gradient(transparent,var(--screen,#f6f1e1) 30%);display:flex;justify-content:center}
 .modefoot #modeGo{width:100%;max-width:340px}
+.m-pc{--mb:#8f86e0}
 .modecard{cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--ink);font-family:var(--body);font-size:13px;line-height:1.4}
 .modecard b{font-family:var(--display);font-weight:600;font-size:18px}
 .modecard em{font-style:normal;font-family:var(--display);font-size:12px;padding:0 8px;border-radius:99px;border:2px solid var(--ink);background:var(--screen2)}
@@ -1754,21 +1755,30 @@ const HARDINFO={
 // The mode picker: one list from easiest to hardest. Tap a row to pick it (it opens its full description);
 // series and hard rules live in a folded "more options" section so a first-timer only has to pick and press start.
 const MODEORDER=["cursed","shadow","gym","color","box","chaos","double"];
+// PC Box Clash lives on its own screen in /pc.js (loaded on first use): teams are pictures cut from the players' own box screenshots.
+let PCSEL=false;
+const PCINFO={n:"PC Box Clash",lv:0,s:["แคปกล่องโปเกมอนของตัวเอง สุ่ม 6 ตัว แล้วสาปกันสดๆ","Draw 6 from screenshots of your own box, then curse live"],
+  d:["แต่ละฝ่ายใส่ภาพแคปกล่องของตัวเองจาก Pokémon Champions ระบบแยกเป็นรายตัวแล้วสุ่มฝ่ายละ 6 ตัว ผลัดกันสาปทีละช่อง จบแล้วเอาทีมไปแข่งได้เลย · เล่น 2 คนบนเครื่องเดียว","Each side adds screenshots of their own Pokémon Champions box. The game cuts them up, draws 6 each, and you take turns cursing slots. Then battle with those teams. 2 players, one device."]};
+function openPC(){
+  if(window.PCBOX) return PCBOX.start();
+  const t=document.createElement("script"); t.src="/pc.js?v=1"; t.onload=()=>PCBOX.start(); t.onerror=()=>{t.remove(); toast(L("โหลดโหมดไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่","Couldn't load the mode. Check your connection and try again"));}; document.head.append(t);
+}
 const DIFF=[["ง่าย","Easy"],["กลาง","Medium"],["ยาก","Hard"]];
 const SERNAME={bo1:["แมตช์เดียว","Single match"],bo3:["Best of 3","Best of 3"],koth:["👑 King of the Hill","👑 King of the Hill"],tour:["🏆 ทัวร์นาเมนต์","🏆 Tournament"]};
 function renderModes(){
   const can=S.phase==="idle"||S.phase==="done";
   $("modeTitle").textContent=L("เลือกโหมด","Choose a mode");
   $("modeNote").textContent=can?L("แตะ 1 โหมด แล้วกดเริ่ม","Tap a mode, then start"):L("กำลังเล่นอยู่ เปลี่ยนโหมดได้ตอนจบรอบ","A round is in progress. Switch modes when it ends.");
-  const gr=renderModes.gr||(renderModes.gr=$("gymRow")), g=$("modeGrid"); g.textContent="";
-  MODEORDER.forEach(k=>{
+  const gr=renderModes.gr||(renderModes.gr=$("gymRow")), g=$("modeGrid"); g.textContent=""; if(H.solo||NET.on) PCSEL=false;
+  [...MODEORDER.slice(0,1),"pc",...MODEORDER.slice(1)].forEach(k=>{
+    if(k==="pc"&&(H.solo||NET.on)) return;
     if(H.solo&&!NET.on&&!SOLOMODES.includes(k)) return;   // solo lists only the modes it supports
-    const m=MODEINFO[k], sel=H.mode===k, b=document.createElement("button"); b.type="button"; b.className="moderow m-"+k+(sel?" sel":""); b.disabled=!can;
+    const m=k==="pc"?PCINFO:MODEINFO[k], sel=k==="pc"?PCSEL:H.mode===k&&!PCSEL, b=document.createElement("button"); b.type="button"; b.className="moderow m-"+k+(sel?" sel":""); b.disabled=!can;
     b.setAttribute("aria-pressed",sel?"true":"false");
     b.innerHTML='<i class="mball"></i><span class="mtx"><b>'+m.n+(k==="cursed"?' <small class="mrec">⭐ '+L("แนะนำครั้งแรก","First time? Start here")+'</small>':"")+'</b>'
       +(sel?'<span class="mfull">'+L(m.d[0],m.d[1])+'</span>':'<span>'+L(m.s[0],m.s[1])+'</span>')+'</span><em class="mdiff" title="'+L("ระดับ: ","Difficulty: ")+L(DIFF[m.lv][0],DIFF[m.lv][1])+'">'
       +[0,1,2].map(j=>'<i class="dball'+(j<=m.lv?" on":"")+'"></i>').join("")+'<span class="sr">'+L("ระดับ ","Difficulty ")+L(DIFF[m.lv][0],DIFF[m.lv][1])+'</span></em>';
-    b.addEventListener("click",()=>{setMode(k); renderModes(); sfx("select");}); g.appendChild(b);
+    b.addEventListener("click",()=>{PCSEL=k==="pc"; if(!PCSEL) setMode(k); renderModes(); sfx("select");}); g.appendChild(b);
     if(k==="gym") g.appendChild(gr);
   });
   $("soloOff").textContent=L("👥 เล่น 2 คน","👥 2 players"); $("soloOn").textContent=L("🧍 เล่นคนเดียว","🧍 Solo");
@@ -1793,7 +1803,7 @@ function renderModes(){
   ["bo1","bo3","koth","tour"].forEach(v=>{
     const b=document.createElement("button"); b.type="button"; b.className="btn"+(H.series===v?" on":""); b.textContent=L(SERNAME[v][0],SERNAME[v][1]); b.disabled=!can||(!!H.solo&&(v==="koth"||v==="tour"));
     b.addEventListener("click",()=>{setSeries(v); renderModes(); sfx("select"); if(v==="tour"&&(!H.tour||H.tour.champ)) openTour2(true);}); sb.appendChild(b);});
-  gr.hidden=H.mode!=="gym";
+  gr.hidden=H.mode!=="gym"||PCSEL;
   if(H.mode==="gym"){gr.querySelector("#gymRowL").textContent=L("🏟 รูปแบบยิม","🏟 Gym format"); const gb=gr.querySelector("#gymBtns"); gb.textContent="";
     [["rotate","🔄 Gym Rotation"],["clash","⚔ Gym Clash"]].forEach(([v,nm])=>{const b=document.createElement("button"); b.type="button"; b.className="btn"+(gymRule()===v?" on":""); b.textContent=nm; b.disabled=!can;
       b.addEventListener("click",()=>{if(gymRule()!==v){H.gymRule=v; H.gymChamp=null; H.gymStreak=0; store(); render();} renderModes(); sfx("select");}); gb.appendChild(b);});
@@ -1810,7 +1820,7 @@ function renderModes(){
     +Object.keys(HEXES).map(k=>hexName(k)+" ("+L(HEXES[k][2][0],HEXES[k][2][1])+")").join(" · ")+(COLOR()?L(" · Color Draft ไม่มีการ์ด จึงใช้ไม่ได้"," · Not in Color Draft (no cards)"):"");
   $("modeMoreL").textContent=L("⚙ ตัวเลือกเพิ่มเติม","⚙ More options");
   $("modeMoreV").textContent=L(SERNAME[H.series][0],SERNAME[H.series][1])+" · "+(H.hard?L("💀 กติกาโหด","💀 Hard rules"):L("กติกาปกติ","Normal rules"))+(H.hex?" · 🎯 Hex":"");
-  $("modeGo").textContent=L("เริ่ม ","Start ")+MODEINFO[H.mode].n+" ✓";
+  $("modeGo").textContent=L("เริ่ม ","Start ")+(PCSEL?PCINFO:MODEINFO[H.mode]).n+" ✓"; $("modeMore").hidden=PCSEL;
 }
 /* ---------- First-time tour ---------- */
 const TOUR=[
@@ -1833,7 +1843,7 @@ function renderTour(){
 }
 function openTour(){tourK=0; renderTour(); modal("tourVeil",true); $("tourNext").focus();}
 function closeTour(){H.seenTour=true; store(); modal("tourVeil",false);}
-function openModes(){renderModes(); modal("modeVeil",true); $("modeGo").focus();}
+function openModes(){PCSEL=false; renderModes(); modal("modeVeil",true); $("modeGo").focus();}
 const DECKINFO=[
  [["คำสาปประจำรอบ","Every round"],[["ko","Knock Off",["ถือได้อย่างเดียวคือความหวัง","The only thing you can hold is hope."],["สุ่ม 1 ธาตุทุกรอบ ช่องที่เป็นธาตุนั้นห้ามถือไอเทม","One type each round: those slots can't hold items."],""]]],
  [["การ์ดเล็งศัตรู","Enemy-target cards"],[
@@ -3164,7 +3174,7 @@ $("mMode").addEventListener("click",()=>{modal("menuVeil",false); openModes(); s
 $("mLink").addEventListener("click",()=>{modal("menuVeil",false); openLobby();});
 
 /* ---------- Command wizard: one big step at a time ---------- */
-const anyVeil=()=>["avVeil","achVeil","bbVeil","titleVeil","gymVeil","resetVeil","lobbyVeil","colorVeil","tourVeil2","trophyVeil","tradeVeil","fieldVeil","tourVeil","menuVeil","modeVeil","rvVeil","veil","teraVeil","chartVeil","imgVeil","fsVeil","cmdVeil","studioVeil","shortsVeil","trVeil"].some(id=>$(id)&&!$(id).hidden);
+const anyVeil=()=>["pcVeil","avVeil","achVeil","bbVeil","titleVeil","gymVeil","resetVeil","lobbyVeil","colorVeil","tourVeil2","trophyVeil","tradeVeil","fieldVeil","tourVeil","menuVeil","modeVeil","rvVeil","veil","teraVeil","chartVeil","imgVeil","fsVeil","cmdVeil","studioVeil","shortsVeil","trVeil"].some(id=>$(id)&&!$(id).hidden);
 function slotBtn(q,i,sel,dis,fn){
   const b=document.createElement("button"); b.type="button"; b.className="sbtn"+(sel?" sel":"");
   const t=S.team[q][i], hid=isHid(q,i);
@@ -3674,6 +3684,7 @@ function ostFade(g,to,sec){const t=AC.currentTime; g.gain.cancelScheduledValues(
 function ostWant(){
   if(typeof S==="undefined"||!ostOn()||document.hidden||OSTP.hold) return null;
   if(H.bgm==="theme") return LANG==="en"?"theme_en":"theme_th";
+  if(window.PCBOX&&PCBOX.open){ OSTP.intro=false; return PCBOX.phase==="spin"?"draw":"gym"; }
   if(OSTP.intro){ if(S.round>0||S.phase!=="idle"||NET.on) OSTP.intro=false; else return LANG==="en"?"op_en":"op_th"; }
   if(S.phase==="rolling") return "draw";
   if(STREAM()) return "stream";
@@ -4697,7 +4708,7 @@ function logPlay(ev,o){
 }
 setTimeout(()=>logPlay("open"),1500);
 async function countDraw(mode){
-  logPlay("draw",{mode,kind:NET.on?"link":QUICK()?"quick":SOLO()?"jinx":"two"});
+  logPlay("draw",{mode,kind:NET.on?"link":mode==="pcbox"?"two":QUICK()?"quick":SOLO()?"jinx":"two"});
   GLOCAL[mode]=(Number(GLOCAL[mode])||0)+2; try{localStorage.setItem("choiceTC",JSON.stringify(GLOCAL))}catch(e){}
   try{const r=await fetch("/api/stats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode})}); if(r.ok){GS=await r.json()}}catch(e){}
   showStats();
@@ -4750,7 +4761,7 @@ document.addEventListener("click",e=>{
   else if(/^surr[AB]$/.test(id)||id==="resetGo"||b.classList.contains("lbleave")) sfx("danger");
 },true);
 $("modeBtn").addEventListener("click",()=>{openModes(); sfx("open");});
-$("modeGo").addEventListener("click",()=>{H.seenModes=true; store(); modal("modeVeil",false); sfx("go"); if(!H.seenTour) openTour();});
+$("modeGo").addEventListener("click",()=>{H.seenModes=true; store(); modal("modeVeil",false); sfx("go"); if(PCSEL){openPC(); return;} if(!H.seenTour) openTour();});
 $("tourNext").addEventListener("click",()=>{if(tourK<TOUR.length-1){tourK++; renderTour(); sfx("click");} else {closeTour(); sfx("click");}});
 $("tourBack").addEventListener("click",()=>{if(tourK){tourK--; renderTour();} else closeTour(); sfx("back");});
 $("tourBtn").addEventListener("click",()=>{modal("menuVeil",false); openTour();});
