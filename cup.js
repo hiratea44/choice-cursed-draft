@@ -11,7 +11,7 @@ const mine=()=>me[c]||(me[c]={});
 const el=(t,cls,txt)=>{const e=document.createElement(t); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e;};
 const btn=(txt,fn,cls="")=>{const b=el("button","btn "+cls,txt); b.type="button"; b.onclick=()=>{if(!busy) fn(b);}; return b;};
 const MODEOPT={single:["เดี่ยว (Single)","Single"],double:["คู่ (Double)","Double"]};
-const CLIPN={yes:["ลงคลิปได้","OK in clips"],blur:["ลงได้ แต่เบลอชื่อ","OK, hide my name"],no:["ไม่ให้ลงคลิป","No clips"]};
+const CLIPN={yes:["แสดงชื่อได้","Show my name"],blur:["เบลอชื่อ","Blur my name"],no:["ซ่อนชื่อและตัวละคร","Hide my name and avatar"]};
 const pl=id=>d.ps.find(p=>p.id===id)||null;
 const nm=id=>{const p=pl(id); return p?p.n:L("รอผู้ชนะ","TBD");};
 const link=()=>location.origin+"/c/"+c;
@@ -97,6 +97,14 @@ body.cupon .wrap,body.cupon #fab{display:none!important}
 #cupBar[hidden]{display:none}#cupBar .btn{background:var(--red);color:#fff;font-size:17px}
 body.cupm #resetTop,body.cupm #modeBtn,body.cupm #undo,body.cupm #fabUndo,body.cupm #linkBtn,body.cupm #rkStart,body.cupm #reset,body.cupm #mMode,body.cupm #mLink,body.cupm #trainerBtn,body.cupm .surr{display:none!important}
 body.cupdone #fab{display:none!important}
+body.cupon #netToast{bottom:170px}#cupPage{padding-bottom:0}#cupPage .cuw{padding-bottom:150px}
+.cunx{position:sticky;bottom:0;margin:0 -14px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#fff0b8;border-top:4px solid var(--ink);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:2}
+.cunx p{margin:0;font-family:var(--display);font-weight:500;text-align:center;line-height:1.4;overflow-wrap:anywhere}.cunx b{color:var(--red2)}.cunx.wait{background:#dfe6ff}
+#cupPage .cunx .btn{background:var(--red);color:#fff;font-size:19px;font-weight:600;min-height:52px;width:min(100%,440px);animation:cunx 1.4s ease-in-out infinite}@keyframes cunx{50%{box-shadow:0 3px 0 var(--ink),0 0 0 6px rgba(217,43,52,.3)}}@media(prefers-reduced-motion:reduce){#cupPage .cunx .btn{animation:none}}
+.cusp{list-style:none;display:flex;margin:0;padding:10px 4px;background:#2a3150;border:4px solid var(--ink);border-radius:14px;color:#c4cdf0}.cusp li{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:var(--display);font-size:12.5px;text-align:center;line-height:1.2}
+.cusp i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#454f7a;color:#fff;font-weight:600;font-size:15px}.cusp .ok i{background:var(--green)}.cusp .on{color:#fff;font-weight:600}.cusp .on i{background:var(--yellow);color:var(--ink);box-shadow:0 0 0 4px rgba(246,198,28,.35)}
+.cuhow ol{list-style:none;margin:8px 0;padding:0;display:grid;gap:10px}@media(min-width:720px){.cuhow ol{grid-template-columns:1fr 1fr}}.cuhow li{display:flex;gap:10px;background:#fff;border:2px solid var(--edge);border-radius:10px;padding:8px 10px}.cuhow li>i{font-style:normal;font-size:26px;line-height:1.2}.cuhow li b{font-family:var(--display)}.cuhow li p{margin:0;line-height:1.45}
+#cupTip{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:16px;background:rgba(14,18,32,.88)}#cupTip .box{max-width:460px;padding:18px}#cupTip h2{margin:0 0 8px;font-family:var(--display);font-size:22px}#cupTip ol{margin:0 0 14px;padding-left:24px}#cupTip li{margin:8px 0;line-height:1.5}#cupTip .btn{width:100%;font-size:18px;min-height:50px;background:var(--yellow)}
 `; document.head.append(css);
 const page=el("main"); page.id="cupPage"; page.hidden=true; document.body.append(page);
 const bar=el("div"); bar.id="cupBar"; bar.hidden=true; document.body.append(bar);
@@ -115,9 +123,9 @@ function draw(force){
   dirty=false; const y=page.scrollTop, w=el("div","cuw"); 
   const top=el("div","cutop"); top.append(btn(L("← กลับหน้าเกม","← Back to the game"),close)); if(c) top.append(btn(L("🏆 งานอื่น","🏆 Other events"),()=>{c=null; d=null; sel=null; err=""; url(); draw(true);})); w.append(top);
   if(err) w.append(para(err,"cuerr"));
-  if(!c) home(w); else if(!d) w.append(box(L("กำลังโหลดงานแข่ง…","Loading the event…"))); else event(w);
+  NEXT=null; if(!c) home(w); else if(!d) w.append(box(L("กำลังโหลดงานแข่ง…","Loading the event…"))); else event(w);
   w.append(para(L("งานแฟนเมด จัดกันเองระหว่างผู้เล่น Nintendo, The Pokémon Company และ Game Freak ไม่ได้เป็นผู้สนับสนุนหรือเกี่ยวข้อง","Fan-made events run by players. Nintendo, The Pokémon Company and Game Freak are not sponsors of or affiliated with them."),"cufan"));
-  page.replaceChildren(w); page.scrollTop=y; clock();
+  page.replaceChildren(w); const nb=c&&d?nextBar():null; if(nb) page.append(nb); page.scrollTop=y; clock();
 }
 page.addEventListener("focusout",()=>{if(dirty) setTimeout(()=>draw(),60);});
 
@@ -157,8 +165,8 @@ async function create(){
 function event(w){
   const i=d.info, st={signup:L("เปิดรับสมัคร","Sign-ups open"),live:L("กำลังแข่ง","Live"),done:L("จบแล้ว","Finished")}[d.phase], k=mine();
   if(k.name!==i.name&&(k.tok||k.ref)){k.name=i.name; saveMe();}
-  const h=el("header","cuh"); h.append(el("div","px","EVENT "+c),el("h2","",i.name)); if(i.when) h.append(para("📅 "+i.when)); h.append(el("span","cust",d.champ?"🏆 "+L("แชมป์: ","Champion: ")+nm(d.champ):st)); w.append(h);
-  now(w); if(sel!=null&&d.ms[sel]) match(w,sel);
+  NEXT=nextFor(); const h=el("header","cuh"); h.append(el("div","px","EVENT "+c),el("h2","",i.name)); if(i.when) h.append(para("📅 "+i.when)); h.append(el("span","cust",d.champ?"🏆 "+L("แชมป์: ","Champion: ")+nm(d.champ):st)); w.append(h);
+  if(howto) w.append(howBox()); path(w); now(w); if(sel!=null&&d.ms[sel]) match(w,sel);
   if(d.ms.length) bracket(w);
   if(d.phase==="signup") players(w);
   const s=box(L("รายละเอียดงาน","Event details")), dl=el("dl","cuinfo"), add=(a,b)=>{if(b){dl.append(el("dt","",a)); const x=el("dd"); x.append(b); dl.append(x);}};
@@ -166,7 +174,7 @@ function event(w){
   add(L("ผู้เล่น","Players"),d.ps.length+"/"+i.cap+L(" คน แพ้คัดออก"," · single elimination")); add(L("รางวัล","Prize"),i.prize); add(L("ส่งแคปทีม","Screenshots"),contact());
   s.append(dl); const r=el("div","curow"); r.append(btn(L("📋 คัดลอกลิงก์งาน","📋 Copy event link"),()=>copyText(link())));
   if(navigator.share) r.append(btn(L("📤 ชวนเพื่อน","📤 Invite"),()=>navigator.share({title:i.name,text:L("มาแข่ง ","Join ")+i.name+L(" กัน! สมัครในลิงก์นี้"," with me! Sign up here:"),url:link()}).catch(()=>{})));
-  r.append(btn(rules?L("📖 ซ่อนกติกา","📖 Hide rules"):L("📖 อ่านกติกา","📖 Read the rules"),()=>{rules=!rules; draw(true);})); s.append(r); if(rules) s.append(ruleText()); w.append(s);
+  r.append(btn(L("📘 วิธีแข่ง","📘 How to play"),()=>{howto=!howto; draw(true); page.scrollTop=0;})); r.append(btn(rules?L("📖 ซ่อนกติกา","📖 Hide rules"):L("📖 อ่านกติกา","📖 Read the rules"),()=>{rules=!rules; draw(true);})); s.append(r); if(rules) s.append(ruleText()); w.append(s);
   if(d.phase!=="signup") players(w);
   if(d.ref) refTools(w);
 }
@@ -178,6 +186,41 @@ function status(m){
   if(!m.draft) return m.room&&m.room.in?L("กำลังดราฟต์","Drafting"):L("รอเข้าห้องดราฟต์","Ready to draft");
   return (m.ok||"").length>1?L("กำลังแบทเทิล","Battling"):L("จัดทีม / ตรวจทีม","Building / team check");
 }
+/* The player's path: where they are, what to press now and what comes after. The bar at the bottom always holds that one button. */
+const STEPS=[["สมัคร","Sign up"],["เช็กชื่อ","Check in"],["ดราฟต์","Draft"],["จัดทีม","Build"],["แบทเทิล","Battle"],["ส่งผล","Score"]];
+const HOW=[["🎮","สมัคร","ใส่ชื่อในเกม เลือกตัวละคร แล้วกด “สมัครแข่ง”","Sign up","Enter your in-game name, pick an avatar, press “Sign up”."],
+  ["🙋","เช็กชื่อ","ถึงวันแข่ง เปิดลิงก์นี้แล้วกด “ฉันมาแล้ว” จากนั้นรอผู้ดูแลจับสลาก","Check in","On the day, open this link, press “I'm here” and wait for the draw."],
+  ["🎴","ดราฟต์","กด “เข้าห้องดราฟต์” ในห้องให้กดปุ่มใหญ่ด้านล่างไปเรื่อยๆ จบแล้วกด “กลับหน้างาน”","Draft","Press “Enter the draft room”. In the room, keep pressing the big button at the bottom, then “Back to the event”."],
+  ["🛠","จัดทีม","จัดทีมใน Pokémon Champions ตามธาตุที่ได้ใน 10 นาที แล้วส่งแคปให้กรรมการ","Build","Build the team in Pokémon Champions from your types in 10 minutes, then send the referee a screenshot."],
+  ["⚔","แบทเทิล","กรรมการให้ผ่านแล้ว ฝ่ายหนึ่งเปิดห้องในเกมและใส่ Room ID ในเว็บ อีกฝ่ายเข้าตามเลขนั้น","Battle","Once approved, one side opens the in-game room and enters its Room ID here. The other side joins with it."],
+  ["📨","ส่งผล","แข่งจบกดผลที่ได้ อีกฝ่ายกดยืนยัน ชนะแล้วกลับไปขั้นดราฟต์ของรอบถัดไป","Score","Press the score. The other side confirms it. If you win, it's back to the draft for the next round."]];
+let NEXT=null, howto=false;   // NEXT = {s: step 0-5, say, then, label, fn}: rebuilt on every draw
+const toCard=()=>{const x=page.querySelector(".cunow"); if(x) x.scrollIntoView({behavior:"smooth",block:"start"}); const i=x&&x.querySelector("input"); if(i) setTimeout(()=>i.focus(),350);};
+function nextFor(){
+  const p=d.me&&pl(d.me), T_=i=>L(...STEPS[i]), n=(s,say,label,fn)=>({s,say,label,fn});
+  if(d.phase==="done") return null;
+  if(!p){ if(d.phase!=="signup") return d.ref?refNext():null; if(d.ref) return refNext(); return d.ps.length>=d.info.cap+2?null:n(0,L("ใส่ชื่อ เลือกตัวละคร แล้วกดสมัคร","Enter a name, pick an avatar, sign up"),L("👆 ไปที่ช่องสมัคร","👆 Go to the sign-up form"),toCard); }
+  if(d.phase==="signup") return p.here?n(1,L("รอผู้ดูแลจับสลาก ยังไม่ต้องกดอะไร","Wait for the draw. Nothing to press yet.")):n(1,L("ถึงวันแข่งแล้วกดปุ่มนี้","Press this on the day"),L("🙋 ฉันมาแล้ว","🙋 I'm here"),()=>send("me",{here:true}));
+  const k=myMatch(); if(k<0) return d.ref?refNext():null;
+  const m=d.ms[k], s=seatOf(m), foe=nm(s==="a"?m.b:m.a), ok=m.ok||"";
+  if(!m.a||!m.b) return n(2,L("ผ่านเข้ารอบแล้ว! รอคู่แข่งจากอีกคู่ ยังไม่ต้องกดอะไร","You're through! Wait for the other match. Nothing to press yet."));
+  if(!m.draft) return n(2,L("ถึงตาคุณแล้ว พบ ","Your turn, vs ")+foe,L("🎴 เข้าห้องดราฟต์","🎴 Enter the draft room"),()=>enter(k));
+  if(m.rep) return m.rep.by===s?n(5,L("ส่งผลแล้ว รอ "+foe+" ยืนยัน ยังไม่ต้องกดอะไร","Score sent. Wait for "+foe+" to confirm.")):n(5,L("คู่แข่งส่งผลมาแล้ว ตรวจแล้วกดยืนยัน","Your opponent sent the score. Check and confirm it."),L("👆 ไปยืนยันผล","👆 Go and confirm"),toCard);
+  if(!ok.includes(s)) return n(3,L("จัดทีมในเกมตามธาตุที่ได้ แล้วส่งแคปให้กรรมการ","Build your team in the game, then send the referee a screenshot"),/^https:/.test(d.info.contact)?L("📤 เปิดที่ส่งแคป","📤 Open where to send it"):L("👆 ดูทีมของฉัน","👆 See my team"),()=>/^https:/.test(d.info.contact)?window.open(d.info.contact,"_blank","noopener,noreferrer"):(sel=k,draw(true),page.querySelector(".cumatch")?.scrollIntoView({behavior:"smooth"})));
+  if(ok.length<2) return n(3,L("ทีมคุณผ่านแล้ว รอตรวจทีมของ "+foe+" ยังไม่ต้องกดอะไร","Your team is approved. Waiting for "+foe+"'s check."));
+  if(!m.gid) return s==="a"?n(4,L("เปิดห้องในเกม (Private Battles → Make a Room) แล้วใส่ Room ID","Open the in-game room (Private Battles → Make a Room) and enter its Room ID"),L("👆 ไปใส่ Room ID","👆 Enter the Room ID"),toCard):n(4,L("รอ "+foe+" ส่ง Room ID ยังไม่ต้องกดอะไร","Wait for "+foe+" to send the Room ID."));
+  return n(4,s==="b"?L("เข้าห้องในเกมด้วย Room ID ","Join the in-game room: ")+m.gid+L(" แข่งจบแล้วกดส่งผล"," · then send the score"):L("แข่งในเกมได้เลย จบแล้วกลับมากดส่งผล","Battle in the game, then come back and send the score"),L("👆 ไปส่งผล","👆 Send the score"),toCard);
+}
+function refNext(){
+  const n=(say,label,fn)=>({s:-1,say,label,fn}), here=d.ps.filter(p=>p.here).length;
+  if(d.phase==="signup") return here>=2?n(L("ผู้ดูแล: มาแล้ว "+here+" คน ครบเมื่อไรกดจับสลาก","Organiser: "+here+" here. Draw when everyone is in."),L("👇 ไปจับสลาก","👇 Go to the draw"),()=>page.querySelector(".cutools")?.scrollIntoView({behavior:"smooth"})):n(L("ผู้ดูแล: ส่งลิงก์งานให้ผู้เล่นสมัครและเช็กชื่อ","Organiser: send players the event link"),L("📋 คัดลอกลิงก์งาน","📋 Copy event link"),()=>copyText(link()));
+  const k=d.ms.findIndex(m=>!m.w&&m.draft&&(m.rep||(m.ok||"").length<2)); if(k<0) return n(L("ผู้ดูแล: ยังไม่มีงานค้าง","Organiser: nothing waiting"));
+  return n(L("ผู้ดูแล: คู่ ","Organiser: match ")+(k+1)+(d.ms[k].rep?L(" รอยืนยันผล"," needs its score confirmed"):L(" รอตรวจทีม"," needs a team check")),L("👉 ไปที่คู่นี้","👉 Go to it"),()=>{sel=k; draw(true); page.querySelector(".cumatch")?.scrollIntoView({behavior:"smooth"});});
+}
+function path(w){ if(!NEXT||NEXT.s<0) return; const o=el("ol","cusp"); STEPS.forEach((x,i)=>{const li=el("li",i<NEXT.s?"ok":i===NEXT.s?"on":"",""); li.append(el("i","",i<NEXT.s?"✓":String(i+1)),el("span","",L(...x))); if(i===NEXT.s) li.setAttribute("aria-current","step"); o.append(li);}); w.append(o); }
+function nextBar(){ if(!NEXT) return null; const b=el("div","cunx"+(NEXT.fn?"":" wait")), t=el("p"); b.setAttribute("role","status");
+  t.append(el("b","",NEXT.s<0?"":L("ขั้นที่ ","Step ")+(NEXT.s+1)+"/6 · "),document.createTextNode((NEXT.fn?"":"⏳ ")+NEXT.say)); b.append(t); if(NEXT.fn) b.append(btn(NEXT.label,NEXT.fn,"go")); return b; }
+function howBox(){ const b=box(L("📘 วิธีแข่ง ทำตาม 6 ขั้นนี้","📘 How to play: 6 steps"),"cuhow"), o=el("ol"); HOW.forEach((h,i)=>{const li=el("li"); li.append(el("i","",h[0]),el("div")); li.lastChild.append(el("b","",(i+1)+". "+L(h[1],h[3])),el("p","",L(h[2],h[4]))); o.append(li);}); b.append(o,para(L("ไม่ต้องจำครับ แถบด้านล่างจะบอกปุ่มที่ต้องกดในแต่ละขั้นเสมอ","No need to memorise it: the bar at the bottom always shows the next button.")),btn(L("เข้าใจแล้ว เริ่มเลย","Got it"),()=>{howto=false; me.seen=1; saveMe(); sfx("select"); draw(true); page.scrollTop=0;},"go")); return b; }
 // The one thing this person should do next.
 function now(w){
   const b=box("","cunow"), p=d.me&&pl(d.me);
@@ -205,12 +248,12 @@ function joinForm(b){
   if(F.av==null){F.av=avOf("A"); const n=ownName("A"); if(!F.name) F.name=/^(ผู้เล่น|Player) [AB]$/.test(n)?avName(F.av):n;}
   const f=el("div","cuf"); f.append(field(L("ชื่อในเกม","In-game name"),F.name,20,x=>F.name=x));
   const a=el("div","cuav"); AV_NAMES.forEach((_,i)=>{const x=el("button",F.av===i?"on":""); x.type="button"; x.innerHTML=avatarSVG(i); x.title=avName(i); x.setAttribute("aria-label",avName(i)); x.onclick=()=>{const auto=!F.name||AV_NAMES.includes(F.name); F.av=i; if(auto) F.name=avName(i); sfx("select"); const s=a.scrollLeft; draw(true); page.querySelector(".cuav").scrollLeft=s;}; a.append(x);}); f.append(a);
-  const cl=el("div"); cl.append(para(L("ให้นำแมตช์ของคุณไปทำคลิปได้ไหม (ตอบแบบไหนก็แข่งได้)","May your matches be used in clips? (You can play either way)")),seg(Object.keys(CLIPN).map(k=>[k,L(...CLIPN[k])]),F.clip,x=>F.clip=x)); f.append(cl);
+  const cl=el("div"); cl.append(para(L("ผู้ดูแลอัดคลิปได้ทุกคู่ ในคลิปให้แสดงคุณแบบไหน","The organiser may record every match. How should you appear in clips?")),seg(Object.keys(CLIPN).map(k=>[k,L(...CLIPN[k])]),F.clip,x=>F.clip=x)); f.append(cl);
   f.append(btn(L("🎮 สมัครแข่ง","🎮 Sign up"),async()=>{const j=await send("join",{name:F.name,av:F.av,clip:F.clip}); if(j&&j.tok){mine().tok=j.tok; saveMe(); sfx("badge"); v=""; await poll();}},"go"),
     para(L("ชื่อ ตัวละคร และคำตอบเรื่องคลิปจะเห็นได้ทุกคนที่มีลิงก์ และลบเองใน 30 วันหลังงานหยุดเคลื่อนไหว อายุต่ำกว่า 18 ปีให้ผู้ปกครองรับทราบก่อน","Anyone with the link can see your name, avatar and clip choice. They're deleted 30 days after the event goes quiet. Under 18? Tell a parent first.")));
   b.append(f);
 }
-function clipPick(b,p){ b.append(para(L("เรื่องคลิปแมตช์ของคุณ","Clips of your matches")),seg(Object.keys(CLIPN).map(k=>[k,L(...CLIPN[k])]),p.clip,x=>send("me",{clip:x}))); }
+function clipPick(b,p){ b.append(para(L("ในคลิปให้แสดงคุณแบบไหน","How you appear in clips")),seg(Object.keys(CLIPN).map(k=>[k,L(...CLIPN[k])]),p.clip,x=>send("me",{clip:x}))); }
 function step(b,k){
   const m=d.ms[k], s=seatOf(m), foe=nm(s==="a"?m.b:m.a), say=(h,t)=>{b.append(el("h3","",h)); if(t) b.append(para(t));}, r=el("div","curow");
   if(!m.a||!m.b){say(L("ผ่านเข้า"+roundName(m.r)+"แล้ว!","You're in the "+roundName(m.r)+"!"),L("รอผู้ชนะอีกคู่ หน้านี้จะอัปเดตเอง","Waiting for the other match. This page updates itself.")); return;}
@@ -242,7 +285,7 @@ function match(w,k){
       D.t.forEach((y,i)=>{const l=el("div","cusl"); l.append(el("em","",String(i+1)),ty(y)); if(D.ko[i]) l.append(el("strong","",L("ห้ามถือไอเทม","No item"))); else if(D.it[i]) l.append(el("u","",L("ต้องถือ ","Must hold ")+D.it[i])); x.append(l);});
       if(d.ref&&!m.w) x.append(btn((m.ok||"").includes(s)?L("✅ ผ่านแล้ว (แตะเพื่อยกเลิก)","✅ Approved (tap to undo)"):L("✅ ทีมนี้ผ่าน","✅ Approve team"),()=>send("ok",{m:k,s,on:!(m.ok||"").includes(s)}),(m.ok||"").includes(s)?"on":"go")); t.append(x);} b.append(t); }
   else if(m.room&&m.room.in.length===2&&!seatOf(m)) r.append(btn(L("👀 ดูดราฟต์สด","👀 Watch the draft"),()=>window.open("/?room="+m.room.c,"_blank","noopener")));
-  if(m.draft&&m.w) { const no=[m.a,m.b].some(x=>pl(x)&&pl(x).clip==="no"); if(no) b.append(para(L("🎬 คู่นี้ทำคลิปไม่ได้ เพราะมีผู้เล่นไม่ยินยอม","🎬 No clip for this match: a player said no"))); else r.append(btn(L("🎬 บันทึกคลิปแมตช์","🎬 Save a match clip"),()=>matchClip(k),"go")); }
+  if(m.draft&&m.w){ if(d.ref||![m.a,m.b].some(x=>pl(x)&&pl(x).clip==="no")) r.append(btn(L("🎬 บันทึกคลิปแมตช์","🎬 Save a match clip"),()=>matchClip(k),"go")); else b.append(para(L("🎬 คู่นี้ให้ผู้ดูแลเป็นคนอัดคลิป เพราะมีผู้เล่นขอซ่อนตัว","🎬 Only the organiser can record this match: a player asked to be hidden"))); }
   if(d.ref&&m.a&&m.b){ b.append(para(L("กรรมการใส่ผล ("+nm(m.a)+" : "+nm(m.b)+")","Referee: set the score ("+nm(m.a)+" : "+nm(m.b)+")"))); const q=el("div","curow");
     scores().forEach(([x,y])=>q.append(btn(x+" : "+y,()=>send("set",{m:k,a:x,b:y}),m.w&&m.sa===x&&m.sb===y||!m.w&&m.rep&&m.rep.a===x&&m.rep.b===y?"on":""))); if(m.w) q.append(btn(L("↶ ล้างผล","↶ Clear score"),()=>send("unset",{m:k}))); else if(m.draft||m.room) q.append(btn(L("🔄 ให้ดราฟต์ใหม่","🔄 Redraft"),()=>confirm(L("ล้างดราฟต์ของคู่นี้แล้วเริ่มใหม่?","Clear this draft and start over?"))&&send("redraft",{m:k}))); b.append(q); }
   if(r.childNodes.length) b.append(r); w.append(b);
@@ -255,7 +298,7 @@ function players(w){
   if(!d.ps.length) b.append(para(L("ยังไม่มีผู้สมัคร ส่งลิงก์งานให้เพื่อนได้เลย","No players yet. Send the event link to your friends."))); b.append(u); w.append(b);
 }
 function refTools(w){
-  const b=box(L("📋 เครื่องมือผู้จัด","📋 Organiser tools")), r=el("div","curow"), here=d.ps.filter(p=>p.here).length;
+  const b=box(L("📋 เครื่องมือผู้จัด","📋 Organiser tools"),"cutools"), r=el("div","curow"), here=d.ps.filter(p=>p.here).length;
   if(d.phase==="signup") r.append(btn(L("🎲 จับสลากและเริ่มแข่ง ("+here+" คน)","🎲 Draw and start ("+here+")"),()=>{ if(here<Math.min(d.info.cap,d.ps.length)&&!confirm(L("เริ่มด้วยคนที่เช็กชื่อแล้ว "+here+" คน? คนที่ยังไม่มาจะไม่ได้ลงแข่ง","Start with the "+here+" checked-in players? The others won't play."))) return; send("start").then(j=>{if(j){sfx("vs"); sel=null; draw(true); page.scrollTop=0;}}); },"go"));
   r.append(btn(L("🔑 คัดลอกลิงก์กรรมการ","🔑 Copy referee link"),()=>{if(confirm(L("ใครมีลิงก์นี้จะตัดสินผลและแก้งานได้ ส่งให้กรรมการเท่านั้น","Anyone with this link can set results and edit the event. Send it to referees only."))) quiet(location.origin+"/?cup="+c+"#ref="+mine().ref);}),btn(tool?L("ปิดการแก้ไข","Close editing"):L("✏ แก้ข้อมูลงาน","✏ Edit details"),()=>{tool=!tool; if(tool) Object.assign(E,d.info); draw(true);}));
   if(d.phase!=="signup") r.append(btn(L("🔄 ล้างสายและเปิดรับสมัครใหม่","🔄 Clear bracket, reopen sign-ups"),()=>confirm(L("ล้างสายและผลทั้งหมด? ผู้สมัครยังอยู่ครบ","Clear the bracket and every result? Players stay."))&&send("restart").then(()=>{sel=null; draw(true);})));
@@ -282,13 +325,18 @@ function notice(){
   const was=sig; sig=c+":"+s; if(was&&was.startsWith(c+":")&&was!==sig&&!page.hidden){ if(d.phase==="done"){sfx("win"); if(!still()) confetti(["#f6c61c","#fff","#d92b34","#2c68d6"],120);} else if(t){toast(t); } }
 }
 async function open(code){
-  c=code||c; page.hidden=false; document.body.classList.add("cupon"); err=""; d=null; v=""; sel=null; auto=""; tool=false; sig=""; last=Date.now(); url(); draw(true); page.scrollTop=0; if(c) await poll();
+  c=code||c; page.hidden=false; document.body.classList.add("cupon"); err=""; d=null; v=""; sel=null; auto=""; tool=false; sig=""; last=Date.now(); url(); draw(true); page.scrollTop=0; if(c) await poll(); if(d&&!d.ref&&!me.seen&&d.phase!=="done"){howto=true; draw(true);}
 }
 function close(){ clearTimeout(timer); page.hidden=true; document.body.classList.remove("cupon"); c=null; d=null; url(); sfx("close"); }
 
 /* ---------- the draft: the normal Link Battle engine, with the cup's seats and rules ---------- */
 let M=null; try{M=JSON.parse(sessionStorage.getItem(MKEY)||"null")}catch(e){}
+function tip(){ return new Promise(res=>{ const v=el("div"), b=el("div","box"); v.id="cupTip"; v.setAttribute("role","dialog"); v.setAttribute("aria-modal","true"); b.append(el("h2","",L("🎴 ในห้องดราฟต์กดอะไรบ้าง","🎴 What to press in the draft room"))); const o=el("ol");
+  (LANG==="en"?["Guess your Future Sight type, and ban a type if you like","Press the big button at the bottom to draw both teams","Command 1: pick a slot to Protect, a card and its target, then confirm","Command 2: the same again","“Draft complete!” appears: press “Back to the event”"]
+    :["ทายธาตุ Future Sight ของคุณ (จะแบนธาตุอีกฝ่ายด้วยก็ได้)","กดปุ่มใหญ่ด้านล่างเพื่อสุ่มทีม","คำสั่งที่ 1: เลือกช่องที่จะป้องกัน เลือกการ์ด เลือกเป้าหมาย แล้วยืนยัน","คำสั่งที่ 2: ทำเหมือนเดิมอีกครั้ง","ขึ้นว่า “ดราฟต์จบแล้ว” ให้กด “กลับหน้างาน”"]).forEach(x=>o.append(el("li","",x)));
+  const go=el("button","btn",L("เข้าใจแล้ว เข้าห้องเลย","Got it, enter")); go.type="button"; go.onclick=()=>{v.remove(); me.tip=1; saveMe(); res();}; b.append(o,go); v.append(b); document.body.append(v); go.focus(); }); }
 async function enter(k){
+  if(!me.tip) await tip();
   const j=await send("room",{m:k}); if(!j||!j.room) return; const m=d.ms[k], A=pl(m.a), B=pl(m.b);
   M={c,k,role:j.room.role,room:j.room.c,A:{n:A.n,av:A.av},B:{n:B.n,av:B.av}}; try{sessionStorage.setItem(MKEY,JSON.stringify(M))}catch(e){}
   clearTimeout(timer); page.hidden=true; document.body.classList.remove("cupon"); await sit(j.room);
@@ -297,7 +345,7 @@ async function sit(r){
   // The match runs in the main mode with fixed settings; this device's own game is set aside and comes back afterwards.
   try{if(!localStorage.getItem(STASH)) localStorage.setItem(STASH,JSON.stringify(H))}catch(e){}
   if(NET.on) return;
-  if(H.solo) setSolo(false); setMode("cursed"); H.hard=false; H.hex=false; H.series="bo1"; H.score={A:0,B:0}; H.koth=null; $("series").value="bo1"; TEAM_MS=TEAMTIME; $("tmin").value="10";
+  if(H.solo) setSolo(false); setMode("cursed"); H.hard=false; H.hex=false; H.series="bo1"; H.score={A:0,B:0}; H.koth=null; H.guide=true; $("series").value="bo1"; TEAM_MS=TEAMTIME; $("tmin").value="10";
   stopTimer(); U=null; S=fresh(0); P.forEach(p=>{$("log"+p).textContent=""; say(p,""); $("bet"+p).value="";}); H.av={A:M.A.av,B:M.B.av}; BAN.A=BAN.B=null; HEX={A:null,B:null};
   play(); await netJoin(r.c,{code:r.c,role:r.role,tok:r.tok});
   if(!NET.on){leave(); return;}
@@ -358,7 +406,7 @@ function name(x,id,cx,cy,size,col,al="center",max=460){
 function portrait(x,img,cx,cy,r,ring,gray){ x.save(); x.beginPath(); x.arc(cx,cy,r,0,7); x.fillStyle="#dfe5f7"; x.fill(); x.clip(); if(img){if(gray) x.globalAlpha=.35; x.drawImage(img,cx-r,cy-r,2*r,2*r);} x.restore(); x.lineWidth=Math.max(5,r*.07); x.strokeStyle=ring; x.beginPath(); x.arc(cx,cy,r,0,7); x.stroke(); }
 function endCard(x,t){ const k=ease(t/.5); x.save(); x.globalAlpha=k; bg(x,t); T(x,"CHOICE:",W/2,720,130,"#f04a52",400,"center",W-120,PXF); T(x,"CURSED DRAFT",W/2,890,66,"#ffdb81",400,"center",W-120,PXF); T(x,L("ฉันไม่ได้เลือกนาย!","I didn't choose you!"),W/2,1000,58,"#fff"); pill(x,"choice-cursed-draft.vercel.app",W/2,1180,44,"#ffdb81","#1f2638");
   T(x,L("งานแฟนเมด ไม่เกี่ยวข้องกับ Nintendo, The Pokémon Company, Game Freak","Fan-made. Not affiliated with Nintendo, The Pokémon Company or Game Freak"),W/2,HH-190,27,"#aab4d6",500,"center",W-90); x.restore(); }
-async function art(ids,types){ await document.fonts?.ready; try{await Promise.all([document.fonts.load("700 40px Mitr","กA"),document.fonts.load('400 40px "Press Start 2P"',"A")]);}catch(e){} const o={av:{},b:{}}; await Promise.all([...ids.map(async i=>{const p=pl(i); if(p) o.av[i]=await portraitImg(p.av);}),...types.map(async t=>{o.b[t]=await svgImg(badgeSVG(t));})]); return o; }
+async function art(ids,types){ await document.fonts?.ready; try{await Promise.all([document.fonts.load("700 40px Mitr","กA"),document.fonts.load('400 40px "Press Start 2P"',"A")]);}catch(e){} const o={av:{},b:{}}; await Promise.all([...ids.map(async i=>{const p=pl(i); if(p) o.av[i]=p.clip==="no"?await svgImg('<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#39426b"/><circle cx="50" cy="40" r="17" fill="#8792c0"/><path d="M16 100c2-26 16-37 34-37s32 11 34 37z" fill="#8792c0"/></svg>'):await portraitImg(p.av);}),...types.map(async t=>{o.b[t]=await svgImg(badgeSVG(t));})]); return o; }
 
 function tile(x,t,X,Y,w,h,img,o={}){ // o: k = pop-in 0..1, spin, ko, item, flash
   const k=o.k==null?1:pop(o.k); if(k<=0) return; x.save(); x.translate(X+w/2,Y+h/2); x.scale(k,k); x.translate(-w/2,-h/2);
