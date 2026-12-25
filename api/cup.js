@@ -190,7 +190,6 @@ export default async function handler(req, res) {
   if (!URL_ || !TOKEN) return res.status(503).json({ error: "storage not connected" });
   try {
     if (req.method === "GET") {
-      if (req.query.check && process.env.VERCEL_ENV === "preview") { let o; await admin({ status() { return this; }, json(x) { o = x; } }); return res.status(200).json({ rooms: o.rooms, cups: o.cups.length, phases: o.cups.map(c => c.phase) }); }
       if (req.query.admin) { if (!isOwner(req)) throw new Bad("owner only", 403); return await admin(res); }
       const c = code(req.query.c); if (!c) throw new Bad("no code", 404);
       const key = PRE + c, [head] = await pipe([["GETRANGE", key, "0", String(VW - 1)]]);
