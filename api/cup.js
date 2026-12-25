@@ -151,6 +151,15 @@ export default async function handler(req, res) {
   if (!URL_ || !TOKEN) return res.status(503).json({ error: "storage not connected" });
   try {
     if (req.method === "GET") {
+      if (req.query.check && process.env.VERCEL_ENV === "preview") {   // temporary: run a whole tiny event against the real store
+        const run = async (body, hdr = {}) => { let out; await handler({ method: body ? "POST" : "GET", headers: hdr, query: body ? {} : { c: run.c }, body }, { setHeader() {}, status(s) { this.s = s; return this; }, json(o) { out = { s: this.s, ...o }; }, end() {} }); return out; };
+        const e = await run({ op: "create", cap: 4 }), c = run.c = e.code, js = await Promise.all([0, 1, 2, 3].map(i => run({ op: "join", c, name: "t" + i })));
+        for (const j of js) await run({ op: "me", c, tok: j.tok, here: true });
+        const st = await run({ op: "start", c, ref: e.ref }), m = st.d.ms[0], A = js.find(j => j.d.me === m.a), B = js.find(j => j.d.me === m.b);
+        const r = await Promise.all([run({ op: "room", c, tok: A.tok, m: 0 }), run({ op: "room", c, tok: B.tok, m: 0 })]), t = [0, 1, 2, 3, 4, 5];
+        const dr = await run({ op: "draft", c, tok: A.tok, m: 0, d: { ko: 1, A: { t }, B: { t } } }), s1 = await run({ op: "rep", c, tok: A.tok, m: 0, a: 2, b: 0 }), s2 = await run({ op: "rep", c, tok: B.tok, m: 0, a: 2, b: 0 }), g = await run(null), x = await run({ op: "del", c, ref: e.ref }), g2 = await run(null);
+        return res.status(200).json({ create: e.s, joins: js.map(j => j.s), players: st.d.ps.length, start: st.s, sameRoom: r[0].room.c === r[1].room.c, roles: r.map(q => q.room.role), draft: dr.s, one: s1.d.ms[0].w, both: s2.d.ms[0].w === m.a, next: g.d.ms[2], del: x, after: g2.s });
+      }
       const c = code(req.query.c); if (!c) throw new Bad("no code", 404);
       const key = PRE + c, [head] = await pipe([["GETRANGE", key, "0", String(VW - 1)]]);
       if (!head) throw new Bad("no cup", 404);
