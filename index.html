@@ -1772,6 +1772,10 @@ const HARDINFO={
  box:["ถุงของขวัญเดลิเบิร์ดไม่มีกติกาโหดเฉพาะโหมด","Delibird's Gift Sack has no mode-specific hard rule"],
  color:["สีที่ป้องกันไว้ยังโดนสลับได้","Swaps go through even a guarded color"],
  gym:["ผู้ท้าชิงทายผิด หัวหน้ายิมได้การ์ดเพิ่มอีก 1 ใบ","A wrong guess gives the Gym Leader 1 more card"]};
+// Gym Clash is the other way to play Gym Leader: both sides lead a gym, so nobody is a Challenger and nobody guesses.
+const CLASHINFO=[["หัวหน้ายิมปะทะกัน ทั้งสองฝ่ายเป็นทีมธาตุเดียว","Leader against leader: both sides are mono-type teams"],
+  ["Gym Clash: ทั้งสองฝ่ายเป็นหัวหน้ายิม แต่ละฝ่ายเลือก 1 ธาตุจาก 3 ธาตุของตัวเองแบบลับ แล้วเปิดพร้อมกัน ทั้งทีมต้องมีธาตุนั้น ไม่มีผู้ท้าชิงและไม่มีการทายธาตุยิม จากนั้นสาปกันด้วยการ์ดตามปกติ","Gym Clash: both sides are Gym Leaders. Each secretly picks 1 type from their own 3, revealed together, and the whole team must have it. No Challenger and no guessing the gym type. Then the usual curse cards."],
+  ["Gym Clash ไม่มีกติกาโหดเฉพาะโหมด","Gym Clash has no hard rule of its own"]];
 // The mode picker: one list from easiest to hardest. Tap a row to pick it (it opens its full description);
 // series and hard rules live in a folded "more options" section so a first-timer only has to pick and press start.
 const MODEORDER=["cursed","pc","shadow","gym","color","box","chaos","double"];
@@ -1808,7 +1812,7 @@ function renderModes(){
     const m=MODEINFO[k], sel=H.mode===k, b=document.createElement("button"); b.type="button"; b.className="moderow m-"+k+(sel?" sel":""); b.disabled=!can;
     b.setAttribute("aria-pressed",sel?"true":"false");
     b.innerHTML='<i class="mball"></i><span class="mtx"><b>'+m.n+(k==="cursed"?' <small class="mrec">⭐ '+L("แนะนำครั้งแรก","First time? Start here")+'</small>':"")+'</b>'
-      +(sel?'<span class="mfull">'+L(m.d[0],m.d[1])+'</span>':'<span>'+L(m.s[0],m.s[1])+'</span>')+'</span><em class="mdiff" title="'+L("ระดับ: ","Difficulty: ")+L(DIFF[m.lv][0],DIFF[m.lv][1])+'">'
+      +(sel?'<span class="mfull">'+(k==="gym"&&gymRule()==="clash"?L(CLASHINFO[1][0],CLASHINFO[1][1]):L(m.d[0],m.d[1]))+'</span>':'<span>'+(k==="gym"&&gymRule()==="clash"?L(CLASHINFO[0][0],CLASHINFO[0][1]):L(m.s[0],m.s[1]))+'</span>')+'</span><em class="mdiff" title="'+L("ระดับ: ","Difficulty: ")+L(DIFF[m.lv][0],DIFF[m.lv][1])+'">'
       +[0,1,2].map(j=>'<i class="dball'+(j<=m.lv?" on":"")+'"></i>').join("")+'<span class="sr">'+L("ระดับ ","Difficulty ")+L(DIFF[m.lv][0],DIFF[m.lv][1])+'</span></em>';
     b.addEventListener("click",()=>{setMode(k); renderModes(); sfx("select");}); g.appendChild(b);
     if(k==="gym") g.appendChild(gr);
@@ -1839,12 +1843,12 @@ function renderModes(){
   if(H.mode==="gym"){gr.querySelector("#gymRowL").textContent=L("🏟 รูปแบบยิม","🏟 Gym format"); const gb=gr.querySelector("#gymBtns"); gb.textContent="";
     [["rotate","🔄 Gym Rotation"],["clash","⚔ Gym Clash"]].forEach(([v,nm])=>{const b=document.createElement("button"); b.type="button"; b.className="btn"+(gymRule()===v?" on":""); b.textContent=nm; b.disabled=!can;
       b.addEventListener("click",()=>{if(gymRule()!==v){H.gymRule=v; H.gymChamp=null; H.gymStreak=0; store(); render();} renderModes(); sfx("select");}); gb.appendChild(b);});
-    gr.querySelector("#gymNote").textContent=gymRule()==="clash"?L("หัวหน้ายิมปะทะกัน: ทั้งสองฝ่ายเลือกธาตุยิมแบบลับจาก 3 ธาตุของตัวเอง เปิดพร้อมกัน ทั้งสองทีมเป็นทีมธาตุเดียว แล้วสาปกันต่อ","Gym Clash: both sides secretly pick a gym type from their own 3, revealed together. Two mono-type teams, then the curses begin")
+    gr.querySelector("#gymNote").textContent=gymRule()==="clash"?L("หัวหน้ายิมปะทะกัน: แต่ละฝ่ายเลือกธาตุให้ทีมตัวเองจาก 3 ธาตุแบบลับ แล้วเปิดพร้อมกัน ไม่มีการทายธาตุยิม จากนั้นสาปกันตามปกติ","Gym Clash (no guessing): both sides secretly pick a gym type from their own 3, revealed together. Two mono-type teams, then the curses begin")
       :L("สลับกันเป็นหัวหน้ายิมทุกรอบ","Take turns being the Gym Leader every round");}
   $("hardL").textContent=L("💀 กติกาโหด","💀 Hard rules");
   const ht=$("hardTog"); ht.textContent=H.hard?L("เปิดอยู่","On"):L("ปิดอยู่","Off"); ht.classList.toggle("on",!!H.hard); ht.disabled=!can;
   ht.onclick=()=>{H.hard=!H.hard; store(); setMode(H.mode); renderModes(); sfx(H.hard?"toggleOn":"toggleOff");};
-  $("hardNote").textContent=L(HARDINFO[H.mode][0],HARDINFO[H.mode][1])+L(" · ทุกโหมด: Last Stand (แพ้ 2 รอบติดได้ Perish Song) และภาษีแชมป์ King of the Hill (จั่วน้อยลง 1 ใบ)"," · All modes: Last Stand (2 losses in a row earn Perish Song) and the King of the Hill champion's tax (1 card fewer)");
+  {const h=GYM()&&gymRule()==="clash"?CLASHINFO[2]:HARDINFO[H.mode]; $("hardNote").textContent=L(h[0],h[1])+L(" · ทุกโหมด: Last Stand (แพ้ 2 รอบติดได้ Perish Song) และภาษีแชมป์ King of the Hill (จั่วน้อยลง 1 ใบ)"," · All modes: Last Stand (2 losses in a row earn Perish Song) and the King of the Hill champion's tax (1 card fewer)");}
   $("hexL").textContent=L("🎯 สาปใส่กัน","🎯 Hexes");
   const xt=$("hexTog"); xt.textContent=H.hex?L("เปิดอยู่","On"):L("ปิดอยู่","Off"); xt.classList.toggle("on",!!H.hex); xt.disabled=!can;
   xt.onclick=()=>{H.hex=!H.hex; store(); render(); renderModes(); sfx(H.hex?"toggleOn":"toggleOff");};
@@ -2815,7 +2819,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=pick(i+1); [a[i],a[j]]
 function order(){const a=summary(S.team.A).uniq, b=summary(S.team.B).uniq, o=a<b?["A","B"]:b<a?["B","A"]:(S.coin?["B","A"]:["A","B"]); return hasF("flip")&&a!==b?o.reverse():o;}
 
 /* ---------- Phase tracker ---------- */
-const STEPS=()=>[NOFS()||QUICK()?["เตรียม","Ready"]:PCB()?["ทายช่อง","Guess"]:COLOR()?["ทายสี","Guess"]:["ทายธาตุ","Guess"],SAFARI()?["หยิบธาตุ","Safari"]:GYM()?["ท้ายิม","Gym"]:BOX()?["เปิดกล่อง","Boxes"]:COLOR()?["สุ่มสี","Colors"]:["สุ่มทีม","Draw"],["คำสั่ง 1","Command 1"],S.maxCmd>2?["คำสั่ง 2–"+S.maxCmd,"Commands 2–"+S.maxCmd]:S.maxCmd<2?["จบคำสั่ง","Commands done"]:["คำสั่ง 2","Command 2"],["จัดทีม","Team build"],["แบทเทิล","Battle"]];
+const STEPS=()=>[NOFS()||QUICK()?["เตรียม","Ready"]:PCB()?["ทายช่อง","Guess"]:COLOR()?["ทายสี","Guess"]:["ทายธาตุ","Guess"],SAFARI()?["หยิบธาตุ","Safari"]:GYM()?(gymRule()==="clash"?["เลือกยิม","Pick gym"]:["ท้ายิม","Gym"]):BOX()?["เปิดกล่อง","Boxes"]:COLOR()?["สุ่มสี","Colors"]:["สุ่มทีม","Draw"],["คำสั่ง 1","Command 1"],S.maxCmd>2?["คำสั่ง 2–"+S.maxCmd,"Commands 2–"+S.maxCmd]:S.maxCmd<2?["จบคำสั่ง","Commands done"]:["คำสั่ง 2","Command 2"],["จัดทีม","Team build"],["แบทเทิล","Battle"]];
 function curStep(){
   const ph=S.phase;
   if(ph==="idle") return (NOFS()||QUICK()||($("betA").value&&$("betB").value))?2:1;
@@ -2858,7 +2862,7 @@ function renderSteps(){
   if(COLOR()&&S.phase==="ccmd") tx[n]=L("เลือกคำสั่งสี 1 อย่างแบบลับ แล้วเปิดผลพร้อมกัน","Choose one secret color command, then reveal together");
   if(COLOR()&&S.phase==="done"&&!T.over&&!S.winner) tx[n]=L("จัดทีมโปเกมอนตามสีที่ได้ แล้วไปแข่งขัน","Build a team matching your Pokédex color, then battle");
   if(S.phase==="box") tx[n]=L("ตาของ "+pname(S.bturn)+" · เปิดกล่องและจัดสรรของขวัญให้ทีม","Turn: "+pname(S.bturn)+" · open a box and assign its gifts");
-  if(GYM()&&GYMPH.includes(S.phase)&&H.gymRule==="clash") tx[n]=L("ทั้งสองฝ่ายเลือกธาตุยิมแบบลับ แล้วเปิดพร้อมกัน","Both sides choose a secret gym type, then reveal together");
+  if(GYM()&&GYMPH.includes(S.phase)&&H.gymRule==="clash") tx[n]=L("ผลัดกันเลือกธาตุให้ทีมตัวเองแบบลับ แล้วเปิดพร้อมกัน ไม่มีการทาย","Take turns secretly picking your own team's type, then reveal together. Nobody guesses.");
   if(SOLO()&&S.phase==="done"&&!S.winner) tx[n]=L("นำทีมไปลงแรงค์ แล้วกลับมาบันทึกผลใน Ranked Challenge","Take your team into Ranked, then record the result in Ranked Challenge");
   const now=$("stepNow"); now.textContent="";
   const b=document.createElement("b"); b.textContent=L("ขั้นที่ ","Step ")+n+"/"+st.length+" · "; now.append(b,document.createTextNode(tx[n]));
@@ -3016,6 +3020,7 @@ function render(){
   else if(S.phase==="idle") s=SAFARI()?L("Safari Draft: กดปุ่มล่างจอเพื่อเปิดทุ่ง Safari แล้วผลัดกันหยิบธาตุ","Safari Draft: press the button at the bottom to open the Safari, then take turns picking types.")
     :L("ทั้งสองฝ่ายใช้ Future Sight ทายธาตุที่จะออกในทีมตัวเองก่อน แล้วกดปุ่มล่างจอเพื่อสุ่ม","Both sides use Future Sight to guess a type that will be in their team. Then press the button at the bottom to draw.");
   else if(rolling) s=L("ลูกบอลกำลังสั่น...","The ball is shaking...");
+  else if(S.phase==="gymPick"&&S.gym.clash) s=L("⚔ Gym Clash! "+pname(S.gym.L)+" เลือก 1 ธาตุให้ทีมตัวเองแบบลับ","⚔ Gym Clash! "+pname(S.gym.L)+", secretly pick 1 type for your own team");
   else if(S.phase==="gymPick") s=L("🏟 "+pname(S.gym.L)+" เป็นหัวหน้ายิม! เลือกธาตุยิมแบบลับ 1 ใน 3 ธาตุ","🏟 "+pname(S.gym.L)+" is the Gym Leader! Pick 1 of 3 types in secret");
   else if(S.phase==="gymGuess") s=L("🔮 "+pname(S.gym.C)+" ทายว่าหัวหน้ายิมเลือกธาตุไหน","🔮 "+pname(S.gym.C)+", guess the gym type");
   else if(S.phase==="gymFix") s=L("✨ "+pname(S.gym.C)+" ทายถูก! เปลี่ยนธาตุทีมตัวเองได้อีก "+S.gym.fix+" ช่อง","✨ "+pname(S.gym.C)+" guessed right! "+S.gym.fix+" slot change"+(S.gym.fix>1?"s":"")+" left");
@@ -5132,7 +5137,7 @@ function gymRoll(preKO){
     S.gym={clash:true,L:f,C:other(f),optsBy:{A:opts3(),B:opts3()},opts:null,tc:{A:null,B:null},t:null,guess:null,rev:false,hit:false,fix:0,bonus:0};
     S.gym.opts=S.gym.optsBy[f]; S.curse=preKO!=null?preKO:pick(); S.phase="gymPick"; S.picker=f; GSEL=null;
     P.forEach(q=>addLog(q,L("⚔ Gym Clash: รอบนี้เป็นหัวหน้ายิมทั้งคู่","⚔ Gym Clash: both sides lead a gym this round")));
-    S.flash=L("⚔ Gym Clash! "+pname(f)+" เลือกธาตุยิมแบบลับก่อน · "+pname(other(f))+" หันหน้าหนี","⚔ Gym Clash! "+pname(f)+" picks a gym type in secret first · "+pname(other(f))+", look away");
+    S.flash=L("⚔ Gym Clash! "+pname(f)+" เลือกธาตุให้ทีมตัวเองก่อน"+(NET.on?"":" · "+pname(other(f))+" หันหน้าหนี แล้วค่อยถึงตาคุณ"),"⚔ Gym Clash! "+pname(f)+" picks a type for their own team first"+(NET.on?"":" · "+pname(other(f))+", look away. You're next"));
     render(); sfx("vs"); if(!NET.on) swipe(f); return;
   }
   const Ld=gymRule()==="defend"?(P.includes(H.gymChamp)?H.gymChamp:P[pick(2)]):(P.includes(H.gymNext)?H.gymNext:P[pick(2)]);
@@ -5148,7 +5153,7 @@ function gymChoose(t){
   const g=S.gym; if(S.phase!=="gymPick"||!g||!g.opts.includes(t)) return;
   if(g.clash){ saveUndo(); const p=g.L, o=other(p); g.tc[p]=t;
     if(g.tc[o]==null){ g.L=o; g.C=p; g.opts=g.optsBy[o]; S.picker=o;
-      S.flash=L(pname(p)+" เลือกแล้ว (ลับ) · ตาของ "+pname(o)+" เลือกธาตุยิม",pname(p)+" has picked (secret) · "+pname(o)+", pick your gym type");
+      S.flash=L(pname(p)+" เลือกแล้ว (ยังไม่เปิด) · ตาของ "+pname(o)+" เลือกธาตุให้ทีมตัวเอง"+(NET.on?"":" · "+pname(p)+" หันหน้าหนี"),pname(p)+" has picked (still secret) · "+pname(o)+", pick a type for your own team"+(NET.on?"":" · "+pname(p)+", look away"));
       render(); sfx("seal"); if(!NET.on) swipe(o); return; }
     for(const q of P){ S.team[q]=Array(N).fill(g.tc[q]); S.mono[q]=g.tc[q]; S.noBan[q]=true;
       addLog(q,L("🏟 ธาตุยิม: "+tn(g.tc[q])+" · ทั้งทีมต้องมีธาตุ"+tn(g.tc[q])+" (ธาตุคู่ได้)","🏟 Gym type: "+tn(g.tc[q])+" · every team member must have "+tn(g.tc[q])+" (dual types allowed)")); say(q,Q(QT.leader,g.tc[q])); }
@@ -5211,12 +5216,15 @@ function showGymReveal(){
 $("gyOk").addEventListener("click",()=>{modal("gymVeil",false); if(S.phase==="cmd") checkChosen();});
 function renderGym(pool){
   const g=S.gym; if(!g) return;
-  const h=document.createElement("div"); h.className="px lbl"; h.textContent="GYM CHALLENGE · "+L("ตาของ ","")+pname(S.picker); pool.appendChild(h);
+  const h=document.createElement("div"); h.className="px lbl"; h.textContent=(g.clash?"GYM CLASH · ":"GYM CHALLENGE · ")+L("ตาของ ","")+pname(S.picker); pool.appendChild(h);
   const tx=document.createElement("p"); tx.className="gymtx"; pool.appendChild(tx);
   const mine=w=>!NET.on||ME()===w;
   if(S.phase==="gymPick"||S.phase==="gymGuess"){
     const pickPh=S.phase==="gymPick", who=pickPh?g.L:g.C;
-    tx.textContent=pickPh?L("🏟 "+pname(g.L)+" เลือกธาตุยิมแบบลับ 1 ธาตุ"+(NET.on?"":" (ให้ "+pname(g.C)+" หันหน้าหนี)")+" · ผู้ท้าชิงจะเห็น 3 ธาตุนี้และพยายามทายว่าคุณเลือกอันไหน",
+    if(g.clash){
+      tx.textContent=L("🏟 "+pname(g.L)+" เลือก 1 ธาตุให้ทีมตัวเอง โปเกมอนทั้ง 6 ตัวของคุณต้องมีธาตุนี้"+(NET.on?"":" (ให้ "+pname(g.C)+" หันหน้าหนี)"),"🏟 "+pname(g.L)+", pick 1 type for your own team. All 6 of your Pokémon must have it"+(NET.on?"":" ("+pname(g.C)+", look away)"));
+      const t2=document.createElement("p"); t2.className="gymtx"; t2.textContent=L("ไม่มีการทาย · "+pname(g.C)+" เลือกจาก 3 ธาตุของตัวเอง แล้วเปิดพร้อมกัน","No guessing · "+pname(g.C)+" picks from their own 3 types, then both are revealed together"); pool.appendChild(t2);
+    } else tx.textContent=pickPh?L("🏟 "+pname(g.L)+" เลือกธาตุยิมแบบลับ 1 ธาตุ"+(NET.on?"":" (ให้ "+pname(g.C)+" หันหน้าหนี)")+" · ผู้ท้าชิงจะเห็น 3 ธาตุนี้และพยายามทายว่าคุณเลือกอันไหน",
         "🏟 "+pname(g.L)+", pick the gym type in secret"+(NET.on?"":" ("+pname(g.C)+", look away)")+" · the Challenger sees these 3 and tries to guess yours")
       :L("🔮 "+pname(g.C)+" ทายว่าหัวหน้ายิมเลือกธาตุไหน · ทายถูกได้เปลี่ยนธาตุทีมตัวเอง 2 ช่อง","🔮 "+pname(g.C)+", guess the gym type · a correct guess lets you change 2 of your slots");
     const row=document.createElement("div"); row.className="gymopts";
