@@ -179,7 +179,7 @@ export default async function handler(req, res) {
     }
     const c = code(b.c), key = PRE + c; if (!c) throw new Bad("no code", 404);
     let made = null;   // a room made on the first try is kept if the save has to be repeated
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 14; i++) {
       const [s] = await pipe([["GET", key]]); if (!s) throw new Bad("no cup", 404);
       const v0 = s.slice(0, VW), d = JSON.parse(s.slice(VW));
       if (b.op === "del") { if (!b.ref || b.ref !== d.ref) throw new Bad("referee only", 403); await pipe([["DEL", key]]); return res.status(200).json({ gone: true }); }
@@ -190,7 +190,7 @@ export default async function handler(req, res) {
       if (body.length > 200000) throw new Bad("too big", 413);
       const [ok] = await pipe([["EVAL", CAS, "1", key, v0, body, TTL]]);
       if (ok) return res.status(200).json({ v: v1, now: Date.now(), d: view(d, extra.tok || String(b.tok || ""), String(b.ref || "")), ...extra });
-      await new Promise(r => setTimeout(r, 30 + Math.random() * 120));
+      await new Promise(r => setTimeout(r, 20 + Math.random() * (60 + 40 * i)));
     }
     throw new Bad("busy, try again", 503);
   } catch (e) {
