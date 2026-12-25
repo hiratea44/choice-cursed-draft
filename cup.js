@@ -95,7 +95,8 @@ body.cupon .wrap,body.cupon #fab{display:none!important}
 .cufan{color:#aab4d6;font-size:13px;text-align:center;margin:4px 0}
 #cupBar{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));background:#fff0b8;border-top:4px solid var(--ink);font-family:var(--display);font-weight:600;color:var(--ink)}
 #cupBar[hidden]{display:none}#cupBar .btn{background:var(--red);color:#fff;font-size:17px}
-body.cupm #resetTop,body.cupm #modeBtn,body.cupm #undo,body.cupm #fabUndo,body.cupm #linkBtn,body.cupm #rkStart,body.cupm #reset,body.cupm #mMode,body.cupm #mLink,body.cupm #trainerBtn,body.cupm .surr{display:none!important}
+body.cupm #resetTop,body.cupm #modeBtn,body.cupm #undo,body.cupm #fabUndo,body.cupm #linkBtn,body.cupm #rkStart,body.cupm #reset,body.cupm #mMode,body.cupm #mLink,body.cupm #trainerBtn,body.cupm .surr,body.cupm #timer,body.cupm #win{display:none!important}
+#cupBar .cutime{margin:0 6px;font-size:20px}
 body.cupdone #fab{display:none!important}
 body.cupon #netToast{bottom:170px}#cupPage{padding-bottom:0}#cupPage .cuw{padding-bottom:150px}
 .cunx{position:sticky;bottom:0;margin:0 -14px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#fff0b8;border-top:4px solid var(--ink);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:2}
@@ -191,7 +192,7 @@ const STEPS=[["สมัคร","Sign up"],["เช็กชื่อ","Check in
 const HOW=[["🎮","สมัคร","ใส่ชื่อในเกม เลือกตัวละคร แล้วกด “สมัครแข่ง”","Sign up","Enter your in-game name, pick an avatar, press “Sign up”."],
   ["🙋","เช็กชื่อ","ถึงวันแข่ง เปิดลิงก์นี้แล้วกด “ฉันมาแล้ว” จากนั้นรอผู้ดูแลจับสลาก","Check in","On the day, open this link, press “I'm here” and wait for the draw."],
   ["🎴","ดราฟต์","กด “เข้าห้องดราฟต์” ในห้องให้กดปุ่มใหญ่ด้านล่างไปเรื่อยๆ จบแล้วกด “กลับหน้างาน”","Draft","Press “Enter the draft room”. In the room, keep pressing the big button at the bottom, then “Back to the event”."],
-  ["🛠","จัดทีม","จัดทีมใน Pokémon Champions ตามธาตุที่ได้ใน 10 นาที แล้วส่งแคปให้กรรมการ","Build","Build the team in Pokémon Champions from your types in 10 minutes, then send the referee a screenshot."],
+  ["🛠","จัดทีม","จัดทีมใน Pokémon Champions ตามธาตุที่ได้ใน 10 นาที (เว็บนับเวลาให้เอง) แล้วส่งแคปให้กรรมการ","Build","Build the team in Pokémon Champions from your types in 10 minutes, then send the referee a screenshot."],
   ["⚔","แบทเทิล","กรรมการให้ผ่านแล้ว ฝ่ายหนึ่งเปิดห้องในเกมและใส่ Room ID ในเว็บ อีกฝ่ายเข้าตามเลขนั้น","Battle","Once approved, one side opens the in-game room and enters its Room ID here. The other side joins with it."],
   ["📨","ส่งผล","แข่งจบกดผลที่ได้ อีกฝ่ายกดยืนยัน ชนะแล้วกลับไปขั้นดราฟต์ของรอบถัดไป","Score","Press the score. The other side confirms it. If you win, it's back to the draft for the next round."]];
 let NEXT=null, howto=false;   // NEXT = {s: step 0-5, say, then, label, fn}: rebuilt on every draw
@@ -261,7 +262,7 @@ function step(b,k){
     r.append(btn(L("🎴 เข้าห้องดราฟต์","🎴 Enter the draft room"),()=>enter(k),"go")); b.append(r); return; }
   const ok=(m.ok||"");
   if(m.rep){ const mineRep=m.rep.by===s; say(mineRep?L("ส่งผลแล้ว รอ "+foe+" หรือกรรมการยืนยัน","Score sent. Waiting for "+foe+" or a referee."):foe+L(" ส่งผลมา "," reported ")+(s==="a"?m.rep.a+" : "+m.rep.b:m.rep.b+" : "+m.rep.a)+L(" (คุณ : คู่แข่ง)"," (you : them)")); if(!mineRep){r.append(btn(L("✅ ถูกต้อง","✅ Correct"),()=>send("rep",{m:k,a:m.rep.a,b:m.rep.b}),"go")); b.append(r);} report(b,k,s,true); return; }
-  if(!ok.includes(s)){ say(L("🛠 จัดทีมในเกมตามผลดราฟต์","🛠 Build your drafted team in the game"),L("เสร็จแล้วส่งแคปทีมที่เห็นโปเกมอนและไอเทมครบให้กรรมการ","Then send the referee a screenshot showing every Pokémon and item.")); const t=el("div","cutime"); t.dataset.end=String(m.draft.at+TEAMTIME); b.append(t); const x=contact(); if(x){const q=para(L("ส่งที่: ","Send to: ")); q.append(x); b.append(q);} }
+  if(!ok.includes(s)){ say(L("🛠 จัดทีมในเกมตามผลดราฟต์","🛠 Build your drafted team in the game"),L("เวลาด้านล่างนับเอง ไม่ต้องกดจับเวลา เสร็จแล้วส่งแคปทีมที่เห็นโปเกมอนและไอเทมครบให้กรรมการ","The clock below runs by itself. When done, send the referee a screenshot showing every Pokémon and item.")); const t=el("div","cutime"); t.dataset.end=String(m.draft.at+TEAMTIME); b.append(t); const x=contact(); if(x){const q=para(L("ส่งที่: ","Send to: ")); q.append(x); b.append(q);} }
   else if(ok.length<2) say(L("✅ ทีมของคุณผ่านแล้ว","✅ Your team is approved"),L("รอกรรมการตรวจทีมของ ","Waiting for the check of ")+foe);
   else say(L("⚔ เริ่มแบทเทิลได้!","⚔ Start the battle!"),s==="a"?L("คุณเปิดห้องในเกม: Private Battles → Make a Room แล้วใส่ Room ID ตรงนี้ คู่แข่งจะเห็นเอง","You open the in-game room: Private Battles → Make a Room, then enter the Room ID here. Your opponent will see it."):m.gid?L("เข้าห้องในเกมด้วย Room ID นี้","Join the in-game room with this Room ID"):L("รอ "+foe+" ใส่ Room ID ของห้องในเกม","Waiting for "+foe+" to enter the in-game Room ID"));
   if(ok.length>1){ if(s==="a"){const i=el("input"); i.placeholder="Room ID"; i.maxLength=16; i.value=F.gid||m.gid||""; i.oninput=()=>F.gid=i.value; i.setAttribute("aria-label","Room ID"); r.append(i,btn(m.gid?L("แก้ Room ID","Update"):L("ส่งให้คู่แข่ง","Send"),()=>send("gid",{m:k,id:F.gid||i.value}),m.gid?"":"go")); b.append(r);} else if(m.gid){ r.append(el("span","cutime",m.gid),btn(L("คัดลอก","Copy"),()=>copyText(m.gid))); b.append(r);} report(b,k,s); }
@@ -314,8 +315,8 @@ function ruleText(){
       "สายเกิน 10 นาที แพ้เกมแรก สายเกิน 20 นาที แพ้คู่นั้น","ทีมผิดกติกา พบก่อนแบทเทิลให้แก้ใน 5 นาที พบทีหลังแพ้เกมนั้น","เน็ตหลุดก่อนมีตัวล้มให้แข่งเกมนั้นใหม่ หลังจากนั้นฝ่ายที่หลุดแพ้เกมนั้น","ด่า คุกคาม หรือโกง ตัดสิทธิ์ทั้งงาน คำตัดสินของกรรมการถือเป็นที่สุด"];
   const u=el("ol","curul"); R.forEach(x=>u.append(el("li","",x))); return u;
 }
-function clock(){ page.querySelectorAll(".cutime[data-end]").forEach(t=>{const s=Math.ceil((+t.dataset.end-Date.now()-off)/1000); t.textContent=s>0?Math.floor(s/60)+":"+String(s%60).padStart(2,"0"):L("หมดเวลาจัดทีม","TIME UP"); t.classList.toggle("over",s<=0);}); }
-setInterval(()=>{if(!page.hidden) clock();},1000);
+function clock(){ [...page.querySelectorAll(".cutime[data-end]"),...bar.querySelectorAll(".cutime")].forEach(t=>{const s=Math.ceil((+t.dataset.end-Date.now()-(bar.contains(t)?0:off))/1000); t.textContent=s>0?Math.floor(s/60)+":"+String(s%60).padStart(2,"0"):L("หมดเวลาจัดทีม","TIME UP"); t.classList.toggle("over",s<=0);}); }
+setInterval(()=>{if(!page.hidden||!bar.hidden) clock();},1000);
 // A sound and a line of text when something changes for this person.
 function notice(){
   let s="", t=""; const k=d.me?myMatch():-1;
@@ -371,7 +372,8 @@ function watch(){
   const done=S.phase==="done"&&P.every(p=>S.mono[p]!=null||monoType(p)==null);
   document.body.classList.toggle("cupdone",done); if(!done){bar.hidden=true; return;}
   if(NET.role==="host"&&!posted) post();
-  if(bar.hidden){ bar.replaceChildren(el("span","",L("🎴 ดราฟต์จบแล้ว! ดูทีมให้เรียบร้อย","🎴 Draft complete! Check your team")),btn(L("🏆 กลับหน้างาน","🏆 Back to the event"),back)); bar.hidden=false; }
+  if(bar.hidden){ if(!M.end){M.end=Date.now()+TEAMTIME; try{sessionStorage.setItem(MKEY,JSON.stringify(M))}catch(e){}}
+    const left=el("span","cutime"); left.dataset.end=String(M.end); bar.replaceChildren(el("span","",L("🎴 ดราฟต์จบแล้ว! เวลาจัดทีมนับเองแล้ว เหลือ","🎴 Draft complete! Build time is already running:")),left,btn(L("🏆 กลับหน้างาน","🏆 Back to the event"),back)); bar.hidden=false; clock(); }
 }
 function result(){ const s=p=>({t:S.team[p].slice(),ko:S.team[p].map((_,i)=>S.mono[p]!=null?!!(S.gko&&S.gko[p]||[]).includes(i):!!koAt(p,i)),it:S.team[p].map((_,i)=>itemAt(p,i)||null),mono:S.mono[p]});
   return {ko:S.curse,A:s("A"),B:s("B"),first:S.cup0||null,cmds:S.cupLog||[]}; }
