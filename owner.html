@@ -1,5 +1,5 @@
 <!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>ใครเข้ามาเล่น · Choice</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Admin · Choice</title>
 <link rel="icon" type="image/png" href="/favicon-32.png">
 <style>
 :root{--bg:#1a2034;--card:#fff;--ink:#1d2338;--mut:#5d6580;--line:#e2e5ee;--red:#d92b34;--blue:#2c68d6}
@@ -19,8 +19,20 @@ ul{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:52px
 time{font-variant-numeric:tabular-nums;font-weight:600}.tag{font-family:ui-monospace,monospace;color:var(--mut);font-size:14px;line-height:1.7}
 .mut{color:var(--mut);font-size:14px;margin:8px 0 0}label{display:flex;gap:10px;align-items:flex-start;min-height:44px}input{width:22px;height:22px;flex:none;margin:2px 0 0}
 #msg{color:#fff;text-align:center;padding:30px 10px}[hidden]{display:none!important}
+main,#cups,#use,#out{grid-template-columns:minmax(0,1fr)}main{max-width:760px}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tabs button[aria-selected=true]{background:#f6c61c;color:var(--ink);font-weight:700}
+#cups{display:grid;gap:12px}.nums.four{grid-template-columns:repeat(4,1fr)}@media(max-width:420px){.nums.four b{font-size:24px}}
+.todo{border-left:6px solid var(--red)}.todo.ok{border-color:#2f9d58}.task{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.task:first-of-type{border:0}.task b{overflow-wrap:anywhere}.task small{display:block;color:var(--mut)}.task .late{color:var(--red);font-weight:700}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 13px;border-radius:10px;border:0;background:#2f3858;color:#fff;text-decoration:none;font:inherit;font-size:15px;cursor:pointer;text-align:center}.b.p{background:var(--red);font-weight:700}.b.l{background:#e8ebf5;color:var(--ink)}.b.x{background:#fff;color:var(--red);border:2px solid var(--red)}.b:focus-visible,summary:focus-visible{outline:3px solid #f6c61c;outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ev h2{font-size:19px;margin:0;overflow-wrap:anywhere}.ev .top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.st{flex:none;border-radius:99px;padding:2px 12px;font-size:14px;font-weight:700;background:#e8ebf5}.st.live{background:#ffe08a}.st.done{background:#cdeed8}
+details{border-top:1px solid var(--line);margin-top:10px}summary{cursor:pointer;padding:12px 0;font-weight:600}.mt{width:100%;border-collapse:collapse;font-size:15px}.mt td{padding:7px 4px;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}.mt td:last-child{color:var(--mut);text-align:right}.mt .w{font-weight:700}
+.hist li{grid-template-columns:96px 1fr;font-size:14px}.ann{display:flex;gap:8px;margin-top:10px}.ann input{flex:1;width:auto;height:44px;min-width:0;font:inherit;padding:0 10px;border:2px solid #aab2c8;border-radius:10px;margin:0}
+.ppl{display:flex;flex-wrap:wrap;gap:6px}.ppl span{border-radius:99px;padding:3px 11px;background:#e8ebf5;font-size:14px;overflow-wrap:anywhere}.ppl .in{background:#cdeed8}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:9px 16px;font-weight:600;max-width:90vw;z-index:5}
 </style></head><body><main>
-<h1>ใครเข้ามาเล่นบ้าง</h1>
+<h1>Admin · Choice: Cursed Draft</h1>
+<div class="tabs" role="tablist"><button role="tab" id="tCup" aria-controls="cups">🏆 งานแข่ง</button><button role="tab" id="tUse" aria-controls="use">📊 คนเข้าเล่น</button></div>
+<div id="cups" role="tabpanel" aria-labelledby="tCup"><p id="cMsg" role="status" style="color:#fff;text-align:center;margin:20px 0">กำลังโหลด…</p></div>
+<div id="use" role="tabpanel" aria-labelledby="tUse" hidden style="display:grid;gap:12px">
 <div class="day"><button id="prev" aria-label="วันก่อนหน้า">◀</button><div id="day" aria-live="polite"></div><button id="next" aria-label="วันถัดไป">▶</button></div>
 <p id="msg" role="status">กำลังโหลด…</p>
 <div id="out" hidden style="display:grid;gap:12px">
@@ -31,7 +43,7 @@ time{font-variant-numeric:tabular-nums;font-weight:600}.tag{font-family:ui-monos
 </div>
 <section class="card"><label><input type="checkbox" id="own"><span>ไม่นับเครื่องนี้ (เครื่องของฉัน)<br><span class="mut">มีผลเฉพาะเบราว์เซอร์นี้ ถ้าเล่นจากเครื่องหรือแอปอื่นด้วย ให้เปิดหน้านี้ที่นั่นอีกครั้ง</span></span></label>
 <p class="mut">รหัส 5 ตัวแทนเครื่องหนึ่งเครื่อง เปลี่ยนใหม่ทุกวัน ระบบไม่เก็บชื่อ ที่อยู่ IP หรือทีม จึงบอกไม่ได้ว่าเป็นใคร ข้อมูลเก็บ 40 วัน</p></section>
-</main><script>
+</div></main><div id="toast" role="status" hidden></div><script>
 const $=i=>document.getElementById(i), M={cursed:"Cursed Draft",calamity:"Double Cursed",safari:"Safari",mirror:"Mirror",chaos:"Wild Field",shadow:"Shadow Draft",box:"Gift Sack",gym:"Gym Clash",color:"Color Draft",pcbox:"PC Box Draft"},
  K={quick:"คนเดียว สุ่มทีมไปลงแรงค์",jinx:"คนเดียว เจอมาดามจิงซ์",two:"2 คน เครื่องเดียว",link:"Link Battle คนละเครื่อง"}, E={open:"เข้าเว็บ",room:"สร้างห้อง Link Battle",join:"เข้าห้อง Link Battle"};
 let key=decodeURIComponent(location.hash.slice(1)), day=null, today=null, N=30, rows=[];
@@ -63,5 +75,73 @@ async function load(){
   }catch(e){fail("โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชอีกครั้ง");}
 }
 $("prev").onclick=()=>{if(day){day=shift(day,-1); N=30; load();}}; $("next").onclick=()=>{if(day&&day<today){day=shift(day,1); N=30; load();}}; $("more").onclick=()=>{N+=100; list();};
-load(); setInterval(()=>{if(!document.hidden&&day===today) load();},60000);
+/* ---------- events ---------- */
+const API="/api/cup"; let C=null, off=0, openD=new Set(), typed={}, tab="cup";
+try{tab=localStorage.getItem("choiceAdminTab")==="use"?"use":"cup"}catch(e){}
+const toast=t=>{const x=$("toast"); x.textContent=t; x.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>x.hidden=true,2400);};
+const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t); toast(m||"คัดลอกแล้ว");}catch(e){prompt("คัดลอกข้อความนี้",t);}};
+const now=()=>Date.now()+off, mins=t=>Math.max(0,Math.floor((now()-t)/60000)), ago=t=>{const m=mins(t); return m<1?"เมื่อกี้":m<60?m+" นาที":m<1440?Math.floor(m/60)+" ชม. "+(m%60?m%60+" นาที":""):Math.floor(m/1440)+" วัน";};
+const clock=t=>new Date(t).toLocaleString("th-TH",{timeZone:"Asia/Bangkok",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const evUrl=c=>location.origin+"/c/"+c.code, refUrl=c=>location.origin+"/?cup="+c.code+"#ref="+c.key;
+const nm=(c,id)=>{const p=c.ps.find(x=>x.id===id); return p?p.n:"รอผู้ชนะ";}, vs=(c,m)=>nm(c,m.a)+" vs "+nm(c,m.b);
+const rnd=(c,r)=>{const n=c.size>>r; return n===2?"ชิงชนะเลิศ":n===4?"รอบรองชนะเลิศ":"รอบ "+n+" คน";};
+const mst=m=>m.bye?"ผ่านเลย":m.w?m.sa+":"+m.sb:!m.a||!m.b?"รอผู้เล่น":m.rep?"รอยืนยัน "+m.rep.a+":"+m.rep.b:!m.draft?(m.room&&m.room.in?"กำลังดราฟต์":"รอเข้าห้อง"):(m.ok||"").length>1?"กำลังแบทเทิล":"จัด/ตรวจทีม";
+// What an organiser should look at, with how long it has waited and when that is too long.
+function tasks(c){
+  const t=[]; if(c.phase==="signup"){const here=c.ps.filter(p=>p.here).length; if(here>=2&&here>=Math.min(c.info.cap,c.ps.length)) t.push({x:"ผู้เล่นมาครบ "+here+" คน จับสลากได้เลย",at:c.upd,max:15}); return t;}
+  if(c.phase!=="live") return t;
+  c.ms.forEach((m,k)=>{ if(m.w||!m.a||!m.b) return; const n="คู่ "+(k+1)+" · "+vs(c,m), a=(x,at,max,s)=>t.push({n,x,at,max,s});
+    if(m.rep) a("รอยืนยันผล "+m.rep.a+":"+m.rep.b,m.rep.at||c.upd,5); else if(!m.draft) a(m.room&&m.room.in?(m.room.in.length>1?"กำลังดราฟต์":"เข้าห้องแล้วคนเดียว อีกคนยังไม่มา"):"ยังไม่มีใครเข้าห้องดราฟต์",m.at||c.upd,m.room&&m.room.in.length>1?20:10,m.room&&m.room.in.length>1);
+    else if((m.ok||"").length<2) a("รอตรวจทีม: "+["a","b"].filter(s=>!(m.ok||"").includes(s)).map(s=>nm(c,m[s])).join(", "),m.draft.at,15); else a("กำลังแบทเทิล",m.okAt||m.draft.at,60,true); });
+  return t.sort((p,q)=>(mins(q.at)-q.max)-(mins(p.at)-p.max));
+}
+function msgs(c){
+  const L=evUrl(c), o=[], miss=c.ps.filter(p=>!p.here).map(p=>p.n), i=c.info;
+  if(c.phase==="signup") o.push(["ชวนสมัคร","🏆 "+i.name+" รับสมัคร "+i.cap+" คน"+(i.when?"\n📅 "+i.when:"")+(i.prize?"\n🎁 "+i.prize:"")+"\nสมัครฟรีที่ "+L],["เรียกเช็กชื่อ","📢 "+i.name+" ใกล้เริ่มแล้ว! เปิดลิงก์แล้วกด “ฉันมาแล้ว”\n"+L+(miss.length?"\nยังไม่เช็กชื่อ: "+miss.join(", "):"")]);
+  if(c.phase==="live"){const w=c.ms.map((m,k)=>[m,k]).filter(([m])=>m.a&&m.b&&!m.w); if(w.length) o.push(["ประกาศคู่แข่ง","⚔ "+i.name+"\n"+w.map(([m,k])=>rnd(c,m.r)+" คู่ "+(k+1)+": "+vs(c,m)).join("\n")+"\nเข้าห้องดราฟต์ได้ที่ "+L]); const s=tasks(c).filter(t=>t.n&&!t.s); if(s.length) o.push(["ตามคู่ที่ค้าง","⏰ รบกวนคู่ต่อไปนี้ด้วยครับ\n"+s.map(t=>t.n+": "+t.x).join("\n")+"\n"+L]);}
+  const dn=c.ms.filter(m=>m.w&&!m.bye); if(dn.length) o.push(["ประกาศผล",(c.champ?"🏆 แชมป์ "+i.name+": "+nm(c,c.champ)+"!\n":"📋 ผลล่าสุด "+i.name+"\n")+dn.map(m=>rnd(c,m.r)+": "+nm(c,m.a)+" "+m.sa+"-"+m.sb+" "+nm(c,m.b)).join("\n")+"\n"+L]);
+  return o;
+}
+function csv(c){ const q=v=>{v=String(v==null?"":v); if(/^[=+\-@\t]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"';}, rows=[["รอบ","คู่","ผู้เล่น A","A ชนะ","B ชนะ","ผู้เล่น B","ผู้เข้ารอบ"],...c.ms.map((m,k)=>[rnd(c,m.r),k+1,nm(c,m.a),m.sa,m.sb,m.bye?"-":nm(c,m.b),m.w?nm(c,m.w):""]),[],["ผู้สมัคร","เช็กชื่อ","ในคลิป"],...c.ps.map(p=>[p.n,p.here?"มา":"ไม่มา",{yes:"แสดงชื่อ",blur:"เบลอชื่อ",no:"ซ่อนตัว"}[p.clip]])];
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"})); a.download="CHOICE-Cup-"+c.code+".csv"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); }
+const OP={join:"สมัคร",quit:"ถอนตัว",info:"แก้ข้อมูลงาน",note:"ประกาศ",kick:"เอาออกจากงาน",start:"จับสลากเริ่มแข่ง",restart:"ล้างสาย เปิดรับสมัครใหม่",redraft:"ให้ดราฟต์ใหม่",set:"ใส่ผล",unset:"ล้างผล",sub:"ให้ลงแทน",draft:"ดราฟต์จบ",rep:"ส่งผล",newref:"เปลี่ยนกุญแจกรรมการ"};
+const hist=e=>({owner:"Admin",ref:"กรรมการ"}[e.by]||e.by)+" · "+(e.op==="me"||e.op==="here"?(e.on?"เช็กชื่อ":"ยกเลิกเช็กชื่อ"):e.op==="ok"?(e.on?"ให้ทีมผ่าน":"ยกเลิกทีมผ่าน"):OP[e.op]||e.op)+(e.x?" "+e.x:"")+(e.m!=null?" (คู่ "+(e.m+1)+")":"");
+async function op(c,o,more){ const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","x-owner-key":key},body:JSON.stringify({op:o,c:c.code,...more})}); if(!r.ok){toast("ทำรายการไม่สำเร็จ ลองอีกครั้ง"); throw new Error(r.status);} return r.json(); }
+const B=(t,fn,c)=>{const b=el("button","b "+(c||""),t); b.type="button"; b.onclick=fn; return b;}, A=(t,u,c)=>{const a=el("a","b "+(c||""),t); a.href=u; a.target="_blank"; a.rel="noopener"; return a;};
+function fold(c,id,title,body){ const d=el("details"), k=c.code+id; d.open=openD.has(k); d.ontoggle=()=>{d.open?openD.add(k):openD.delete(k);}; d.append(el("summary","",title),body); return d; }
+function drawCups(){
+  const w=$("cups"), a=document.activeElement; if(a&&a.tagName==="INPUT"&&w.contains(a)) return;
+  const f=document.createDocumentFragment(), live=C.cups.filter(c=>c.phase==="live"), sign=C.cups.filter(c=>c.phase==="signup"), all=[...live,...sign].flatMap(c=>tasks(c).map(t=>({...t,c}))), wait=all.filter(t=>!t.s||mins(t.at)>=t.max);
+  const n=el("section","card nums four"); [[live.length,"กำลังแข่ง"],[sign.length,"เปิดรับสมัคร"],[wait.length,"รอจัดการ"],[C.rooms,"ห้อง Link Battle"]].forEach(([x,t])=>{const d=el("div"); d.append(el("b","",String(x)),el("span","",t)); n.append(d);}); f.append(n);
+  const td=el("section","card todo"+(wait.length?"":" ok")); td.append(el("h2","",wait.length?"สิ่งที่ต้องจัดการตอนนี้":"✅ ไม่มีอะไรค้าง")); wait.slice(0,12).forEach(t=>{const r=el("div","task"), x=el("div"), late=mins(t.at)>=t.max; x.append(el("b","",t.x),el("small","",(t.n?t.n+" · ":"")+t.c.info.name)); const s=el("small",late?"late":"","รอมา "+ago(t.at)+(late?" · นานเกินไป":"")); x.append(s); r.append(x,A("เปิด",refUrl(t.c),late?"p":"")); td.append(r);}); if(!wait.length) td.append(el("p","mut",live.length?"ทุกคู่กำลังเดินหน้าเอง":"ยังไม่มีงานที่กำลังแข่ง")); f.append(td);
+  const nw=el("div","btns"); nw.style.marginTop="0"; nw.append(A("🏆 สร้างงานใหม่",location.origin+"/?cup","p"),B("🔄 รีเฟรช",()=>loadCups().then(()=>toast("อัปเดตแล้ว")))); f.append(nw);
+  if(!C.cups.length) f.append(el("section","card","ยังไม่มีงานแข่ง กด “สร้างงานใหม่” ได้เลย"));
+  [...live,...sign,...C.cups.filter(c=>c.phase==="done")].forEach(c=>f.append(event(c)));
+  f.append(Object.assign(el("p"),{textContent:"อัปเดตเอง · ข้อมูลงานลบเองหลังไม่มีความเคลื่อนไหว 30 วัน · อย่าส่งลิงก์หน้านี้ให้ใคร กรรมการคนอื่นให้ใช้ลิงก์กรรมการของงานนั้น",style:"color:#aab4d6;font-size:14px;text-align:center;margin:0"}));
+  w.replaceChildren(f);
+}
+function event(c){
+  const s=el("section","card ev"), top=el("div","top"), h=el("div"), i=c.info, here=c.ps.filter(p=>p.here).length; h.append(el("h2","",i.name),el("p","mut",c.code+(i.when?" · "+i.when:"")+" · "+(i.fmt==="double"?"Double":"Single")+" · "+(i.bo===3?"Best of 3":"เกมเดียว"))); h.lastChild.style.margin="2px 0 0";
+  top.append(h,el("span","st "+c.phase,{signup:"รับสมัคร",live:"กำลังแข่ง",done:"จบแล้ว"}[c.phase])); s.append(top);
+  const real=c.ms.filter(m=>!m.bye); s.append(el("p","",c.champ?"🏆 แชมป์: "+nm(c,c.champ):c.phase==="live"?"แข่งจบแล้ว "+real.filter(m=>m.w).length+" จาก "+real.length+" คู่":"สมัครแล้ว "+c.ps.length+"/"+i.cap+" · เช็กชื่อแล้ว "+here+" คน")); s.lastChild.style.margin="8px 0 0";
+  const b=el("div","btns"); b.append(A("🎛 คุมงานนี้",refUrl(c),"p"),B("📋 ลิงก์งาน",()=>copy(evUrl(c),"คัดลอกลิงก์งานแล้ว"),"l"),B("🔑 ลิงก์กรรมการ",()=>confirm("ใครมีลิงก์นี้จะคุมงานได้ ส่งให้กรรมการเท่านั้น")&&copy(refUrl(c),"คัดลอกลิงก์กรรมการแล้ว"),"l")); s.append(b);
+  if(c.phase!=="done"){ const an=el("div","ann"), x=el("input"); x.maxLength=160; x.placeholder="ประกาศถึงทุกคนในงาน"; x.setAttribute("aria-label","ประกาศถึงทุกคนใน "+i.name); x.value=typed[c.code]!=null?typed[c.code]:c.note?c.note.t:""; x.oninput=()=>typed[c.code]=x.value; an.append(x,B("📢 ประกาศ",()=>op(c,"note",{text:x.value}).then(()=>{delete typed[c.code]; toast(x.value.trim()?"ขึ้นประกาศแล้ว":"ลบประกาศแล้ว"); x.blur(); return loadCups();}).catch(()=>{}))); s.append(an); }
+  const ms=msgs(c); if(ms.length){const x=el("div","btns"); x.style.marginTop="0"; ms.forEach(([t,m])=>x.append(B("💬 "+t,()=>copy(m,"คัดลอกข้อความแล้ว วางในกลุ่มได้เลย"),"l"))); s.append(fold(c,"m","ข้อความพร้อมส่งในกลุ่ม",x));}
+  if(c.ms.length){const t=el("table","mt"); c.ms.forEach((m,k)=>{const r=el("tr"), p=el("td"); p.append(el("small","mut",rnd(c,m.r)+" คู่ "+(k+1)),el("br")); const x=(id,o)=>el("span",m.w&&m.w===id?"w":"",o); p.append(x(m.a,nm(c,m.a)),document.createTextNode(" vs "),x(m.b,m.bye?"–":nm(c,m.b))); r.append(p,el("td","",mst(m))); t.append(r);}); s.append(fold(c,"b","สายและผล",t));}
+  const pp=el("div","ppl"); c.ps.forEach((p,k)=>pp.append(el("span",p.here?"in":"",(p.here?"✓ ":"")+p.n+(k>=i.cap?" (สำรอง)":"")+({blur:" · เบลอ",no:" · ซ่อนตัว"}[p.clip]||"")))); if(!c.ps.length) pp.append(el("p","mut","ยังไม่มีผู้สมัคร")); s.append(fold(c,"p","ผู้เล่น "+c.ps.length+" คน",pp));
+  if(c.log.length){const u=el("ul","hist"); c.log.slice().reverse().forEach(e=>{const l=el("li"); l.append(el("time","",clock(e.t)),el("span","",hist(e))); u.append(l);}); s.append(fold(c,"h","ประวัติ ใครทำอะไรเมื่อไร",u));}
+  const z=el("div","btns"); z.style.marginTop="0"; z.append(B("⬇ ผลเป็น CSV",()=>csv(c),"l"),B("🔑 เปลี่ยนกุญแจกรรมการ",()=>confirm("ลิงก์กรรมการเก่าทุกอันจะใช้ไม่ได้ทันที ใช้เมื่อลิงก์หลุด ยืนยันไหม?")&&op(c,"newref").then(loadCups).then(()=>toast("เปลี่ยนแล้ว ส่งลิงก์กรรมการใหม่ได้เลย")).catch(()=>{}),"l"),B("🗑 ลบงาน",()=>confirm("ลบ “"+i.name+"” ("+c.code+") ถาวร? กู้คืนไม่ได้")&&op(c,"del").then(loadCups).then(()=>toast("ลบงานแล้ว")).catch(()=>{}),"x")); s.append(fold(c,"z","เครื่องมืออื่น",z));
+  return s;
+}
+async function loadCups(){
+  const m=t=>{const p=el("p","",t); p.style.cssText="color:#fff;text-align:center;margin:20px 0"; $("cups").replaceChildren(p);};
+  if(!key) return m("เปิดหน้านี้ด้วยลิงก์ส่วนตัวของเจ้าของเว็บ");
+  try{const r=await fetch(API+"?admin=1",{headers:{"x-owner-key":key},cache:"no-store"}); if(r.status===403) return m("ลิงก์นี้ใช้ไม่ได้ ตรวจว่าคัดลอกมาครบ"); if(!r.ok) throw 0; C=await r.json(); off=C.now-Date.now(); drawCups();}
+  catch(e){ if(!C) m("โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชอีกครั้ง"); else toast("อัปเดตไม่สำเร็จ แสดงข้อมูลล่าสุดที่มี"); }
+}
+function show(t){ tab=t; try{localStorage.setItem("choiceAdminTab",t)}catch(e){} $("tCup").setAttribute("aria-selected",t==="cup"); $("tUse").setAttribute("aria-selected",t==="use"); $("cups").hidden=t!=="cup"; $("use").hidden=t!=="use"; t==="cup"?loadCups():load(); }
+$("tCup").onclick=()=>show("cup"); $("tUse").onclick=()=>show("use"); show(tab);
+// Refresh: every 20 s while an event is live, every minute otherwise, never in a hidden tab.
+let tick=0; setInterval(()=>{ if(document.hidden) return; tick++; if(tab==="cup"){ if(tick%3===0||C&&C.cups.some(c=>c.phase==="live")) loadCups(); } else if(tick%3===0&&day===today) load(); },20000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden) tab==="cup"?loadCups():day===today&&load();});
 </script></body></html>

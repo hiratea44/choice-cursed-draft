@@ -17,7 +17,7 @@ const nm=id=>{const p=pl(id); return p?p.n:L("รอผู้ชนะ","TBD");}
 const link=()=>location.origin+"/c/"+c;
 const roundName=r=>{const n=d.size>>r; return n===2?L("ชิงชนะเลิศ","Final"):n===4?L("รอบรองชนะเลิศ","Semi-final"):L("รอบ "+n+" คน","Round of "+n);};
 const ERR={"name taken":["มีคนใช้ชื่อนี้แล้ว","That name is taken"],"full":["ผู้สมัครเต็มแล้ว","Sign-ups are full"],"closed":["ปิดรับสมัครแล้ว","Sign-ups are closed"],"name":["ใส่ชื่อก่อน","Enter a name"],
-  "need 2 players":["ต้องมีคนเช็กชื่อแล้วอย่างน้อย 2 คน","At least 2 checked-in players are needed"],"next match started":["คู่ถัดไปเริ่มแล้ว แก้ผลคู่นี้ไม่ได้","The next match has started, so this result is locked"],
+  "need 2 players":["ต้องมีคนเช็กชื่อแล้วอย่างน้อย 2 คน","At least 2 checked-in players are needed"],"no reserve":["คนนี้ลงแทนไม่ได้","That player can't step in"],"too late":["คู่นี้ดราฟต์แล้ว เปลี่ยนตัวไม่ได้","This match has been drafted already"],"first round only":["เปลี่ยนตัวได้เฉพาะรอบแรก","Only in the first round"],"next match started":["คู่ถัดไปเริ่มแล้ว แก้ผลคู่นี้ไม่ได้","The next match has started, so this result is locked"],
   "no cup":["ไม่พบงานนี้ หรืองานหมดอายุแล้ว","Event not found or expired"],"match over":["คู่นี้จบแล้ว","This match is over"],"draft done":["ดราฟต์ของคู่นี้จบแล้ว","This draft is finished"],
   "storage not connected":["ระบบงานแข่งยังไม่พร้อม (ยังไม่ได้เชื่อมฐานข้อมูล)","Events aren't available (storage not connected)"]};
 const errText=e=>{const m=ERR[e&&e.message]; return m?L(m[0],m[1]):L("ทำรายการไม่สำเร็จ ลองอีกครั้ง","That didn't work. Try again.");};
@@ -39,7 +39,7 @@ async function send(op,more){
   catch(e){toast(errText(e)); sfx("fail"); if(e.message==="no cup") gone(); return null;}
   finally{busy=false; page.classList.remove("busy"); draw(true); plan();}
 }
-const REFOPS=["info","kick","here","start","restart","redraft","ok","set","unset","del"];
+const REFOPS=["note","sub","info","kick","here","start","restart","redraft","ok","set","unset","del"];
 // Polling costs Redis commands: quick while things move, slow when quiet, none while the page is hidden.
 const wait=()=>{const q=Date.now()-last; return q<45000?5000:q<300000?12000:25000;};
 function plan(ms){clearTimeout(timer); if(c&&d&&!page.hidden&&!document.hidden&&d.phase!=="done") timer=setTimeout(poll,ms||wait());}
@@ -102,6 +102,7 @@ body.cupon #netToast{bottom:170px}#cupPage{padding-bottom:0}#cupPage .cuw{paddin
 .cunx{position:sticky;bottom:0;margin:0 -14px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#fff0b8;border-top:4px solid var(--ink);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:2}
 .cunx p{margin:0;font-family:var(--display);font-weight:500;text-align:center;line-height:1.4;overflow-wrap:anywhere}.cunx b{color:var(--red2)}.cunx.wait{background:#dfe6ff}
 #cupPage .cunx .btn{background:var(--red);color:#fff;font-size:19px;font-weight:600;min-height:52px;width:min(100%,440px);animation:cunx 1.4s ease-in-out infinite}@keyframes cunx{50%{box-shadow:0 3px 0 var(--ink),0 0 0 6px rgba(217,43,52,.3)}}@media(prefers-reduced-motion:reduce){#cupPage .cunx .btn{animation:none}}
+.cunote{background:#ffe9c7}.cunote p{font-size:17px;overflow-wrap:anywhere}
 .cusp{list-style:none;display:flex;margin:0;padding:10px 4px;background:#2a3150;border:4px solid var(--ink);border-radius:14px;color:#c4cdf0}.cusp li{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:var(--display);font-size:12.5px;text-align:center;line-height:1.2}
 .cusp i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#454f7a;color:#fff;font-weight:600;font-size:15px}.cusp .ok i{background:var(--green)}.cusp .on{color:#fff;font-weight:600}.cusp .on i{background:var(--yellow);color:var(--ink);box-shadow:0 0 0 4px rgba(246,198,28,.35)}
 .cuhow ol{list-style:none;margin:8px 0;padding:0;display:grid;gap:10px}@media(min-width:720px){.cuhow ol{grid-template-columns:1fr 1fr}}.cuhow li{display:flex;gap:10px;background:#fff;border:2px solid var(--edge);border-radius:10px;padding:8px 10px}.cuhow li>i{font-style:normal;font-size:26px;line-height:1.2}.cuhow li b{font-family:var(--display)}.cuhow li p{margin:0;line-height:1.45}
@@ -167,6 +168,7 @@ function event(w){
   const i=d.info, st={signup:L("เปิดรับสมัคร","Sign-ups open"),live:L("กำลังแข่ง","Live"),done:L("จบแล้ว","Finished")}[d.phase], k=mine();
   if(k.name!==i.name&&(k.tok||k.ref)){k.name=i.name; saveMe();}
   NEXT=nextFor(); const h=el("header","cuh"); h.append(el("div","px","EVENT "+c),el("h2","",i.name)); if(i.when) h.append(para("📅 "+i.when)); h.append(el("span","cust",d.champ?"🏆 "+L("แชมป์: ","Champion: ")+nm(d.champ):st)); w.append(h);
+  if(d.note){ const a=box("","cunote"); a.append(el("b","",L("📢 ประกาศ","📢 Announcement")),para(d.note.t)); w.append(a); }
   if(howto) w.append(howBox()); path(w); now(w); if(sel!=null&&d.ms[sel]) match(w,sel);
   if(d.ms.length) bracket(w);
   if(d.phase==="signup") players(w);
@@ -289,6 +291,8 @@ function match(w,k){
   if(m.draft&&m.w){ if(d.ref||![m.a,m.b].some(x=>pl(x)&&pl(x).clip==="no")) r.append(btn(L("🎬 บันทึกคลิปแมตช์","🎬 Save a match clip"),()=>matchClip(k),"go")); else b.append(para(L("🎬 คู่นี้ให้ผู้ดูแลเป็นคนอัดคลิป เพราะมีผู้เล่นขอซ่อนตัว","🎬 Only the organiser can record this match: a player asked to be hidden"))); }
   if(d.ref&&m.a&&m.b){ b.append(para(L("กรรมการใส่ผล ("+nm(m.a)+" : "+nm(m.b)+")","Referee: set the score ("+nm(m.a)+" : "+nm(m.b)+")"))); const q=el("div","curow");
     scores().forEach(([x,y])=>q.append(btn(x+" : "+y,()=>send("set",{m:k,a:x,b:y}),m.w&&m.sa===x&&m.sb===y||!m.w&&m.rep&&m.rep.a===x&&m.rep.b===y?"on":""))); if(m.w) q.append(btn(L("↶ ล้างผล","↶ Clear score"),()=>send("unset",{m:k}))); else if(m.draft||m.room) q.append(btn(L("🔄 ให้ดราฟต์ใหม่","🔄 Redraft"),()=>confirm(L("ล้างดราฟต์ของคู่นี้แล้วเริ่มใหม่?","Clear this draft and start over?"))&&send("redraft",{m:k}))); b.append(q); }
+  { const spare=d.ref&&m.r===0&&!m.w&&!m.draft?d.ps.filter(p=>!d.ms.some(x=>x.a===p.id||x.b===p.id)):[];
+    if(spare.length&&m.a&&m.b){ b.append(para(L("มีคนไม่มา? ให้คนนอกสายลงแทน","Someone missing? Put a reserve in"))); const q=el("div","curow"); for(const s of ["a","b"]) spare.slice(0,3).forEach(p=>q.append(btn(nm(m[s])+" → "+p.n,()=>confirm(L("ให้ "+p.n+" ลงแทน "+nm(m[s])+"?","Replace "+nm(m[s])+" with "+p.n+"?"))&&send("sub",{m:k,s,p:p.id})))); b.append(q); } }
   if(r.childNodes.length) b.append(r); w.append(b);
 }
 const ty=t=>{const s=el("span","cuty",tn(t)); s.style.background=TYPES[t][2]; s.style.color=TYPES[t][3]?"#fff":"#1f2638"; return s;};
@@ -304,6 +308,8 @@ function refTools(w){
   r.append(btn(L("🔑 คัดลอกลิงก์กรรมการ","🔑 Copy referee link"),()=>{if(confirm(L("ใครมีลิงก์นี้จะตัดสินผลและแก้งานได้ ส่งให้กรรมการเท่านั้น","Anyone with this link can set results and edit the event. Send it to referees only."))) quiet(location.origin+"/?cup="+c+"#ref="+mine().ref);}),btn(tool?L("ปิดการแก้ไข","Close editing"):L("✏ แก้ข้อมูลงาน","✏ Edit details"),()=>{tool=!tool; if(tool) Object.assign(E,d.info); draw(true);}));
   if(d.phase!=="signup") r.append(btn(L("🔄 ล้างสายและเปิดรับสมัครใหม่","🔄 Clear bracket, reopen sign-ups"),()=>confirm(L("ล้างสายและผลทั้งหมด? ผู้สมัครยังอยู่ครบ","Clear the bracket and every result? Players stay."))&&send("restart").then(()=>{sel=null; draw(true);})));
   r.append(btn(L("🗑 ลบงาน","🗑 Delete event"),async()=>{if(confirm(L("ลบงานนี้ถาวร? กู้คืนไม่ได้","Delete this event for good?"))){busy=true; try{await call("POST",{op:"del",c,ref:mine().ref}); delete me[c]; saveMe(); c=null; d=null; url(); toast(L("ลบงานแล้ว","Event deleted"));}catch(e){toast(errText(e));} busy=false; draw(true);}})); b.append(r);
+  { const q=el("div","curow"), i=el("input"); i.maxLength=160; i.value=F.note!=null?F.note:d.note?d.note.t:""; i.placeholder=L("ประกาศถึงทุกคน เช่น เลื่อนเริ่ม 10 นาที","Tell everyone, e.g. starting 10 minutes late"); i.setAttribute("aria-label",i.placeholder); i.oninput=()=>F.note=i.value;
+    q.append(i,btn(L("📢 ประกาศ","📢 Announce"),()=>send("note",{text:i.value}).then(j=>{if(j){F.note=null; toast(i.value.trim()?L("ขึ้นประกาศแล้ว","Announcement posted"):L("ลบประกาศแล้ว","Announcement removed")); draw(true);}}))); b.append(q); }
   if(tool) b.append(form(E,d.phase==="signup"),btn(L("บันทึก","Save"),()=>send("info",{...E}).then(j=>{if(j){tool=false; draw(true);}}),"go")); w.append(b);
 }
 const E={};
