@@ -1,5 +1,6 @@
 {
   "rewrites": [
-    { "source": "/r/:code", "destination": "/api/invite?c=:code" }
+    { "source": "/r/:code", "destination": "/api/invite?c=:code" },
+    { "source": "/c/:code", "destination": "/api/invite?cup=:code" }
   ]
 }
