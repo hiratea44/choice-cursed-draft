@@ -56,14 +56,30 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!page.hid
 /* ---------- page ---------- */
 const css=document.createElement("style"); css.textContent=`
 body.cupon .wrap,body.cupon #fab{display:none!important}
-#cupPage{position:fixed;inset:0;z-index:9;overflow:auto;background:var(--bezel) radial-gradient(var(--bezel2) 1.2px,transparent 1.6px) 0 0/14px 14px;padding:14px 14px 90px;-webkit-overflow-scrolling:touch}
+#cupPage{position:fixed;inset:0;z-index:9;overflow:auto;background:radial-gradient(90% 520px at 50% 0,rgba(122,60,190,.42),transparent) no-repeat,radial-gradient(var(--bezel2) 1.2px,transparent 1.6px) 0 0/14px 14px var(--bezel);padding:14px 14px 90px;-webkit-overflow-scrolling:touch}
 #cupPage[hidden]{display:none} #cupPage.busy{cursor:progress} #cupPage.busy .btn{opacity:.6}
 .cuw{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-.cudc{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .cutop{display:flex;gap:8px;align-items:center;justify-content:space-between}
-.cuh{border:4px solid var(--ink);border-radius:18px;background:linear-gradient(180deg,#ef4a51,var(--red) 55%,var(--red2));color:#fff;padding:18px 16px;text-align:center;box-shadow:0 6px 0 #0b0f1c}
-.cuh .px{color:#ffe2e3}.cuh h2{font-family:var(--display);font-size:clamp(24px,7vw,40px);line-height:1.2;margin:6px 0 4px;overflow-wrap:anywhere;text-wrap:balance}
-.cuh p{margin:0}.cust{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:99px;background:var(--yellow);color:var(--ink);font-family:var(--display);font-weight:600}
+/* The hero is an arena at night: bunting, two spotlights, and a gold cup burning with a curse */
+.cuh{position:relative;isolation:isolate;overflow:hidden;border:4px solid var(--ink);border-radius:18px;background:radial-gradient(60% 70% at 50% 62%,#6d35b5,transparent),linear-gradient(#1a1440,#351a63 74%,#130f2c 74%,#130f2c 75.5%,#a3141f 75.5%,var(--red));color:#fff;padding:44px 16px 18px;text-align:center;box-shadow:0 6px 0 #0b0f1c}
+.cuh::before{content:"";position:absolute;inset:0 0 auto;height:34px;z-index:2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 34'%3E%3Cg stroke='%231f2638' stroke-width='2.5' stroke-linejoin='round'%3E%3Cpath d='M4 2h32L20 29z' fill='%23f6c61c'/%3E%3Cpath d='M44 2h32L60 29z' fill='%23fff'/%3E%3Cpath d='M84 2h32l-16 27z' fill='%23d92b34'/%3E%3Cpath d='M124 2h32l-16 27z' fill='%239b5de5'/%3E%3C/g%3E%3Cpath d='M0 3h160' stroke='%231f2638' stroke-width='5'/%3E%3C/svg%3E") 50% 0/160px 34px repeat-x}
+.cubeam{position:absolute;z-index:-1;top:-30px;width:150px;height:130%;background:linear-gradient(rgba(255,240,180,.42),rgba(255,240,180,0) 78%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);transform-origin:50% 0;animation:cubeam 5s ease-in-out infinite alternate}
+.cubeam.l{left:-20px;--a:-34deg;--b:-14deg}.cubeam.r{right:-20px;--a:34deg;--b:14deg}@keyframes cubeam{from{transform:rotate(var(--a))}to{transform:rotate(var(--b))}}
+.cutro{display:block;width:min(44vw,190px);margin:0 auto -6px}.cutro svg{display:block;width:100%;overflow:visible}.cutro .fl{transform-box:fill-box;transform-origin:50% 100%;animation:cufl 1.1s ease-in-out infinite alternate}.cutro .fl.b{animation-duration:.8s;animation-delay:-.4s}@keyframes cufl{from{transform:scale(1,.9) skewX(-3deg)}to{transform:scale(1.04,1.08) skewX(3deg)}}
+.cuh.ev .cutro{width:min(30vw,128px);margin-bottom:8px}.cuchamp+.cucode{margin-top:18px}
+.cuh .px{color:#fff;text-shadow:2px 2px 0 var(--ink)}.cuh h2{font-family:var(--display);font-size:clamp(24px,7vw,40px);line-height:1.2;margin:6px 0 4px;overflow-wrap:anywhere;text-wrap:balance;text-shadow:3px 3px 0 var(--ink)}
+.cuh h2.cul{font-family:var(--px);font-weight:400;font-size:clamp(20px,7.2vw,50px);line-height:1.25;margin:10px 0 8px;color:#fff;text-shadow:.08em .08em 0 var(--ink),.14em .14em 0 var(--red2)}.cul b{font-weight:400;color:var(--yellow)}
+.cuh p{margin:0;text-shadow:1px 1px 0 var(--ink)}.cust{display:inline-block;margin-top:10px;padding:4px 16px;border-radius:99px;border:3px solid var(--ink);background:var(--yellow);color:var(--ink);font-family:var(--display);font-weight:600}
+.cucode{display:inline-block;padding:7px 14px;background:#fff6d6;color:var(--ink)!important;text-shadow:none!important;border:3px dashed var(--ink);border-radius:8px}
+.cuchamp{position:relative;width:124px;height:124px;margin:4px auto 0}.cuchamp .cuf1{display:block;box-sizing:border-box;width:100%;height:100%;border:5px solid var(--yellow);box-shadow:0 0 0 4px var(--ink),0 0 34px 10px rgba(255,218,99,.6)}
+.cuconf{position:absolute;inset:0;z-index:-1;pointer-events:none}.cuconf i{position:absolute;top:-14px;width:9px;height:15px;border:2px solid var(--ink);animation:cuconf 4s linear infinite}@keyframes cuconf{to{transform:translateY(440px) rotate(620deg)}}
+@media(prefers-reduced-motion:reduce){.cubeam,.cutro .fl,.cuconf i{animation:none}.cubeam{transform:rotate(var(--b))}.cuconf{display:none}}
+.cub h3::before{content:"";display:inline-block;width:15px;height:17px;margin-right:8px;vertical-align:-2px;background:linear-gradient(135deg,#fff3b8,#f2c94c 45%,#a87a1e);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+@media(min-width:820px){.cubr .cur.fin{justify-content:center}}
+/* joining is a ticket: notches at the tear line, code on the stub */
+#cupPage .cutk{position:relative;background-color:#fff3c4;overflow:visible}.cutk .curow{border-top:3px dashed var(--ink);padding-top:14px;margin-top:12px;position:relative}
+.cutk .curow::before,.cutk .curow::after{content:"";position:absolute;top:-14px;width:24px;height:24px;border-radius:50%;background:var(--bezel);border:4px solid var(--ink);box-sizing:border-box}.cutk .curow::before{left:-32px;clip-path:inset(0 0 0 9px)}.cutk .curow::after{right:-32px;clip-path:inset(0 9px 0 0)}
+.cutk input{font-family:var(--px)!important;letter-spacing:.12em;text-transform:uppercase}.cutk input::placeholder{font-family:var(--body);letter-spacing:0;text-transform:none}
 .cub{padding:14px 16px}.cub h3{font-family:var(--display);font-size:19px;margin:0 0 6px}.cub p{margin:4px 0}
 .cunow{background:#fff6d6;border-color:var(--ink)}.cunow h3{font-size:21px}
 .curow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.curow .btn{min-height:44px}
@@ -79,7 +95,7 @@ body.cupon .wrap,body.cupon #fab{display:none!important}
 .cupl b{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.25}.cupl small{color:var(--muted);display:block;font-weight:400}.cupl .btn{padding:4px 9px;font-size:13px}
 .cuf1{width:38px;height:38px;flex:0 0 38px;border-radius:50%;overflow:hidden;background:#dfe5f7;border:2px solid var(--ink)}.cuf1 svg{width:100%;height:100%;display:block}
 .cubr{display:grid;gap:14px}@media(min-width:820px){.cubr{grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:center}.cubr .cur{display:flex;flex-direction:column;justify-content:space-around;height:100%;gap:12px}}
-.cur h4{margin:0 0 6px;font-family:var(--display);color:#fff;font-size:17px;text-align:center}.cur{display:flex;flex-direction:column;gap:10px}
+.cur h4{margin:0 auto 6px;font-family:var(--display);color:#fff;font-size:17px;text-align:center;background:var(--red);border:3px solid var(--ink);padding:3px 30px;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 50%,100% 100%,0 100%,12px 50%)}.cur.fin h4{background:var(--yellow);color:var(--ink);font-size:20px}.cur.fin .cum:not(.sel){border-color:#c8901a;box-shadow:0 0 0 3px var(--yellow),0 0 26px rgba(255,218,99,.45)}.cur.fin .cutro{width:92px;margin:0 auto -4px}.cur{display:flex;flex-direction:column;gap:10px}
 .cum{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--screen);border:4px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 #0b0f1c;overflow:hidden}
 .cum:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}.cum.me{border-color:var(--yellow)}.cum.sel{box-shadow:0 0 0 4px var(--yellow)}
 .cumr{display:flex;align-items:center;gap:8px;padding:6px 10px;font-family:var(--display);font-weight:500}.cumr+.cumr{border-top:2px solid var(--edge)}
@@ -117,7 +133,7 @@ const box=(title,cls="")=>{const b=el("section","box cub "+cls); if(title) b.app
 const seg=(opts,cur,fn)=>{const s=el("div","cuseg"); for(const [k,t] of opts){const b=btn(t,()=>{fn(k); sfx("select"); draw(true);},k===cur?"on":""); b.setAttribute("aria-pressed",String(k===cur)); s.append(b);} return s;};
 const field=(label,val,max,on,ph)=>{const l=el("label","",label), i=el("input"); i.value=val||""; i.maxLength=max; i.placeholder=ph||""; i.oninput=()=>on(i.value); l.append(i); return l;};
 const DISCORD="https://discord.gg/6J2jbmmP7c";
-const dcLink=()=>{const a=el("a","btn cudc",L("💬 เข้า Discord ของ CHOICE","💬 Join the CHOICE Discord")); a.href=DISCORD; a.target="_blank"; a.rel="noopener noreferrer"; return a;};
+const dcLink=()=>{const a=el("a","btn dc"); a.append($("dcBtn").querySelector("svg").cloneNode(true),el("span","",L("เข้า Discord ของ CHOICE","Join the CHOICE Discord"))); a.href=DISCORD; a.target="_blank"; a.rel="noopener noreferrer"; return a;};
 const para=(t,cls)=>el("p",cls||"",t);
 function contact(){ const t=d.info.contact; if(!t) return null; if(/^https:\/\/[^\s"'<>]+$/.test(t)){const a=el("a","",t); a.href=t; a.target="_blank"; a.rel="noopener noreferrer"; return a;} return el("span","",t); }
 
@@ -134,11 +150,28 @@ function draw(force){
 }
 page.addEventListener("focusout",()=>{if(dirty) setTimeout(()=>draw(),60);});
 
+/* The CHOICE Cup: a gold cup with the game's own ? badge on it, lit by curse fire. Drawn for this site. */
+let TRN=0;
+function trophy(){
+  const k="cut"+(++TRN), s=el("span","cutro"), o='stroke="#1f2638" stroke-linejoin="round" stroke-linecap="round"';
+  s.setAttribute("aria-hidden","true");
+  s.innerHTML='<svg viewBox="0 0 200 206"><defs><linearGradient id="'+k+'g"><stop offset="0" stop-color="#b57d14"/><stop offset=".22" stop-color="#ffe58a"/><stop offset=".5" stop-color="#f6c61c"/><stop offset=".82" stop-color="#d89a17"/><stop offset="1" stop-color="#94640e"/></linearGradient><radialGradient id="'+k+'r" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#ff7a80"/><stop offset=".5" stop-color="#d92b34"/><stop offset="1" stop-color="#7d0f17"/></radialGradient></defs>'
+  +'<path class="fl" d="M56 62C44 44 56 34 54 16C68 24 70 34 72 40C78 28 88 20 86 2C106 14 112 28 112 40C118 34 122 26 120 16C138 28 152 44 144 62Z" fill="#8b3fe0" '+o+' stroke-width="5"/><path class="fl b" d="M72 62C66 52 74 46 74 38C84 42 86 48 88 52C92 44 100 38 98 26C112 36 114 44 114 52C118 48 120 44 120 40C130 48 132 56 128 62Z" fill="#d9a6ff"/>'
+  +'<path d="M50 72C14 62 10 110 62 118M150 72C186 62 190 110 138 118" fill="none" '+o+' stroke-width="19"/><path d="M50 72C14 62 10 110 62 118M150 72C186 62 190 110 138 118" fill="none" stroke="#f2bf2a" stroke-width="10" stroke-linecap="round"/>'
+  +'<path d="M90 138H110L114 166H86Z" fill="url(#'+k+'g)" '+o+' stroke-width="5"/><path d="M44 60H156C156 106 140 146 100 146C60 146 44 106 44 60Z" fill="url(#'+k+'g)" '+o+' stroke-width="5"/><path d="M57 74C59 100 66 118 78 129" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="6" stroke-linecap="round"/>'
+  +'<rect x="38" y="52" width="124" height="16" rx="8" fill="url(#'+k+'g)" '+o+' stroke-width="5"/><path d="M68 164H132L140 180H60Z" fill="url(#'+k+'g)" '+o+' stroke-width="5"/><rect x="48" y="178" width="104" height="25" rx="5" fill="#2a3150" '+o+' stroke-width="5"/><rect x="66" y="185" width="68" height="11" rx="2" fill="#f6c61c"/>'
+  +'<polygon points="'+hexPts(31,100,102)+'" fill="#fff0b0" '+o+' stroke-width="4"/><polygon points="'+hexPts(24,100,102)+'" fill="url(#'+k+'r)" '+o+' stroke-width="3"/><text x="100" y="114" text-anchor="middle" font-family="Mitr,sans-serif" font-weight="600" font-size="34" fill="#fff" stroke="#1f2638" stroke-width="3" paint-order="stroke">?</text>'
+  +'<path d="M146 76l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#fff" '+o+' stroke-width="2"/></svg>';
+  return s;
+}
+const beams=h=>h.prepend(el("span","cubeam l"),el("span","cubeam r"));
+function confetti(){ const s=el("span","cuconf"), C=["#f6c61c","#d92b34","#2c68d6","#35b565","#9b5de5","#fff"]; for(let i=0;i<16;i++){const p=el("i"); p.style.cssText="left:"+(i*6.3+1)+"%;background:"+C[i%6]+";animation-delay:"+(-(i*1.37%4)).toFixed(2)+"s;animation-duration:"+(3.4+i%4*.5)+"s"; s.append(p);} return s; }
+
 /* ---------- home: join by code, my events, create ---------- */
 const N={name:"CHOICE Cup",when:"",prize:"",contact:"",cap:8,bo:3,fmt:"single"}; let making=false;
 function home(w){
-  const h=el("header","cuh"); h.append(el("div","px","TOURNAMENT"),el("h2","","CHOICE Cup"),para(L("จัดงานแข่ง 4 หรือ 8 คน ส่งลิงก์เดียว สมัคร ดราฟต์ และดูสายได้ครบ","Run a 4 or 8 player event from one link: sign-ups, drafts and the live bracket"))); w.append(h);
-  const j=box(L("เข้าร่วมงาน","Join an event")), r=el("div","curow"), i=el("input"); i.placeholder=L("รหัสงาน 5 ตัว","5-letter event code"); i.maxLength=6; i.autocomplete="off"; i.setAttribute("aria-label",i.placeholder);
+  const h=el("header","cuh"); const lg=el("h2","cul","CHOICE "); lg.append(el("b","","CUP")); beams(h); h.append(trophy(),lg,para(L("จัดงานแข่ง 4 หรือ 8 คน ส่งลิงก์เดียว สมัคร ดราฟต์ และดูสายได้ครบ","Run a 4 or 8 player event from one link: sign-ups, drafts and the live bracket"))); w.append(h);
+  const j=box(L("เข้าร่วมงาน","Join an event"),"cutk"), r=el("div","curow"), i=el("input"); i.placeholder=L("รหัสงาน 5 ตัว","5-letter event code"); i.maxLength=6; i.autocomplete="off"; i.setAttribute("aria-label",i.placeholder);
   const go=()=>{const x=i.value.toUpperCase().replace(/[^A-Z0-9]/g,""); if(x.length<4){toast(L("ใส่รหัสงานก่อน","Enter the event code")); return;} open(x);};
   i.onkeydown=e=>{if(e.key==="Enter") go();}; r.append(i,btn(L("เข้างาน","Open"),go,"go")); j.append(r); w.append(j);
   const keys=Object.keys(me).filter(k=>me[k]&&(me[k].tok||me[k].ref));
@@ -172,7 +205,7 @@ async function create(){
 function event(w){
   const i=d.info, st={signup:L("เปิดรับสมัคร","Sign-ups open"),live:L("กำลังแข่ง","Live"),done:L("จบแล้ว","Finished")}[d.phase], k=mine();
   if(k.name!==i.name&&(k.tok||k.ref)){k.name=i.name; saveMe();}
-  NEXT=nextFor(); const h=el("header","cuh"); h.append(el("div","px","EVENT "+c),el("h2","",i.name)); if(i.when) h.append(para("📅 "+i.when)); h.append(el("span","cust",d.champ?"🏆 "+L("แชมป์: ","Champion: ")+nm(d.champ):st)); w.append(h);
+  NEXT=nextFor(); const h=el("header","cuh ev"); beams(h); if(d.champ&&pl(d.champ)){const q=el("div","cuchamp"); q.append(face(pl(d.champ).av)); h.append(confetti(),q);} else h.append(trophy()); h.append(el("div","px cucode","EVENT "+c),el("h2","",i.name)); if(i.when) h.append(para("📅 "+i.when)); h.append(el("span","cust",d.champ?"🏆 "+L("แชมป์: ","Champion: ")+nm(d.champ):st)); w.append(h);
   if(d.note){ const a=box("","cunote"); a.append(el("b","",L("📢 ประกาศ","📢 Announcement")),para(d.note.t)); w.append(a); }
   if(howto) w.append(howBox()); path(w); now(w); if(sel!=null&&d.ms[sel]) match(w,sel);
   if(d.ms.length) bracket(w);
@@ -280,7 +313,7 @@ function report(b,k,s,again){ b.append(para(again?L("ถ้าไม่ตรง
 
 function bracket(w){
   const n=Math.max(...d.ms.map(m=>m.r))+1, g=el("div","cubr"); g.style.setProperty("--n",n);
-  for(let r=0;r<n;r++){const q=el("section","cur"); q.append(el("h4","",roundName(r))); d.ms.forEach((m,k)=>{ if(m.r!==r) return;
+  for(let r=0;r<n;r++){const fin=r===n-1, q=el("section","cur"+(fin?" fin":"")); if(fin&&!d.champ) q.append(trophy()); q.append(el("h4","",roundName(r))); d.ms.forEach((m,k)=>{ if(m.r!==r) return;
       const x=el("button","cum"+(seatOf(m)?" me":"")+(sel===k?" sel":"")); x.type="button"; x.onclick=()=>{sel=sel===k?null:k; sfx("tap"); draw(true); if(sel!=null) page.querySelector(".cumatch")?.scrollIntoView({behavior:"smooth",block:"start"});};
       for(const s of ["a","b"]){const p=pl(m[s]), y=el("div","cumr"+(m.w?(m.w===m[s]?" w":" l"):"")); if(p) y.append(face(p.av)); y.append(el("span","",p?p.n:m.bye?"–":L("รอผู้ชนะ","TBD"))); if(m.sa!=null) y.append(el("i","",String(s==="a"?m.sa:m.sb))); x.append(y);}
       x.append(el("div","cums",L("คู่ ","Match ")+(k+1)+" · "+status(m))); q.append(x);}); g.append(q);}
