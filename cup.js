@@ -59,6 +59,7 @@ body.cupon .wrap,body.cupon #fab{display:none!important}
 #cupPage{position:fixed;inset:0;z-index:9;overflow:auto;background:var(--bezel) radial-gradient(var(--bezel2) 1.2px,transparent 1.6px) 0 0/14px 14px;padding:14px 14px 90px;-webkit-overflow-scrolling:touch}
 #cupPage[hidden]{display:none} #cupPage.busy{cursor:progress} #cupPage.busy .btn{opacity:.6}
 .cuw{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.cudc{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .cutop{display:flex;gap:8px;align-items:center;justify-content:space-between}
 .cuh{border:4px solid var(--ink);border-radius:18px;background:linear-gradient(180deg,#ef4a51,var(--red) 55%,var(--red2));color:#fff;padding:18px 16px;text-align:center;box-shadow:0 6px 0 #0b0f1c}
 .cuh .px{color:#ffe2e3}.cuh h2{font-family:var(--display);font-size:clamp(24px,7vw,40px);line-height:1.2;margin:6px 0 4px;overflow-wrap:anywhere;text-wrap:balance}
@@ -115,6 +116,8 @@ const face=av=>{const f=el("span","cuf1"); f.innerHTML=avatarSVG(+av||0); return
 const box=(title,cls="")=>{const b=el("section","box cub "+cls); if(title) b.append(el("h3","",title)); return b;};
 const seg=(opts,cur,fn)=>{const s=el("div","cuseg"); for(const [k,t] of opts){const b=btn(t,()=>{fn(k); sfx("select"); draw(true);},k===cur?"on":""); b.setAttribute("aria-pressed",String(k===cur)); s.append(b);} return s;};
 const field=(label,val,max,on,ph)=>{const l=el("label","",label), i=el("input"); i.value=val||""; i.maxLength=max; i.placeholder=ph||""; i.oninput=()=>on(i.value); l.append(i); return l;};
+const DISCORD="https://discord.gg/6J2jbmmP7c";
+const dcLink=()=>{const a=el("a","btn cudc",L("💬 เข้า Discord ของ CHOICE","💬 Join the CHOICE Discord")); a.href=DISCORD; a.target="_blank"; a.rel="noopener noreferrer"; return a;};
 const para=(t,cls)=>el("p",cls||"",t);
 function contact(){ const t=d.info.contact; if(!t) return null; if(/^https:\/\/[^\s"'<>]+$/.test(t)){const a=el("a","",t); a.href=t; a.target="_blank"; a.rel="noopener noreferrer"; return a;} return el("span","",t); }
 
@@ -144,6 +147,7 @@ function home(w){
   if(!making) m.append(para(L("คุณจะเป็นกรรมการของงาน และลงแข่งเองด้วยก็ได้","You become the referee, and you can play in it too.")),btn(L("🏆 สร้างงานแข่ง","🏆 Create an event"),()=>{making=true; draw(true);},"go"));
   else m.append(form(N,true),btn(L("🏆 สร้างงานและรับลิงก์","🏆 Create and get the link"),create,"go"));
   w.append(m);
+  const q=box(L("หาเพื่อนแข่ง","Find players")), z=el("div","curow"); q.append(para(L("หาคู่เล่น ถามกติกา และดูประกาศงานแข่งได้ใน Discord","Find opponents, ask about the rules and see event news on Discord."))); z.append(dcLink()); q.append(z); w.append(q);
 }
 function form(o,all){
   const f=el("div","cuf");
@@ -151,6 +155,7 @@ function form(o,all){
     field(L("วันและเวลา","Date and time"),o.when,60,x=>o.when=x,L("เช่น เสาร์ 9 ม.ค. 13:00 น.","e.g. Sat 9 Jan, 1 pm")),
     field(L("รางวัล (ไม่มีก็เว้นว่าง)","Prize (optional)"),o.prize,80,x=>o.prize=x),
     field(L("ช่องทางส่งแคปทีม: ลิงก์ Discord หรือ LINE","Where to send team screenshots: a Discord or LINE link"),o.contact,200,x=>o.contact=x,"https://"));
+  if(o.contact!==DISCORD) f.append(btn(L("💬 ใช้ Discord ของ CHOICE","💬 Use the CHOICE Discord"),()=>{o.contact=DISCORD; sfx("select"); draw(true);}));
   if(all){ const g=(t,s)=>{const x=el("div"); x.append(para(t),s); f.append(x);};
     g(L("จำนวนผู้เล่น","Players"),seg([[4,L("4 คน","4")],[8,L("8 คน","8")]],o.cap,x=>o.cap=x));
     g(L("แบทเทิล","Battle format"),seg(Object.keys(MODEOPT).map(k=>[k,L(...MODEOPT[k])]),o.fmt,x=>o.fmt=x));
