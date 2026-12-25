@@ -17,8 +17,8 @@ const CAS = "if string.sub(redis.call('GET',KEYS[1]) or '',1,13)==ARGV[1] then r
 
 async function pipe(cmds) {
   const r = await fetch(URL_ + "/pipeline", { method: "POST", headers: { Authorization: `Bearer ${TOKEN}` }, body: JSON.stringify(cmds) });
-  if (!r.ok) throw new Error("redis " + r.status);
-  return (await r.json()).map(x => x.result);
+  if (!r.ok) throw new Error("redis " + r.status + " " + (await r.text()).slice(0, 200));
+  return (await r.json()).map(x => { if (x.error) throw new Error("redis: " + x.error); return x.result; });
 }
 class Bad extends Error { constructor(m, s = 400) { super(m); this.status = s; } }
 const text = (s, n) => Array.from(String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, " ").trim()).slice(0, n).join("");
@@ -194,6 +194,6 @@ export default async function handler(req, res) {
     }
     throw new Bad("busy, try again", 503);
   } catch (e) {
-    return res.status(e.status || 502).json({ error: e.status ? e.message : "storage error" });
+    return res.status(e.status || 502).json({ error: e.status ? e.message : "storage error", dbg: process.env.VERCEL_ENV === "preview" ? String(e.stack).slice(0, 400) : undefined });
   }
 }
