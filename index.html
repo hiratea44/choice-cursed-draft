@@ -551,6 +551,19 @@ body.mode-blind .steps .st.cur{background:#ffcf9a}
 @media (prefers-reduced-motion:reduce){.fi{transition:none}.rvvs,.rvs{animation:none}}
 /* Menu, mode picker, curse deck, Future Sight odds */
 .modebtn{background:var(--yellow);font-weight:600}
+.bar #modeBtn{order:-1;flex:1 0 100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2px 12px;text-align:left;padding:10px 16px;min-height:62px}
+#modeBtn .mbi{font-size:26px;line-height:1;grid-row:1/3}
+#modeBtn .mbn{font-family:var(--display);font-weight:600;font-size:18px;line-height:1.25;text-wrap:balance}
+#modeBtn .mbs{grid-column:2;font-size:14px;font-weight:500;line-height:1.35}
+#modeBtn .mbv{grid-column:3;grid-row:1/3;font-size:20px}
+.modeh{margin:8px 2px 0;font-family:var(--display);font-weight:600;font-size:16px;text-align:left}
+.modeh:first-child{margin-top:0}
+.moderow.mbig{padding:16px 14px;border-width:4px}
+.moderow.mbig .mball{width:46px;height:46px}
+.moderow.mbig .mtx b{font-size:21px}
+.moderow.mbig .mtx>span{font-size:15px}
+@media (max-width:480px){body:not(.playing) .bar #round{display:none}}
+@media (min-width:720px){.bar #modeBtn{flex:0 1 460px;margin-inline:calc((100% - 460px)/2)}}
 .menu{max-width:440px}
 .menugrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
 .menugrid .btn{padding:12px 8px}
@@ -846,7 +859,9 @@ body.playing #roll{width:84px;height:84px;border-width:8px;font-size:22px}
   body.playing .ball-bot{grid-area:bot;padding:6px 12px 8px}
   body.playing .bar{margin:0;justify-content:space-between;flex-wrap:nowrap;gap:8px}
   body.playing .bar #modeBtn,body.playing .bar #resetTop,body.playing .bar #linkBtn:not(.on){display:none}
-  body.playing.over .bar #modeBtn{display:inline-block;font-size:14px;padding:6px 10px;min-height:44px;max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.playing.over .bar{flex-wrap:wrap;justify-content:flex-start}
+  body.playing.over .bar #modeBtn{display:grid;min-height:48px;padding:6px 12px;margin-inline:0;flex:1 0 100%}
+  body.playing.over #modeBtn .mbs{display:none} body.playing.over #modeBtn .mbi,body.playing.over #modeBtn .mbv{font-size:18px;grid-row:1} body.playing.over #modeBtn .mbn{font-size:15px}
   body.playing.over .bar #round{display:none}
   body.playing .bar #linkBtn.on{font-size:13px;padding:6px 8px;min-height:40px;white-space:nowrap}
   body.playing .bar #menuBtn{min-height:44px;padding:6px 14px}
@@ -968,7 +983,7 @@ body:not(.playing) .tag{font-size:clamp(18px,3vw,25px)}
 body:not(.playing) .ball-bot .note{font-size:13px!important}
 .ball .bar{gap:6px;margin-top:8px}
 .ball .bar .btn{padding:7px 9px;font-size:13px}
-.rk-primary{background:var(--yellow);color:#101628}
+.rk-primary{background:#fff;color:#101628}
 .rk-panel{padding:18px;scroll-margin-top:100px}
 .rk-panel h2{font-family:var(--display);font-size:21px;margin:0}
 .rk-panel p{margin:4px 0;color:var(--muted);font-size:14px}
@@ -1092,6 +1107,7 @@ body.stream.cam .wrap{padding-bottom:calc(min(28vw,480px)*9/16 + 40px)}
 .st-keys{font-size:13px!important}
 .st-keys kbd{font-family:var(--px);font-size:10px;background:var(--ink);color:#fff;padding:2px 6px;border-radius:5px;margin:0 2px}
 .btn.on{background:var(--green);color:#fff}
+.solobtns .btn.on,.stools .btn.on,.fsrow .btn.on,#serBtns .btn.on{color:var(--ink)}
 .shorts{max-width:560px;width:100%;text-align:center}
 .sh-stage{margin:8px auto;width:min(100%,300px);aspect-ratio:9/16;border:4px solid var(--ink);border-radius:14px;overflow:hidden;background:#0b0f1c}
 .sh-stage canvas,.sh-stage video{width:100%;height:100%;display:block;object-fit:contain}
@@ -1156,7 +1172,7 @@ body.ovmode>*:not(#ovRoot){display:none!important}
       <div class="bar">
         <button id="rkStart" class="btn rk-primary" type="button">🏆 Ranked Challenge</button>
         <span class="px" id="round">ROUND 0</span>
-        <button id="modeBtn" class="btn modebtn" type="button">🎮 Cursed Draft ▾</button>
+        <button id="modeBtn" class="btn modebtn" type="button"></button>
         <button id="menuBtn" class="btn" type="button">⚙ เมนู</button>
         <button id="resetTop" class="btn resetbtn" type="button" hidden>🔄 เริ่มใหม่</button>
         <button id="linkBtn" class="btn linkbtn" type="button">🔗 Link Battle</button>
@@ -1831,15 +1847,18 @@ function renderModes(){
   $("modeTitle").textContent=L("เลือกโหมด","Choose a mode");
   $("modeNote").textContent=can?L("แตะ 1 โหมด แล้วกดเริ่ม","Tap a mode, then start"):L("กำลังเล่นอยู่ เปลี่ยนโหมดได้ตอนจบรอบ","A round is in progress. Switch modes when it ends.");
   const gr=renderModes.gr||(renderModes.gr=$("gymRow")), g=$("modeGrid"); g.textContent=""; 
-  MODEORDER.slice().sort((a,b)=>MODEINFO[a].lv-MODEINFO[b].lv).forEach(k=>{   // easiest first, by Poké Ball rating
+  const head=t=>{const h=document.createElement("p"); h.className="modeh"; h.textContent=t; g.appendChild(h);};
+  MODEORDER.slice().sort((a,b)=>(b==="cursed")-(a==="cursed")||MODEINFO[a].lv-MODEINFO[b].lv).forEach(k=>{   // easiest first, by Poké Ball rating
     if(k==="pc"&&NET.on) return;   // the pictures stay on one device
     if(H.solo&&!NET.on&&!SOLOMODES.includes(k)) return;   // solo lists only the modes it supports
-    const m=MODEINFO[k], sel=H.mode===k, b=document.createElement("button"); b.type="button"; b.className="moderow m-"+k+(sel?" sel":""); b.disabled=!can;
+    const m=MODEINFO[k], sel=H.mode===k, b=document.createElement("button"); b.type="button"; b.className="moderow m-"+k+(sel?" sel":"")+(k==="cursed"?" mbig":""); b.disabled=!can;
+    if(k==="cursed") head(L("⭐ เพิ่งเคยเล่น? เริ่มจากอันนี้","⭐ First time? Start here"));
     b.setAttribute("aria-pressed",sel?"true":"false");
-    b.innerHTML='<i class="mball"></i><span class="mtx"><b>'+m.n+(k==="cursed"?' <small class="mrec">⭐ '+L("แนะนำครั้งแรก","First time? Start here")+'</small>':"")+'</b>'
+    b.innerHTML='<i class="mball"></i><span class="mtx"><b>'+m.n+'</b>'
       +(sel?'<span class="mfull">'+(k==="gym"&&gymRule()==="clash"?L(CLASHINFO[1][0],CLASHINFO[1][1]):L(m.d[0],m.d[1]))+'</span>':'<span>'+(k==="gym"&&gymRule()==="clash"?L(CLASHINFO[0][0],CLASHINFO[0][1]):L(m.s[0],m.s[1]))+'</span>')+'</span><em class="mdiff" title="'+L("ระดับ: ","Difficulty: ")+L(DIFF[m.lv][0],DIFF[m.lv][1])+'">'
       +[0,1,2].map(j=>'<i class="dball'+(j<=m.lv?" on":"")+'"></i>').join("")+'<span class="sr">'+L("ระดับ ","Difficulty ")+L(DIFF[m.lv][0],DIFF[m.lv][1])+'</span></em>';
     b.addEventListener("click",()=>{setMode(k); renderModes(); sfx("select");}); g.appendChild(b);
+    if(k==="cursed") head(L("🎮 เล่นเป็นแล้ว ลองอันนี้","🎮 Know the basics? Try these"));
     if(k==="gym") g.appendChild(gr);
   });
   $("soloOff").textContent=L("👥 เล่น 2 คน","👥 2 players"); $("soloOn").textContent=L("🧍 เล่นคนเดียว","🧍 Solo");
@@ -1904,7 +1923,13 @@ function renderTour(){
 }
 function openTour(){tourK=0; renderTour(); modal("tourVeil",true); $("tourNext").focus();}
 function closeTour(){H.seenTour=true; store(); modal("tourVeil",false);}
-function openModes(){renderModes(); modal("modeVeil",true); $("modeGo").focus();}
+function openModes(){renderModes(); modal("modeVeil",true); $("modeGo").focus({preventScroll:true}); const c=$("modeGrid").querySelector(".sel:not(.mbig)"); if(c) c.scrollIntoView({block:"center"});}
+// The mode bar on the front page: says what it is, which mode is on, and that a tap changes it.
+function modeBar(){
+  const b=$("modeBtn"); if(!b) return;
+  const n=H.solo&&!NET.on?SOLOMODES.length:MODEORDER.length-(NET.on?1:0);
+  b.innerHTML='<span class="mbi" aria-hidden="true">🎮</span><span class="mbn">'+L("โหมด: ","Mode: ")+MODEINFO[H.mode].n+(H.hard?" 💀":"")+'</span><span class="mbs">'+L("แตะเพื่อเปลี่ยน · มี "+n+" โหมด","Tap to change · "+n+" modes")+'</span><span class="mbv" aria-hidden="true">▾</span>';
+}
 const DECKINFO=[
  [["คำสาปประจำรอบ","Every round"],[["ko","Knock Off",["ถือได้อย่างเดียวคือความหวัง","The only thing you can hold is hope."],["สุ่ม 1 ธาตุทุกรอบ ช่องที่เป็นธาตุนั้นห้ามถือไอเทม","One type each round: those slots can't hold items."],""]]],
  [["การ์ดเล็งศัตรู","Enemy-target cards"],[
@@ -2668,7 +2693,7 @@ function setMode(v){
   document.body.classList.toggle("nofs",NOFS());
   if(typeof S!=="undefined"&&S.phase!=="idle"&&(COLOR()!==(S.col!=null))) S=fresh(S.round);
   $("modeName").textContent=MODES[H.mode];
-  if($("modeBtn")) $("modeBtn").textContent="🎮 "+MODEINFO[H.mode].n+(H.hard?" 💀":"")+" ▾";
+  modeBar();
   if(typeof S!=="undefined"){applyLang(); render();}
 }
 function setSolo(on){ if(NET.on) return; if(!!H.solo!==on) resetCompletedRound(); H.solo=on; if(H.solo&&(H.series==="koth"||H.series==="tour")) setSeries("bo1"); if(H.solo) BAN.A=BAN.B=null;
@@ -3409,6 +3434,7 @@ function fabSet(main,act,alt,altAct){
 }
 function renderFab(){
   if(typeof S==="undefined") return;
+  modeBar();
   const re=$("fabRe");
   if(re){const ok=!!window.__ct&&canReroll(); re.hidden=!ok; if(ok){re.innerHTML=""; re.append("🎲"); const t=document.createElement("span"); t.className="rt"; t.textContent=L(" สุ่มใหม่"," Reroll"); re.append(t);
     if(S.rerolls){const c=document.createElement("small"); c.textContent="×"+S.rerolls; re.append(c);} re.onclick=reroll; re.setAttribute("aria-label",L("สุ่มทีมใหม่","Reroll the team"));}}
@@ -3440,7 +3466,9 @@ function renderFab(){
     const r=rkFind(String(S.id));
     if(r&&rkStatus(r)==="active") return fabSet(L("✅ ชนะ","✅ Won"),()=>rkRecord("W"),L("❌ แพ้","❌ Lost"),()=>rkRecord("L"));
   }
-  if(S.winner) return fabSet(L("🎲 รอบต่อไป","🎲 Next round"),NOFS()||QUICK()?roll:openFS);
+  if(S.winner){   // between rounds is when people want something new; not mid-series, not for a guest, not in an event match
+    const free=(H.series==="bo1"||H.series==="koth")&&!(NET.on&&NET.role!=="host")&&!document.body.classList.contains("cupm");
+    return fabSet(L("🎲 รอบต่อไป","🎲 Next round"),NOFS()||QUICK()?roll:openFS,free?L("🎮 ลองโหมดอื่น","🎮 Other modes"):null,()=>{openModes(); sfx("open");});}
   if(T.id) return fabSet("⏱ "+$("clock").textContent+L(" · ยกเลิก"," · Cancel"),()=>$("tbtn").click());
   if(T.over) return SOLO()?fabSet(L("✅ ฉันชนะ","✅ I won"),()=>setWinner("A"),L("❌ ฉันแพ้","❌ I lost"),()=>setWinner("B"))
     :fabSet(L(pname("A")+" ชนะ",pname("A")+" won"),()=>setWinner("A"),L(pname("B")+" ชนะ",pname("B")+" won"),()=>setWinner("B"));
@@ -5113,7 +5141,7 @@ function typeFx(el,t,quiet){
 // The title screen: shown once per visit; the tap also unlocks sound on phones (browsers keep a page silent until then).
 function showTitle(next){
   let seen=false; try{seen=sessionStorage.getItem("choiceTitle")==="1"}catch(e){}
-  if(seen||navigator.webdriver){next(); return;}
+  if(seen||navigator.webdriver){next(false); return;}
   const v=$("titleVeil"); v.hidden=false; $("wrap").inert=true;
   $("ttTap").textContent=L("แตะเพื่อเริ่ม","Tap to start"); $("ttSub").textContent=L("ฉันไม่ได้เลือกนาย!","I didn't choose you!");
   renderInst();
@@ -5123,7 +5151,7 @@ function showTitle(next){
   const leave=()=>{ if(step===2) return; step=2; clearTimeout(timer); if(stop) stop(); OSTP.hold=false;
     v.removeEventListener("click",go); document.removeEventListener("keydown",go);
     v.classList.add("out");
-    setTimeout(()=>{v.hidden=true; v.classList.remove("out","logo"); $("wrap").inert=anyVeil(); next();},still()?0:650);};
+    setTimeout(()=>{v.hidden=true; v.classList.remove("out","logo"); $("wrap").inert=anyVeil(); next(true);},still()?0:650);};
   // First tap: the logo moment (about 2.4 s). A second tap skips it.
   const go=async e=>{ if(e&&e.type==="keydown"&&!["Enter"," "].includes(e.key)) return;
     if(e&&e.type==="keydown"){ if(e.repeat) return; e.preventDefault(); }   // Enter on the button would also send a click
@@ -5135,7 +5163,7 @@ function showTitle(next){
     if(buf){const n=ac.createBufferSource(), g=ac.createGain(); n.buffer=buf; g.gain.value=.55; n.connect(g); g.connect(ac.destination); n.start();
       stop=()=>{const t=ac.currentTime; if(t-t0<2.2){g.gain.setValueAtTime(g.gain.value,t); g.gain.linearRampToValueAtTime(0,t+.15);}}; const t0=ac.currentTime;}
     else jingle("start");
-    if(still()){ if(buf){step=2; v.removeEventListener("click",go); document.removeEventListener("keydown",go); v.hidden=true; $("wrap").inert=anyVeil(); next(); setTimeout(()=>{OSTP.hold=false;},2400);} else leave(); return; }
+    if(still()){ if(buf){step=2; v.removeEventListener("click",go); document.removeEventListener("keydown",go); v.hidden=true; $("wrap").inert=anyVeil(); next(true); setTimeout(()=>{OSTP.hold=false;},2400);} else leave(); return; }
     v.classList.add("logo"); timer=setTimeout(leave,2350);};
   v.addEventListener("click",go); document.addEventListener("keydown",go); $("ttStart").focus();
 }
@@ -6636,13 +6664,13 @@ window.__booted=true;
 // CHOICE Cup (tournaments) lives in /cup.js and is only loaded when someone opens it.
 function cupLoad(then){ if(cupLoad.ok) return then(); const t=document.createElement("script"); t.src="/cup.js?v=6"; t.onload=()=>{cupLoad.ok=true; then();}; t.onerror=()=>{t.remove(); toast(L("โหลดหน้างานแข่งไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่","Couldn't load the event page. Check your connection and try again"));}; document.head.append(t); }
 $("cupBtn").addEventListener("click",()=>{ if(NET.on){toast(L("ออกจากห้อง Link Battle ก่อน","Leave the Link Battle room first")); return;} modal("menuVeil",false); cupLoad(()=>CUP.open(null)); });
-if(!OVQ) showTitle(()=>{const qs=new URLSearchParams(location.search), rc=qs.get("room"); let cm=null; try{cm=JSON.parse(sessionStorage.getItem("choiceCupM")||"null")}catch(e){}
+if(!OVQ) showTitle(visit=>{const qs=new URLSearchParams(location.search), rc=qs.get("room"); let cm=null; try{cm=JSON.parse(sessionStorage.getItem("choiceCupM")||"null")}catch(e){}
  if(!rc&&cm) try{sessionStorage.removeItem("choiceCupM")}catch(e){}
  if(qs.has("cup")&&!rc){cupLoad(()=>CUP.boot()); return;}
  if(rc&&cm&&cm.room===rc.toUpperCase()){cupLoad(()=>{CUP.resume(); let sv=null; try{sv=JSON.parse(sessionStorage.getItem("choiceNet")||"null")}catch(e){} netJoin(rc,sv);}); return;}
  if(rc){let sv=null; try{sv=JSON.parse(sessionStorage.getItem("choiceNet")||"null")}catch(e){} netJoin(rc,sv&&sv.code===rc.toUpperCase()?sv:{code:"",role:""});}
- else if(!H.trainer&&S.phase==="idle"&&!anyVeil()) openTrainer(()=>{if(!H.seenModes) openModes();});
- else if(!H.seenModes) openModes();});
+ else if(!H.trainer&&S.phase==="idle"&&!anyVeil()) openTrainer(()=>{if(visit||!H.seenModes) openModes();});
+ else if(!H.seenModes||(visit&&!H.stream&&S.phase==="idle"&&!anyVeil())) openModes();});   // every new visit starts at the mode list, last mode picked
 </script>
 
 </body></html>
