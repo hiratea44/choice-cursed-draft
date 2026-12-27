@@ -3,10 +3,11 @@
   "short_name": "Choice",
   "description": "สุ่มธาตุโปเกมอนแล้วสาปกันด้วยการ์ด",
   "lang": "th",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#1a2034",
   "theme_color": "#d92b34",
   "icons": [

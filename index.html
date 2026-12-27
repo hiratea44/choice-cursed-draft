@@ -161,6 +161,16 @@ body.rolling .plate{animation:blink .4s steps(2) infinite}
 .ttstart{margin-top:10px;font-family:var(--px);font-size:15px;color:var(--ink);background:#fff;border:4px solid var(--ink);border-radius:12px;padding:14px 22px 10px;box-shadow:0 5px 0 var(--red);display:flex;flex-direction:column;gap:6px;align-items:center;cursor:pointer;animation:ttup .6s .55s both, ttblink 1.1s 1.2s steps(2) infinite}
 .ttstart small{font-family:var(--body);font-size:13px;font-weight:600;color:var(--muted)}
 .ttfoot{margin:0;font-size:13px;color:#aab3cc;animation:ttup .6s .7s both}
+.ttinst{font-family:var(--body);font-size:15px;font-weight:600;color:#fff;background:rgba(255,255,255,.1);border:2px solid #aab3cc;border-radius:999px;min-height:44px;padding:8px 18px;cursor:pointer;animation:ttup .6s .8s both}
+.ttinst[hidden]{display:none}
+.titleveil.logo .ttinst{animation:ttgone .2s ease-out forwards}
+#instVeil{z-index:70}
+@media (max-height:480px){.ttmedal{width:min(24vh,100px)}.ttin{gap:8px}.ttstart{margin-top:2px;padding:9px 18px 6px}.ttinst{padding:5px 16px}.titleveil{padding:10px}}
+/* installed on an iPhone the page runs under the clock and notch */
+@media (display-mode:standalone){body{padding-top:env(safe-area-inset-top,0px)}body .veil{padding-top:max(16px,env(safe-area-inset-top,0px));padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}}
+.inststeps{margin:0;padding-left:1.5em;display:grid;gap:10px;text-align:left;line-height:1.55;width:100%}
+.instnote{margin:0;font-size:14px;line-height:1.5;color:var(--muted);text-align:left}
+.instgo{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 /* Game logo moment after PRESS START: the medal spins, then each title line slams in on its beat of /sfx/logo.mp3 */
 .titleveil.logo .ttstart,.titleveil.logo .ttfoot{animation:ttgone .2s ease-out forwards}
 .titleveil.logo .ttsub{animation:none;opacity:0}
@@ -208,7 +218,7 @@ body.rolling .plate{animation:blink .4s steps(2) infinite}
 @keyframes tfgust{from{transform:translateX(-80%);opacity:1}to{transform:translateX(80%);opacity:0}}
 @keyframes tfspark{from{transform:rotate(0) scale(.7);opacity:.9}to{transform:rotate(200deg) scale(1.2);opacity:0}}
 @keyframes tfshake{25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,0)}}
-@media (prefers-reduced-motion:reduce){.titleveil::before,.ttmedal,.tth,.ttsub,.ttstart,.ttfoot,.titleveil.out,.titleveil.out .ttmedal{animation:none}.tfx{display:none}.slot.tshake{animation:none}}
+@media (prefers-reduced-motion:reduce){.titleveil::before,.ttmedal,.tth,.ttsub,.ttstart,.ttfoot,.ttinst,.titleveil.out,.titleveil.out .ttmedal{animation:none}.tfx{display:none}.slot.tshake{animation:none}}
 .m-gym .mball{background:radial-gradient(circle at 50% 50%,#fff 0 13%,var(--ink) 13% 19%,transparent 19.5%),linear-gradient(180deg,#e8833a 0 44%,var(--ink) 44% 56%,#f6e7c8 56%)}
 body.mode-gym{background:#1f150b radial-gradient(#3b2914 1.2px,transparent 1.6px) 0 0/14px 14px}
 body.mode-gym .ball-top{background:linear-gradient(90deg,transparent 0 46%,#ffd36b 46% 54%,transparent 54%),linear-gradient(180deg,#f59a4b,#e8833a 55%,#a9521b)}
@@ -244,7 +254,7 @@ body.mode-gym .steps .st.cur{background:#ffcf9a}
 .lblink{font:inherit;font-size:13px;width:100%;padding:8px;border:2px solid #1f2638;border-radius:8px;text-align:center}
 .lbnote{font-size:13px;opacity:.8;margin:0}.lberr{color:#c62828;font-weight:700;margin:0}
 .lbleave{background:#ffd5d5}
-.nettoast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:40;max-width:min(90vw,420px);padding:10px 16px;border:3px solid #1f2638;border-radius:12px;background:#fff;color:#1f2638;font-weight:700;box-shadow:0 4px 0 #1f2638;text-align:center}
+.nettoast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:80;max-width:min(90vw,420px);padding:10px 16px;border:3px solid #1f2638;border-radius:12px;background:#fff;color:#1f2638;font-weight:700;box-shadow:0 4px 0 #1f2638;text-align:center}
 .nettoast.on{animation:pop .3s ease-out}
 .netsend{position:fixed;right:12px;bottom:92px;z-index:39;padding:6px 12px;border:2px solid #1f2638;border-radius:99px;background:#fff7d1;color:#1f2638;font-weight:700;font-size:14px;box-shadow:0 3px 0 #1f2638;animation:netpulse 1s ease-in-out infinite alternate}
 @keyframes netpulse{from{opacity:.65}to{opacity:1}}
@@ -1299,6 +1309,7 @@ body.ovmode>*:not(#ovRoot){display:none!important}
       <button id="tourBtn" class="btn" type="button">📖 สอนเล่น</button>
       <button id="cupBtn" class="btn" type="button">🏆 งานแข่ง CHOICE Cup</button>
       <a id="dcBtn" class="btn dc" href="https://discord.gg/6J2jbmmP7c" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg><span>เข้า Discord</span></a>
+      <button id="instBtn" class="btn" type="button" hidden></button>
       <button id="trophyBtn" class="btn" type="button">🏆 ทำเนียบ</button>
       <button id="guideBtn" class="btn" type="button">📘 คำอธิบายระหว่างเล่น</button>
       <button id="achBtn" class="btn" type="button">🏅 ความสำเร็จ</button>
@@ -1349,6 +1360,17 @@ body.ovmode>*:not(#ovRoot){display:none!important}
     <p class="ttsub" id="ttSub">ฉันไม่ได้เลือกนาย!</p>
     <button class="ttstart" id="ttStart" type="button">▶ PRESS START<small id="ttTap">แตะเพื่อเริ่ม</small></button>
     <p class="ttfoot" id="ttFoot"></p>
+    <button class="ttinst" id="ttInst" type="button" hidden></button>
+  </div>
+</div>
+
+<div class="veil" id="instVeil" hidden role="dialog" aria-modal="true" aria-labelledby="instTitle">
+  <div class="box card">
+    <div class="px lbl">INSTALL</div>
+    <h2 id="instTitle"></h2>
+    <ol id="instSteps" class="inststeps"></ol>
+    <p id="instNote" class="instnote"></p>
+    <div class="instgo"><button id="instCopy" class="btn go" type="button"></button><button id="instClose" class="btn" type="button"></button></div>
   </div>
 </div>
 
@@ -2048,7 +2070,7 @@ function applyLang(){ renderBbBtn(); renderGuideBtn();
   {const o=$("series").querySelector('option[value="bo1"]'); if(o) o.textContent=L("แมตช์เดียว","Single match");} set("#itemBtn","สุ่มไอเทม","Draw items");
   [["auto","อัตโนมัติ","Auto"],["h","แนวนอน","Landscape"],["v","แนวตั้ง","Portrait"]].forEach(([v,th,en])=>{const o=$("layout").querySelector('option[value="'+v+'"]'); if(o) o.textContent=L(th,en);});
   $("full").textContent=document.fullscreenElement?L("ออกจากเต็มจอ","Exit full screen"):L("เต็มจอ","Full screen");
-  set("#reset","🔄 เริ่มใหม่ (รีเซ็ต)","🔄 Start over (reset)"); set("#resetTop","🔄 เริ่มใหม่","🔄 Start over"); set("#menuBtn","⚙ เมนู","⚙ Menu"); set("#menuTitle","เมนู","Menu"); set("#menuClose","ปิด","Close"); set("#trophyBtn","🏆 ทำเนียบ","🏆 Hall of Fame"); set("#dcBtn span","เข้า Discord","Join our Discord"); set("#cupBtn","🏆 งานแข่ง CHOICE Cup","🏆 CHOICE Cup events"); set("#tourBtn","📖 สอนเล่น","📖 Tutorial"); set("#deckH","สำรับคำสาป","the curse deck"); set("#rulesH","📖 วิธีเล่น · HOW TO PLAY","📖 How to play"); set("#copy","คัดลอกผล","Copy result"); set("#lang","English","ภาษาไทย");
+  set("#reset","🔄 เริ่มใหม่ (รีเซ็ต)","🔄 Start over (reset)"); set("#resetTop","🔄 เริ่มใหม่","🔄 Start over"); set("#menuBtn","⚙ เมนู","⚙ Menu"); set("#menuTitle","เมนู","Menu"); set("#menuClose","ปิด","Close"); set("#trophyBtn","🏆 ทำเนียบ","🏆 Hall of Fame"); set("#dcBtn span","เข้า Discord","Join our Discord"); renderInst(); set("#cupBtn","🏆 งานแข่ง CHOICE Cup","🏆 CHOICE Cup events"); set("#tourBtn","📖 สอนเล่น","📖 Tutorial"); set("#deckH","สำรับคำสาป","the curse deck"); set("#rulesH","📖 วิธีเล่น · HOW TO PLAY","📖 How to play"); set("#copy","คัดลอกผล","Copy result"); set("#lang","English","ภาษาไทย");
   $("mute").textContent=L("เสียง: ","Sound: ")+(MUTE?L("ปิด","off"):L("เปิด","on"));
   $("bgm").textContent=bgmLabel();
   if(PCB()) set(".mid > .note","ช่องเหล่านี้ห้ามถือไอเทม","These slots can't hold an item"); else set(".mid > .note","ช่องที่เป็นธาตุนี้ติดสถานะ Knock Off ห้ามถือไอเทม","Slots of this type have Knock Off: no held item");
@@ -3227,7 +3249,7 @@ $("mMode").addEventListener("click",()=>{modal("menuVeil",false); openModes(); s
 $("mLink").addEventListener("click",()=>{modal("menuVeil",false); openLobby();});
 
 /* ---------- Command wizard: one big step at a time ---------- */
-const anyVeil=()=>["pcVeil","pcSwap","avVeil","achVeil","bbVeil","titleVeil","gymVeil","resetVeil","lobbyVeil","colorVeil","tourVeil2","trophyVeil","tradeVeil","fieldVeil","tourVeil","menuVeil","modeVeil","rvVeil","veil","teraVeil","chartVeil","imgVeil","fsVeil","cmdVeil","studioVeil","shortsVeil","trVeil"].some(id=>$(id)&&!$(id).hidden);
+const anyVeil=()=>["instVeil","pcVeil","pcSwap","avVeil","achVeil","bbVeil","titleVeil","gymVeil","resetVeil","lobbyVeil","colorVeil","tourVeil2","trophyVeil","tradeVeil","fieldVeil","tourVeil","menuVeil","modeVeil","rvVeil","veil","teraVeil","chartVeil","imgVeil","fsVeil","cmdVeil","studioVeil","shortsVeil","trVeil"].some(id=>$(id)&&!$(id).hidden);
 function slotBtn(q,i,sel,dis,fn){
   const b=document.createElement("button"); b.type="button"; b.className="sbtn"+(sel?" sel":"");
   const t=S.team[q][i], hid=isHid(q,i);
@@ -5094,6 +5116,7 @@ function showTitle(next){
   if(seen||navigator.webdriver){next(); return;}
   const v=$("titleVeil"); v.hidden=false; $("wrap").inert=true;
   $("ttTap").textContent=L("แตะเพื่อเริ่ม","Tap to start"); $("ttSub").textContent=L("ฉันไม่ได้เลือกนาย!","I didn't choose you!");
+  renderInst();
   $("ttFoot").textContent=L("8 โหมดหลัก · Ranked Challenge · Link Battle","8 main modes · Ranked Challenge · Link Battle");
   const logo=fetch("/sfx/logo.mp3").then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);   // fetched now, so it's ready at the tap
   let step=0, stop=null, timer=0;
@@ -5116,6 +5139,41 @@ function showTitle(next){
     v.classList.add("logo"); timer=setTimeout(leave,2350);};
   v.addEventListener("click",go); document.addEventListener("keydown",go); $("ttStart").focus();
 }
+/* ---------- Install on the phone: a home-screen web app (manifest.webmanifest) ----------
+   Android browsers hand over an install prompt (beforeinstallprompt); where there is none (iPhone, in-app browsers) we show the steps. */
+var INSTP=null, INSTDONE=false;
+function instApp(){return matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches&&!document.fullscreenElement||navigator.standalone===true;}
+function instOS(){const u=navigator.userAgent; return /iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?"ios":/Android/.test(u)?"android":"pc";}
+// Facebook, Messenger, Instagram, LINE and TikTok open links in their own browser, which cannot install.
+function instInApp(){return /FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly|BytedanceWebview|; wv\)/i.test(navigator.userAgent);}
+function renderInst(){
+  const show=!instApp()&&!INSTDONE&&(INSTP||instOS()!=="pc");
+  const m=$("instBtn"), t=$("ttInst"); if(!m||!t) return;
+  m.hidden=t.hidden=!show; m.textContent=t.textContent=instOS()==="pc"?L("📲 ติดตั้งในเครื่อง","📲 Install"):L("📲 ติดตั้งในโทรศัพท์","📲 Install on phone");
+}
+async function instGo(){
+  if(INSTP){const e=INSTP; INSTP=null; try{e.prompt(); const c=await e.userChoice; if(c&&c.outcome==="accepted") INSTDONE=true;}catch(x){} renderInst(); return;}
+  const os=instOS(), ia=instInApp(), b=x=>"<b>"+x+"</b>";
+  $("instTitle").textContent=ia?L("เปิดในเบราว์เซอร์ก่อน","Open in your browser first"):L("ติดตั้งในโทรศัพท์","Install on your phone");
+  const st=ia?[L("กด "+b("คัดลอกลิงก์")+" ด้านล่าง","Tap "+b("Copy link")+" below"),
+      os==="ios"?L("เปิด "+b("Safari")+" แล้ววางลิงก์","Open "+b("Safari")+" and paste the link"):L("เปิด "+b("Chrome")+" แล้ววางลิงก์","Open "+b("Chrome")+" and paste the link"),
+      L("กดปุ่มติดตั้งที่หน้าแรกอีกครั้ง","Tap the install button on the front page again")]
+    :os==="ios"?[L("กดปุ่ม "+b("แชร์")+" (สี่เหลี่ยมมีลูกศรขึ้น) ถ้าไม่เห็นให้กด "+b("⋯")+" ก่อน","Tap "+b("Share")+" (square with an up arrow). If you can't see it, tap "+b("⋯")+" first"),
+      L("เลื่อนลงแล้วเลือก "+b("เพิ่มไปยังหน้าจอโฮม"),"Scroll down and choose "+b("Add to Home Screen")),L("กด "+b("เพิ่ม"),"Tap "+b("Add"))]
+    :[L("กดเมนู "+b("⋮")+" ของเบราว์เซอร์","Open the browser menu "+b("⋮")),L("เลือก "+b("ติดตั้งแอป")+" หรือ "+b("เพิ่มลงในหน้าจอหลัก"),"Choose "+b("Install app")+" or "+b("Add to Home screen")),L("กด "+b("ติดตั้ง"),"Tap "+b("Install"))];
+  $("instSteps").innerHTML=st.map(x=>"<li>"+x+"</li>").join("");   // fixed text only
+  $("instNote").textContent=L("เปิดจากไอคอนได้เหมือนแอป ไม่ต้องโหลดจากสโตร์ และต้องต่อเน็ตตอนเล่น","Opens from its own icon like an app. No store download; you need internet to play.");
+  $("instCopy").hidden=!ia; $("instCopy").textContent=L("คัดลอกลิงก์","Copy link"); $("instClose").textContent=L("ปิด","Close");
+  $("instVeil").hidden=false; $("wrap").inert=true; $(ia?"instCopy":"instClose").focus();
+}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault(); INSTP=e; renderInst();});
+addEventListener("appinstalled",()=>{INSTP=null; INSTDONE=true; renderInst(); toast(L("ติดตั้งแล้ว! เปิดจากไอคอน Choice ได้เลย","Installed! Open it from the Choice icon"));});
+$("instBtn").addEventListener("click",()=>{modal("menuVeil",false); instGo();});
+$("ttInst").addEventListener("click",e=>{e.stopPropagation(); instGo();});   // the rest of the title screen starts the game
+["ttInst","instVeil"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ") e.stopPropagation();}));
+$("instClose").addEventListener("click",()=>{$("instVeil").hidden=true; $("wrap").inert=anyVeil();});
+$("instCopy").addEventListener("click",async()=>{const u=location.origin+"/"; try{await navigator.clipboard.writeText(u); toast(L("คัดลอกลิงก์แล้ว","Link copied"));}catch(x){prompt(L("คัดลอกลิงก์นี้","Copy this link"),u);}});
+renderInst();
 /* ---------- Gym Leader: one side is a mono-type Gym Leader, the other a Challenger ----------
    1. The Gym Leader secretly picks the gym type from 3 random types.
    2. The Challenger's team is drawn, then they see the same 3 types and guess which one the leader picked.
